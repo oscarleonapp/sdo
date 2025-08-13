@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Android - Búsqueda en Google</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    :root {
+      --bg-primary: #9DD0FF;               /* Fondo celeste corporativo SOY DIGITAL */
+      --phone-frame: #1A1A1A;              /* Marco Android oscuro */
+      --phone-border: #2C2C2C;             /* Borde Android gris oscuro */
+      --text-instruction: #D8C1A0;         /* Dorado suave instrucciones */
+      --text-instruction-on: #003876;      /* Azul instrucciones cuando está encendido */
+      --success: #28a745;                  /* Verde éxito */
+      --error: #b00020;                    /* Rojo error */
+      --battery-green: #4CAF50;            /* Verde batería Android */
+      --modal-bg: rgba(0, 0, 0, 0.95);     /* Fondo modales */
+    }
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 85%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    .wifi-icon {
+      color: #4CAF50;
+      font-size: 10px;
+    }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      position: relative;
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Google Homepage */
+    .google-homepage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: white;
+    }
+
+    .google-logo {
+      font-size: 48px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .google-logo .g1 { color: #4285f4; }
+    .google-logo .o1 { color: #ea4335; }
+    .google-logo .o2 { color: #fbbc05; }
+    .google-logo .g2 { color: #4285f4; }
+    .google-logo .l { color: #34a853; }
+    .google-logo .e { color: #ea4335; }
+
+    .search-container {
+      width: 100%;
+      max-width: 280px;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #dadce0;
+      border-radius: 24px;
+      padding: 0 45px 0 20px;
+      font-size: 16px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+
+    .search-box:hover {
+      box-shadow: 0 2px 5px 1px rgba(0,0,0,0.1);
+    }
+
+    .search-box:focus {
+      border-color: #4285f4;
+      box-shadow: 0 2px 5px 1px rgba(66,133,244,0.3);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9aa0a6;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Instrucciones */
+    .instructions {
+      position: absolute;
+      bottom: 80px;
+      left: 10px;
+      right: 10px;
+      background: rgba(216, 193, 160, 0.95);
+      color: #003876;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+
+    /* Resultados de búsqueda */
+    .search-results {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .results-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #70757a;
+    }
+
+    .result-item {
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .result-url {
+      font-size: 12px;
+      color: #1a73e8;
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-size: 16px;
+      color: #1a0dab;
+      margin-bottom: 4px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .result-title:hover {
+      text-decoration: underline;
+    }
+
+    .result-description {
+      font-size: 13px;
+      color: #4d5156;
+      line-height: 1.4;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 100;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Sistema de modales estándar */
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 3;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    #hintModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #hintModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #helpModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #helpModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #successModal h3 {
+      color: #28a745;
+      font-size: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Typing animation */
+    .typing-indicator {
+      display: none;
+      color: #4285f4;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .typing-indicator.show {
+      display: block;
+    }
+
+    /* Highlight effect */
+    .highlight-search {
+      animation: highlightPulse 2s infinite;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(66, 133, 244, 0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="wifi-icon">📶</div>
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>92%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Google Homepage -->
+      <div class="google-homepage" id="googleHomepage">
+        <div class="google-logo">
+          <span class="g1">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+        </div>
+        
+        <div class="search-container">
+          <input type="text" 
+                 class="search-box" 
+                 id="searchBox" 
+                 placeholder="Buscar en Google o escribir URL"
+                 autocomplete="off"
+                 autocapitalize="off"
+                 autocorrect="off"
+                 spellcheck="false">
+          <div class="search-icon" id="searchIcon">🔍</div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+          Escribiendo "recetas fáciles"...
+        </div>
+      </div>
+
+      <!-- Resultados de búsqueda -->
+      <div class="search-results" id="searchResults">
+        <div class="results-header">
+          Cerca de 1.250.000 resultados (0,45 segundos)
+        </div>
+        
+        <div class="result-item">
+          <div class="result-url">https://www.recetasfaciles.com/</div>
+          <div class="result-title">Recetas Fáciles - Cocina rápida y deliciosa</div>
+          <div class="result-description">Las mejores recetas fáciles para preparar en casa. Platos sencillos, rápidos y deliciosos para toda la familia. Ingredientes simples y pasos claros.</div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-url">https://www.cocinafacil.com.mx/recetas-faciles</div>
+          <div class="result-title">100 Recetas Fáciles y Rápidas - Cocina Fácil</div>
+          <div class="result-description">Descubre más de 100 recetas fáciles y rápidas para cocinar en casa. Desde entrantes hasta postres, todas las recetas explicadas paso a paso.</div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-url">https://www.youtube.com/results?search_query=recetas+faciles</div>
+          <div class="result-title">Recetas fáciles - YouTube</div>
+          <div class="result-description">Videos con las mejores recetas fáciles. Aprende a cocinar platos deliciosos con tutoriales paso a paso de los mejores chefs.</div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-url">https://es.tasty.co/compilations/recetas-faciles</div>
+          <div class="result-title">Recetas Fáciles Para Principiantes - Tasty</div>
+          <div class="result-description">Recetas fáciles perfectas para quienes están empezando en la cocina. Platos sencillos con ingredientes básicos y técnicas simples.</div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-url">https://www.directoalpaladar.com/recetas-faciles</div>
+          <div class="result-title">Recetas fáciles - Directo al Paladar</div>
+          <div class="result-description">Las recetas más fáciles para sorprender en la cocina. Platos rápidos, económicos y sabrosos con ingredientes que tienes en casa.</div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator"></div>
+    </div>
+
+    <!-- Modal de hints/consejos -->
+    <div id="hintModal" class="modal">
+      <h3 id="hintMessage">Uy, casi. Inténtalo de nuevo con calma.</h3>
+      <button onclick="cerrarHint()">Volver a intentar</button>
+    </div>
+
+    <!-- Modal de ayuda -->
+    <div id="helpModal" class="modal">
+      <h3>¿Tienes dudas?<br>Acércate a tu facilitador para completar esta misión</h3>
+      <button onclick="cerrarHelp()">Continuar</button>
+    </div>
+
+    <!-- Modal de éxito estándar -->
+    <div id="successModal" class="modal">
+      <h3 id="successMessage"></h3>
+      <button onclick="cerrarSuccess()">Continuar</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1;
+  let targetText = 'recetas fáciles';
+  let failCount = 0;
+  let inactivityTimer;
+  const INACTIVITY_TIME = 90000;
+
+  // Mensajes de feedback
+  const failMessages = [
+    "Uy, casi. Inténtalo de nuevo con calma.",
+    "No pasa nada, vamos otra vez.",
+    "Dale otro intento, lo tienes cerca."
+  ];
+
+  const powerOnMessages = [
+    "¡Excelente! Has aprendido a buscar en Google correctamente",
+    "¡Perfecto! Ya sabes usar el buscador de Google", 
+    "¡Muy bien! Dominas las búsquedas en internet"
+  ];
+
+  // ------------------------------------------------------------------
+  //  ELEMENTOS DOM
+  // ------------------------------------------------------------------
+  const searchBox = document.getElementById('searchBox');
+  const googleHomepage = document.getElementById('googleHomepage');
+  const searchResults = document.getElementById('searchResults');
+  const typingIndicator = document.getElementById('typingIndicator');
+  const searchIcon = document.getElementById('searchIcon');
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES PRINCIPALES
+  // ------------------------------------------------------------------
+  
+  function showSearchBox() {
+    if (currentStep === 1) {
+      // Paso 1 completado: habilitar escritura
+      currentStep = 2;
+      searchBox.focus();
+      
+      
+      // Highlight del search box
+      searchBox.classList.add('highlight-search');
+      
+      logEvent('search_box_clicked');
+      resetInactivityTimer();
+    }
+  }
+
+  function normalizeText(text) {
+    return text.toLowerCase()
+               .normalize('NFD')
+               .replace(/[\u0300-\u036f]/g, '')
+               .trim();
+  }
+
+  function checkSearchText() {
+    const searchText = searchBox.value.trim();
+    
+    // Verificar si el texto coincide con el objetivo (normalizado)
+    if (normalizeText(searchText) === normalizeText(targetText)) {
+      // Texto correcto, permitir búsqueda
+      currentStep = 3;
+      searchBox.classList.remove('highlight-search');
+      
+      // Destacar botón de búsqueda
+      searchIcon.style.animation = 'highlightPulse 1.5s infinite';
+    } else if (currentStep === 3 && normalizeText(searchText) !== normalizeText(targetText)) {
+      // Si cambió el texto después de estar correcto, volver al paso 2
+      currentStep = 2;
+      searchBox.classList.add('highlight-search');
+      searchIcon.style.animation = 'none';
+    }
+    
+    resetInactivityTimer();
+  }
+
+  function performSearch() {
+    const searchText = searchBox.value.trim();
+    
+    if (currentStep === 3 && normalizeText(searchText) === normalizeText(targetText)) {
+      // Búsqueda exitosa
+      // Mostrar animación de typing
+      typingIndicator.innerHTML = 'Buscando "recetas fáciles"...';
+      typingIndicator.classList.add('show');
+      
+      setTimeout(() => {
+        // Ocultar homepage y mostrar resultados
+        googleHomepage.style.display = 'none';
+        searchResults.style.display = 'flex';
+        typingIndicator.classList.remove('show');
+        
+        
+        logEvent('search_completed_successfully');
+        
+        // Mostrar éxito después de ver resultados
+        setTimeout(() => {
+          mostrarSuccess();
+        }, 2000);
+        
+      }, 1500);
+      
+    } else if (currentStep === 2) {
+      // Intentó buscar sin escribir el texto correcto
+      showFailFeedback();
+    } else if (currentStep === 1) {
+      // Intentó buscar sin tocar la barra primero
+      showFailFeedback();
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE FEEDBACK
+  // ------------------------------------------------------------------
+  
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'simulator_completed',
+      status: 'success'
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+
+  function mostrarHint() {
+    const randomFailMessage = failMessages[Math.floor(Math.random() * failMessages.length)];
+    document.getElementById('hintMessage').textContent = randomFailMessage;
+    document.getElementById('hintModal').style.display = 'flex';
+  }
+  
+  function cerrarHint() {
+    document.getElementById('hintModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function mostrarHelp() {
+    document.getElementById('helpModal').style.display = 'flex';
+    logEvent('help_message_shown');
+  }
+  
+  function cerrarHelp() {
+    document.getElementById('helpModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function showFailFeedback() {
+    failCount++;
+    if (failCount >= 3) {
+      mostrarHelp();
+      failCount = 0;
+    } else {
+      mostrarHint();
+    }
+    logEvent('failed_attempt');
+  }
+
+  function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(mostrarHelp, INACTIVITY_TIME);
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE UTILIDAD
+  // ------------------------------------------------------------------
+  
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+    document.getElementById('statusTime').textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  EVENT LISTENERS
+  // ------------------------------------------------------------------
+  
+  // Clic en barra de búsqueda
+  searchBox.addEventListener('click', showSearchBox);
+
+  // Clic en icono de búsqueda
+  searchIcon.addEventListener('click', performSearch);
+
+  // Escribir en la barra de búsqueda
+  searchBox.addEventListener('input', checkSearchText);
+
+  // Presionar Enter para buscar
+  searchBox.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      performSearch();
+    }
+  });
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  
+  function init() {
+    // Actualizar hora inicial y cada segundo
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Iniciar timer de inactividad
+    resetInactivityTimer();
+    
+    // Resetear timer con cualquier actividad
+    document.addEventListener('click', resetInactivityTimer);
+    document.addEventListener('touchstart', resetInactivityTimer);
+    
+    // Log inicial
+    logEvent('google_search_simulator_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador: Samsung Galaxy S25 - Desbloquear y Bloquear</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      /* Samsung One UI 7 Color Palette */
+      --samsung-bg: #F5F5F7;
+      --samsung-primary: #1976D2;
+      --samsung-accent: #FF6B35;
+      --phone-frame: #2C2C2E;
+      --phone-border: #1C1C1E;
+      --status-bg: rgba(0,0,0,0.95);
+      --text-primary: #1D1D1F;
+      --text-secondary: #8E8E93;
+      --battery-bg: #34C759;
+      --now-bar-bg: #007AFF;
+      --home-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body {
+      background: var(--samsung-bg);
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .phone-wrapper {
+      position: relative;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.25));
+    }
+
+    /* Samsung Galaxy S25 Dimensions & Style */
+    .phone {
+      width: 340px;
+      height: 720px;
+      border: 1px solid var(--phone-border);
+      border-radius: 25px; /* More rounded like S25 */
+      background: var(--phone-frame);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* One UI 7 Status Bar - Transparente */
+    .samsung-status-bar {
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111111;
+      position: absolute;
+      top: 0;
+      z-index: 10;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-time {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 24px;
+    }
+
+    /* One UI 7 Pill-shaped Battery */
+    .samsung-battery {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .battery-pill {
+      width: 20px;
+      height: 8px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .battery-pill-fill {
+      width: 85%;
+      height: 100%;
+      background: var(--battery-bg);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .signal-dots {
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+    }
+
+    .signal-dot {
+      width: 3px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-dot:nth-child(1) { height: 4px; }
+    .signal-dot:nth-child(2) { height: 6px; }
+    .signal-dot:nth-child(3) { height: 8px; }
+    .signal-dot:nth-child(4) { height: 10px; }
+
+    /* Screen Area */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+    }
+
+    .screen-area.locked {
+      background: #000000;
+    }
+
+    /* Samsung Lock Screen */
+    .samsung-lock-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--home-gradient);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .lock-clock {
+      font-size: 72px;
+      font-weight: 300;
+      color: white;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .lock-date {
+      font-size: 18px;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 60px;
+      font-weight: 400;
+    }
+
+    .lock-unlock-hint {
+      font-size: 16px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    /* One UI 7 Unlock Slider */
+    .samsung-unlock-slider {
+      width: 280px;
+      height: 56px;
+      border-radius: 28px;
+      position: relative;
+      backdrop-filter: blur(20px);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .unlock-handle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .unlock-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    /* Samsung Home Screen - One UI 7 Clean */
+    .samsung-home {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #007aff3d 0%, #f5f5f7 50%, #007aff 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .samsung-home.show {
+      display: flex;
+    }
+
+    .samsung-app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      padding: 8px;
+      border-radius: 16px;
+    }
+
+    .samsung-app-icon:hover {
+      transform: scale(1.05);
+      background: rgba(255,255,255,0.1);
+    }
+
+    .samsung-app-icon:active {
+      transform: scale(0.95);
+    }
+
+    .app-icon-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px; /* One UI 7 rounded corners */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      font-size: 28px;
+      backdrop-filter: blur(10px);
+      background: transparent !important; /* Fondo transparente real */
+      border: none;
+      box-shadow: none; /* Sin sombras para iconos reales */
+    }
+    
+    .app-icon-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+
+    .app-name {
+      font-size: 11px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      font-weight: 500;
+      max-width: 60px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Samsung Dock - One UI 7 Real Style */
+    .samsung-dock {
+      height: 80px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 20px 16px 24px;
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .dock-app {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .dock-app:hover {
+      transform: scale(1.1);
+    }
+    
+    .dock-app img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+
+    /* Blocked screen content */
+    .blocked-screen {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .blocked-screen.show {
+      display: flex;
+    }
+
+    .blocked-icon {
+      font-size: 80px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 20px;
+    }
+
+    .blocked-text {
+      color: rgba(255,255,255,0.7);
+      font-size: 16px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Physical Buttons - Galaxy S25 Style */
+    .samsung-power-btn {
+      position: absolute;
+      right: -6px;
+      top: 195px;
+      width: 8px;
+      height: 60px;
+      background: var(--phone-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .samsung-power-btn:active {
+      background: #666;
+      transform: translateX(-1px);
+    }
+
+    .samsung-volume-btn {
+      position: absolute;
+      right: -6px;
+      width: 8px;
+      height: 40px;
+      background: var(--phone-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .samsung-volume-btn:active {
+      background: #666;
+      transform: translateX(-1px);
+    }
+
+    .vol-up { top: 100px; }
+    .vol-down { top: 150px; }
+
+    /* Animations */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes vibrate {
+      0% { transform: translate(0); }
+      20% { transform: translate(-1px, 0); }
+      40% { transform: translate(1px, 0); }
+      60% { transform: translate(-1px, 0); }
+      80% { transform: translate(1px, 0); }
+      100% { transform: translate(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .vibrate {
+      animation: vibrate 0.1s ease-in-out 0s 6;
+    }
+
+    /* Scroll fix para navegador */
+    .samsung-browser {
+      overflow: hidden;
+    }
+    
+    .browser-content {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: 100% !important;
+      box-sizing: border-box;
+    }
+
+    /* Success Modal - Dentro de la pantalla del teléfono */
+    #successModal {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+    }
+
+    #successModal .success-content {
+      background: linear-gradient(135deg, #34C759, #30A14E);
+      color: white;
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 260px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      transform: scale(0.95);
+    }
+
+    #successModal h3 {
+      font-size: 17px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.25);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+
+    #successModal button:hover {
+      background: rgba(255,255,255,0.35);
+    }
+
+    /* Hint Modal - Feedback de fallos */
+    #hintModal {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 60;
+      border-radius: 25px;
+    }
+
+    #hintModal .hint-content {
+      background: linear-gradient(135deg, #FF9500, #FF7A00);
+      color: white;
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 260px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    #hintModal h3 {
+      font-size: 17px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #hintModal button {
+      padding: 10px 20px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.25);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Help Modal - Ayuda completa */
+    #helpModal {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 60;
+      border-radius: 25px;
+    }
+
+    #helpModal .help-content {
+      background: linear-gradient(135deg, #007AFF, #0056CC);
+      color: white;
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 280px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    #helpModal h3 {
+      font-size: 17px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #helpModal button {
+      padding: 10px 20px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.25);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .phone {
+        width: 300px;
+        height: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Samsung One UI 7 Status Bar -->
+    <div class="samsung-status-bar" id="statusBar">
+      <div class="status-left">
+        <span class="status-time" id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-dots">
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+        </div>
+        <div class="samsung-battery">
+          <span>85%</span>
+          <div class="battery-pill">
+            <div class="battery-pill-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area" id="screenArea">
+      <!-- Samsung Lock Screen (ESTADO INICIAL) -->
+      <div class="samsung-lock-screen" id="lockScreen">
+        <div class="lock-clock" id="lockClock">12:34</div>
+        <div class="lock-date" id="lockDate">Lunes, 25 de Agosto</div>
+        <div class="samsung-unlock-slider" id="unlockSlider">
+          <div class="unlock-handle"></div>
+          <div class="unlock-text">Desbloquear ↑</div>
+        </div>
+      </div>
+
+      <!-- Samsung Home Screen - Clean Look -->
+      <div class="samsung-home" id="homeScreen">
+        <!-- Logo Soy Digital centrado -->
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+          <img src="assets/logo-soy-digital.png" alt="Soy Digital" style="max-width: 160px; height: auto; opacity: 0.8;">
+        </div>
+        
+        <!-- Samsung Dock -->
+        <div class="samsung-dock">
+          <div class="dock-app app-phone" data-app="phone"><img src="assets/one-ui-7/telefono.png" alt="Teléfono"></div>
+          <div class="dock-app app-messages" data-app="messages"><img src="assets/one-ui-7/mensajes.png" alt="Mensajes"></div>
+          <div class="dock-app app-camera" data-app="camera"><img src="assets/one-ui-7/camara.png" alt="Cámara"></div>
+          <div class="dock-app app-gallery" data-app="gallery"><img src="assets/one-ui-7/soy-digital.png" alt="Soy Digital"></div>
+        </div>
+      </div>
+
+      <!-- Samsung Browser Screen -->
+      <div class="samsung-browser" id="browserScreen" style="display: none; width: 100%; height: 100%; background: #ffffff; flex-direction: column;">
+        <!-- Browser Header -->
+        <div style="height: 50px; background: #f5f5f5; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #e0e0e0; margin-top: 14px;">
+          <button id="browserBackBtn" style="width: 32px; height: 32px; border: none; background: transparent; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">←</button>
+          <div style="flex: 1; margin: 0 12px;">
+            <div style="background: #ffffff; border: 1px solid #ddd; border-radius: 20px; padding: 8px 16px; font-size: 14px; color: #666;">soydigital.gob.do</div>
+          </div>
+          <button style="width: 32px; height: 32px; border: none; background: transparent; font-size: 16px; cursor: pointer;">⋯</button>
+        </div>
+        
+        <!-- Browser Content -->
+        <div class="browser-content" style="flex: 1; padding: 16px; background: #ffffff; max-height: calc(100vh - 150px);">
+          <!-- Simulación de la página Soy Digital -->
+          <div style="text-align: center; margin-bottom: 30px;">
+            <img src="assets/logo-soy-digital.png" alt="Soy Digital" style="max-width: 200px; height: auto; margin-bottom: 20px;">
+            <h1 style="color: #007AFF; font-size: 24px; font-weight: 700; margin-bottom: 10px;">Soy Digital</h1>
+            <p style="color: #666; font-size: 16px; margin-bottom: 20px;">República Dominicana</p>
+          </div>
+          
+          <div style="background: linear-gradient(135deg, #007AFF, #34C759); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 10px;">Transformación Digital</h2>
+            <p style="font-size: 14px; line-height: 1.5;">Impulsamos la digitalización en República Dominicana con programas educativos y tecnológicos para todos los ciudadanos.</p>
+          </div>
+          
+          <div style="display: grid; gap: 12px; margin-bottom: 20px;">
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #007AFF;">
+              <h3 style="color: #007AFF; font-size: 16px; font-weight: 600; margin-bottom: 8px;">📚 Educación Digital</h3>
+              <p style="color: #666; font-size: 14px;">Programas de capacitación en tecnología móvil para adultos mayores.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #34C759;">
+              <h3 style="color: #34C759; font-size: 16px; font-weight: 600; margin-bottom: 8px;">🏛️ Servicios Gubernamentales</h3>
+              <p style="color: #666; font-size: 14px;">Acceso digital a trámites y servicios del gobierno dominicano.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #FF9500;">
+              <h3 style="color: #FF9500; font-size: 16px; font-weight: 600; margin-bottom: 8px;">🚀 Innovación</h3>
+              <p style="color: #666; font-size: 14px;">Impulso a la innovación tecnológica y emprendimiento digital.</p>
+            </div>
+          </div>
+          
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="color: #333; font-size: 18px; font-weight: 600; margin-bottom: 15px;">📞 Contacto</h2>
+            <p style="color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 10px;">📧 Email: info@soydigital.gob.do</p>
+            <p style="color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 10px;">📱 Teléfono: +1 (809) XXX-XXXX</p>
+            <p style="color: #666; font-size: 14px; line-height: 1.5;">📍 Dirección: Santo Domingo, República Dominicana</p>
+          </div>
+
+          <div style="background: #e3f2fd; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="color: #1976d2; font-size: 18px; font-weight: 600; margin-bottom: 15px;">💡 ¿Sabías que...?</h2>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• República Dominicana es líder en transformación digital en el Caribe</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• Más de 200,000 ciudadanos han sido capacitados en tecnología</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• Los programas de Soy Digital están disponibles en todo el país</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5;">• La educación digital es gratuita para todos los ciudadanos</p>
+          </div>
+
+          <div style="text-align: center; margin-top: 40px; padding-bottom: 40px;">
+            <button onclick="window.open('https://www.soydigital.gob.do/', '_blank')" 
+                    style="background: #007AFF; color: white; border: none; padding: 12px 24px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,122,255,0.3);">
+              🌐 Visitar Sitio Web Completo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blocked Screen -->
+      <div class="blocked-screen" id="blockedScreen">
+        <div class="blocked-icon"></div>
+        <div class="blocked-text"></div>
+      </div>
+
+      <!-- Success Modal - Dentro de la pantalla -->
+      <div id="successModal">
+        <div class="success-content">
+          <h3 id="successMessage"></h3>
+          <button onclick="cerrarSuccess()">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Hint Modal - Feedback de fallos -->
+      <div id="hintModal">
+        <div class="hint-content">
+          <h3 id="hintMessage"></h3>
+          <button onclick="cerrarHint()">Entendido</button>
+        </div>
+      </div>
+
+      <!-- Help Modal - Ayuda completa -->
+      <div id="helpModal">
+        <div class="help-content">
+          <h3>💡 AYUDA: Para desbloquear, arrastra el botón hacia arriba hasta que se abra. Para bloquear, presiona el botón lateral rápidamente cuando esté desbloqueado.</h3>
+          <button onclick="cerrarHelp()">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Physical Buttons -->
+  <div class="samsung-volume-btn vol-up" id="volumeUp"></div>
+  <div class="samsung-volume-btn vol-down" id="volumeDown"></div>
+  <div class="samsung-power-btn" id="powerButton"></div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'samsungUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {/* Silenciar errores en demo/offline */});
+  }
+
+  // ------------------------------------------------------------------
+  //  VARIABLES GLOBALES
+  // ------------------------------------------------------------------
+  const phone = document.getElementById('phone');
+  const screenArea = document.getElementById('screenArea');
+  const statusBar = document.getElementById('statusBar');
+  const lockScreen = document.getElementById('lockScreen');
+  const homeScreen = document.getElementById('homeScreen');
+  const blockedScreen = document.getElementById('blockedScreen');
+  const powerButton = document.getElementById('powerButton');
+  const unlockSlider = document.getElementById('unlockSlider');
+
+  let isLocked = true;        // Iniciar bloqueado (con pantalla de bloqueo visible)
+  let isDragging = false;
+  let failCount = 0;
+  let hintTimeoutTriggered = false;
+  let startTime = Date.now();
+  let hasUnlockedOnce = false;  // Para saber si ya desbloqueó una vez
+
+  // Mensajes personalizados según el contenido del cliente
+  const unlockSuccessMessages = [
+    "¡Excelente! Ya sabes desbloquear tu celular",
+    "¡Perfecto! Como abrir la puerta con tu llave",
+    "¡Muy bien! Tu celular está desbloqueado y listo"
+  ];
+  
+  const lockSuccessMessages = [
+    "¡Genial! Bloqueaste tu celular de forma segura",
+    "¡Perfecto! Como cerrar la puerta de tu casa",
+    "¡Excelente! Tu privacidad está protegida"
+  ];
+
+  const failMessages = [
+    "Casi lo tienes. Arrastra el botón hacia arriba.",
+    "Bien, pero necesitas arrastrar más hacia arriba.",
+    "Vas por buen camino. Continúa deslizando hacia arriba."
+  ];
+
+  // ------------------------------------------------------------------
+  //  GESTIÓN DEL BOTÓN DE ENCENDIDO
+  // ------------------------------------------------------------------
+  function toggleLockState() {
+    if (isLocked) {
+      // Si está en pantalla bloqueada oscura, despertar a lock screen
+      if (blockedScreen.classList.contains('show')) {
+        wakeUpPhone();
+      }
+      // Si está en lock screen, no hacer nada (desbloqueo es por deslizar)
+    } else {
+      // Si está desbloqueado, bloquear
+      lockPhone();
+    }
+  }
+
+  function wakeUpPhone() {
+    // Despertar desde pantalla oscura a lock screen
+    screenArea.classList.remove('locked');
+    blockedScreen.classList.remove('show');
+    lockScreen.style.display = 'flex';
+    
+    logEvent('screen_awakened');
+  }
+
+  // Presión corta del botón (funcionalidad principal)
+  powerButton.addEventListener('click', toggleLockState);
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE BLOQUEO/DESBLOQUEO
+  // ------------------------------------------------------------------
+  function lockPhone() {
+    isLocked = true;
+    
+    // Ocultar todo y mostrar pantalla bloqueada oscura
+    homeScreen.classList.remove('show');
+    lockScreen.style.display = 'none';
+    screenArea.classList.add('locked');
+    blockedScreen.classList.add('show');
+    
+    logEvent('phone_locked');
+    
+    // Si ya desbloqueó una vez, mostrar éxito y completar simulador
+    if (hasUnlockedOnce) {
+      setTimeout(() => {
+        const randomMessage = lockSuccessMessages[Math.floor(Math.random() * lockSuccessMessages.length)];
+        document.getElementById('successMessage').textContent = randomMessage;
+        document.getElementById('successModal').style.display = 'flex';
+        logEvent('lock_success_shown');
+
+        // Comunicar finalización exitosa - COMPLETAR SIMULADOR
+        window.parent.postMessage({
+          type: 'simulator_completed',
+          status: 'success',
+          action: 'lock_unlock_cycle',
+          attempts: failCount + 1,
+          timeSpent: Math.floor((Date.now() - startTime) / 1000)
+        }, '*');
+      }, 1000);
+    }
+  }
+
+  function unlockPhone() {
+    isLocked = false;
+    hasUnlockedOnce = true;
+    
+    lockScreen.style.display = 'none';
+    homeScreen.classList.add('show');
+    
+    logEvent('phone_unlocked');
+    
+    // Mostrar éxito al desbloquear (sin terminar simulador)
+    setTimeout(() => {
+      const randomMessage = unlockSuccessMessages[Math.floor(Math.random() * unlockSuccessMessages.length)];
+      document.getElementById('successMessage').textContent = randomMessage;
+      document.getElementById('successModal').style.display = 'flex';
+      logEvent('unlock_success_shown');
+    }, 500);
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE DESLIZAMIENTO
+  // ------------------------------------------------------------------
+  function setupUnlockFunctionality() {
+    const unlockHandle = unlockSlider.querySelector('.unlock-handle');
+    const unlockText = unlockSlider.querySelector('.unlock-text');
+    let startY = 0;
+    let currentY = 0;
+    
+    function startUnlock(e) {
+      if (!isLocked) return;
+      
+      isDragging = true;
+      startY = e.type === 'mousedown' ? e.clientY : e.touches[0].clientY;
+      document.addEventListener('mousemove', handleUnlock);
+      document.addEventListener('touchmove', handleUnlock);
+      document.addEventListener('mouseup', endUnlock);
+      document.addEventListener('touchend', endUnlock);
+      logEvent('unlock_attempt_start');
+    }
+    
+    function handleUnlock(e) {
+      if (!isDragging) return;
+      
+      currentY = e.type === 'mousemove' ? e.clientY : e.touches[0].clientY;
+      const deltaY = startY - currentY;  // Negativo porque arriba es menor Y
+      const maxDelta = 100;
+      
+      if (deltaY > 0) {
+        const clampedDelta = Math.min(deltaY, maxDelta);
+        unlockHandle.style.transform = `translateY(${-clampedDelta}px)`;
+        
+        if (deltaY > 50) {
+          unlockHandle.innerHTML = '';
+          unlockText.textContent = '¡Desbloqueando!';
+          
+          if (deltaY >= maxDelta) {
+            document.removeEventListener('mousemove', handleUnlock);
+            document.removeEventListener('touchmove', handleUnlock);
+            document.removeEventListener('mouseup', endUnlock);
+            document.removeEventListener('touchend', endUnlock);
+            isDragging = false;
+            unlockPhone();
+            return;
+          }
+        }
+      }
+    }
+    
+    function endUnlock() {
+      if (isDragging) {
+        const deltaY = startY - currentY;
+        if (deltaY < 100) {
+          unlockHandle.style.transform = 'translateY(0)';
+          unlockHandle.innerHTML = '🔒';
+          unlockText.textContent = 'Deslizar ↑';
+          logEvent('unlock_attempt_failed');
+          
+          // Mostrar hint si no logró deslizar suficiente
+          if (deltaY > 0 && !hintTimeoutTriggered) {
+            failCount++;
+            if (failCount >= 3) {
+              mostrarHelp();
+              failCount = 0;
+            } else {
+              mostrarHint();
+            }
+            hintTimeoutTriggered = true;
+            setTimeout(() => { hintTimeoutTriggered = false; }, 2000);
+          }
+        }
+      }
+      
+      isDragging = false;
+      document.removeEventListener('mousemove', handleUnlock);
+      document.removeEventListener('touchmove', handleUnlock);
+      document.removeEventListener('mouseup', endUnlock);
+      document.removeEventListener('touchend', endUnlock);
+    }
+    
+    unlockSlider.addEventListener('mousedown', startUnlock);
+    unlockSlider.addEventListener('touchstart', startUnlock);
+  }
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  document.addEventListener('DOMContentLoaded', () => {
+    const dockApps = document.querySelectorAll('.dock-app');
+    
+    dockApps.forEach(app => {
+      app.addEventListener('click', (e) => {
+        const appName = app.dataset.app || 'unknown';
+        
+        // Efecto visual
+        app.style.transform = 'scale(0.85)';
+        app.style.filter = 'brightness(1.2)';
+        
+        setTimeout(() => {
+          app.style.transform = 'scale(1)';
+          app.style.filter = 'brightness(1)';
+        }, 200);
+        
+        logEvent(`samsung_dock_app_clicked_${appName}`);
+        
+        // Abrir aplicación específica
+        if (appName === 'gallery') {
+          openBrowser();
+        }
+      });
+    });
+  });
+
+  // ------------------------------------------------------------------
+  //  NAVEGADOR SAMSUNG
+  // ------------------------------------------------------------------
+  function openBrowser() {
+    const homeScreen = document.getElementById('homeScreen');
+    const browserScreen = document.getElementById('browserScreen');
+    
+    homeScreen.classList.remove('show');
+    browserScreen.style.display = 'flex';
+    
+    // Configurar botón de regresar
+    setupBrowserBackButton();
+    
+    logEvent('browser_opened_soydigital');
+  }
+
+  function closeBrowser() {
+    const homeScreen = document.getElementById('homeScreen');
+    const browserScreen = document.getElementById('browserScreen');
+    
+    browserScreen.style.display = 'none';
+    homeScreen.classList.add('show');
+    
+    logEvent('browser_closed');
+  }
+
+  function setupBrowserBackButton() {
+    const backBtn = document.getElementById('browserBackBtn');
+    
+    // Remover event listeners anteriores
+    backBtn.replaceWith(backBtn.cloneNode(true));
+    const newBackBtn = document.getElementById('browserBackBtn');
+    
+    // Agregar nuevo event listener
+    newBackBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Efecto visual
+      newBackBtn.style.background = 'rgba(0,0,0,0.1)';
+      setTimeout(() => {
+        newBackBtn.style.background = 'transparent';
+        closeBrowser();
+      }, 150);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE FEEDBACK
+  // ------------------------------------------------------------------
+  function mostrarHint() { 
+    const randomFailMessage = failMessages[Math.floor(Math.random() * failMessages.length)];
+    document.getElementById('hintMessage').textContent = randomFailMessage;
+    document.getElementById('hintModal').style.display = 'flex';
+    logEvent('hint_message_shown');
+  }
+  
+  function cerrarHint() { 
+    document.getElementById('hintModal').style.display = 'none'; 
+    setTimeout(() => { hintTimeoutTriggered = false; }, 1000);
+  }
+  
+  function mostrarHelp() { 
+    document.getElementById('helpModal').style.display = 'flex';
+    logEvent('help_message_shown');
+  }
+  
+  function cerrarHelp() { 
+    document.getElementById('helpModal').style.display = 'none';
+    setTimeout(() => { hintTimeoutTriggered = false; }, 1000);
+  }
+  
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+    setTimeout(() => { hintTimeoutTriggered = false; }, 1000);
+  }
+
+  // ------------------------------------------------------------------
+  //  ACTUALIZAR TIEMPO Y FECHA
+  // ------------------------------------------------------------------
+  function updateDateTime() {
+    const now = new Date();
+    
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    
+    const dayName = days[now.getDay()];
+    const day = now.getDate();
+    const monthName = months[now.getMonth()];
+    const dateString = `${dayName}, ${day} de ${monthName}`;
+    
+    // Actualizar elementos
+    const statusTime = document.getElementById('statusTime');
+    const lockClock = document.getElementById('lockClock');
+    const lockDate = document.getElementById('lockDate');
+    
+    if (statusTime) statusTime.textContent = timeString;
+    if (lockClock) lockClock.textContent = timeString;
+    if (lockDate) lockDate.textContent = dateString;
+  }
+  
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  setupUnlockFunctionality();
+  updateDateTime();
+  
+  setInterval(updateDateTime, 60000);
+  
+  logEvent('samsung_lock_unlock_simulator_started');
+  logEvent('screen_locked_initial');
+</script>
+
+</body>
+</html>

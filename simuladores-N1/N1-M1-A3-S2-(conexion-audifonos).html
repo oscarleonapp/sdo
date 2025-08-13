@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador: Conexión de Audífonos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 18px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px;
+      box-sizing: border-box;
+    }
+
+    /* App Icons Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-content: start;
+      padding-top: 30px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 24px;
+    }
+
+    .app-name {
+      font-size: 10px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      font-weight: 500;
+    }
+
+    /* App Icons Colors */
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-gallery { background: linear-gradient(135deg, #E91E63, #C2185B); }
+    .app-settings { background: linear-gradient(135deg, #607D8B, #455A64); }
+    .app-chrome { background: linear-gradient(135deg, #FFC107, #FF8F00); }
+    .app-play { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+    .app-maps { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+
+    /* Dock at bottom */
+    .android-dock {
+      height: 70px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .dock-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-icon:hover {
+      transform: scale(1.1);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Puerto de audífonos */
+    .headphone-port {
+      position: absolute;
+      bottom: 0px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      background: #0A0A0A;
+      border-radius: 50%;
+      border: 1px solid #333;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+      z-index: 5;
+    }
+
+    .headphone-port.highlight {
+      animation: pulsePort 1.5s infinite;
+      border-color: #4CAF50;
+    }
+
+    @keyframes pulsePort {
+      0%, 100% { 
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 0 0 0 rgba(76, 175, 80, 0.7);
+      }
+      50% { 
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 0 0 4px rgba(76, 175, 80, 0.3);
+      }
+    }
+
+    /* Container del cable (basado en cable.html actualizado) */
+    .headphone-cable-container {
+      position: absolute;
+      bottom: -150px;
+      left: 0;
+      width: 100%;
+      height: 250px;
+      z-index: 10;
+      transition: all 0.8s ease;
+    }
+
+    .headphone-cable-container.connected {
+      bottom: -10px;
+      animation: slideIntoView 0.8s ease-out forwards;
+    }
+
+    @keyframes slideIntoView {
+      from {
+        bottom: -150px;
+      }
+      to {
+        bottom: -10px;
+      }
+    }
+
+    /* Cable vertical realista */
+    .headphone-cable {
+      position: absolute;
+      width: 6px;
+      height: 95px;
+      background: #000;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      transform-origin: bottom center;
+      border-radius: 3px;
+      transition: transform 0.1s ease-out;
+      z-index: 1;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.1);
+    }
+
+    /* Conector jack 3.5mm vertical realista */
+    .headphone-plug {
+      position: absolute;
+      width: 24px;
+      height: 64px;
+      left: 50%;
+      top: 150px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, #999, #444);
+      border-radius: 4px;
+      cursor: grab;
+      z-index: 2;
+      transition: transform 0.1s ease-out;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .headphone-plug.dragging {
+      cursor: grabbing;
+    }
+
+    .headphone-plug::before {
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: silver;
+      border-radius: 50%;
+      box-shadow:
+        0 -6px gold,
+        0 -12px #ccc,
+        0 -18px gold,
+        0 -24px #999;
+    }
+
+    /* Indicador de conexión en pantalla */
+    .headphone-indicator {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.8);
+      border-radius: 15px;
+      padding: 10px 15px;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: slideDown 0.5s ease-out;
+      backdrop-filter: blur(10px);
+    }
+
+    .headphone-indicator.show {
+      display: flex;
+    }
+
+    .headphone-indicator .icon {
+      font-size: 16px;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Instrucciones */
+    .instruction-overlay {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: center;
+      max-width: 250px;
+      animation: fadeInUp 0.5s ease-out;
+      z-index: 15;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateX(-50%) translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .instruction-overlay.hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 2;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    #hintModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #hintModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #hintModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #helpModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #helpModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #helpModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #successModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #successModal h3 {
+      color: #28a745;
+      font-size: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="topBarTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>75%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      <!-- Android Home Screen -->
+      <div class="android-home" id="androidHome">
+        <div class="apps-grid">
+          <!-- Fila 1 -->
+          <div class="app-icon" data-app="phone">
+            <div class="app-icon-circle app-phone">📞</div>
+            <span class="app-name">Teléfono</span>
+          </div>
+          <div class="app-icon" data-app="messages">
+            <div class="app-icon-circle app-messages">💬</div>
+            <span class="app-name">Mensajes</span>
+          </div>
+          <div class="app-icon" data-app="camera">
+            <div class="app-icon-circle app-camera">📷</div>
+            <span class="app-name">Cámara</span>
+          </div>
+          <div class="app-icon" data-app="gallery">
+            <div class="app-icon-circle app-gallery">🖼️</div>
+            <span class="app-name">Galería</span>
+          </div>
+
+          <!-- Fila 2 -->
+          <div class="app-icon" data-app="settings">
+            <div class="app-icon-circle app-settings">⚙️</div>
+            <span class="app-name">Ajustes</span>
+          </div>
+          <div class="app-icon" data-app="chrome">
+            <div class="app-icon-circle app-chrome">🌐</div>
+            <span class="app-name">Chrome</span>
+          </div>
+          <div class="app-icon" data-app="play">
+            <div class="app-icon-circle app-play">▶️</div>
+            <span class="app-name">Play Store</span>
+          </div>
+          <div class="app-icon" data-app="maps">
+            <div class="app-icon-circle app-maps">🗺️</div>
+            <span class="app-name">Maps</span>
+          </div>
+        </div>
+
+        <!-- Dock inferior -->
+        <div class="android-dock">
+          <div class="dock-icon app-phone">📞</div>
+          <div class="dock-icon app-messages">💬</div>
+          <div class="dock-icon app-chrome">🌐</div>
+          <div class="dock-icon app-camera">📷</div>
+        </div>
+      </div>
+
+      <!-- Indicador de audífonos conectados -->
+      <div class="headphone-indicator" id="headphoneIndicator">
+        <span class="icon">🎧</span>
+        <span>Audífonos conectados</span>
+      </div>
+
+      <!-- Instrucciones -->
+      <div class="instruction-overlay hidden" id="instructionOverlay">
+        Busca el puerto de audífonos en la parte inferior del celular y conecta el cable
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+
+    <!-- Puerto de audífonos -->
+    <div class="headphone-port" id="headphonePort"></div>
+
+    <div id="hintModal" class="modal">
+      <h3 id="hintMessage">Arrastra el cable hacia el puerto redondo en la parte inferior del celular.</h3>
+      <button onclick="cerrarHint()">Volver a intentar</button>
+    </div>
+
+    <div id="helpModal" class="modal">
+      <h3>¿Tienes dudas?<br>Acércate a tu facilitador para completar esta misión</h3>
+      <button onclick="cerrarHelp()">Continuar</button>
+    </div>
+
+    <div id="successModal" class="modal">
+      <h3 id="successMessage"></h3>
+      <button onclick="cerrarSuccess()">Continuar</button>
+    </div>
+  </div>
+
+  <!-- Cable de audífonos realista -->
+  <div class="headphone-cable-container" id="headphoneCableContainer">
+    <div class="headphone-cable" id="headphoneCable"></div>
+    <div class="headphone-plug" id="headphonePlug"></div>
+  </div>
+</div>
+
+<!-- Audio element for ringtone -->
+<audio id="ringtoneAudio" preload="auto" loop>
+  <source src="assets/sonidos/ringtone.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {/* Silenciar errores en demo/offline */});
+  }
+
+  // ------------------------------------------------------------------
+  //  VARIABLES GLOBALES
+  // ------------------------------------------------------------------
+  const headphoneCableContainer = document.getElementById('headphoneCableContainer');
+  const headphoneCable = document.getElementById('headphoneCable');
+  const headphonePlug = document.getElementById('headphonePlug');
+  const headphonePort = document.getElementById('headphonePort');
+  const headphoneIndicator = document.getElementById('headphoneIndicator');
+  const instructionOverlay = document.getElementById('instructionOverlay');
+  const ringtoneAudio = document.getElementById('ringtoneAudio');
+  const hintModal = document.getElementById('hintModal');
+
+  const INACTIVITY_TIME = 90000;
+  let isDragging = false;
+  let isConnected = false;
+  let startX, startY;
+  let inactivityTimer;
+  let startTime = Date.now();
+  let dragAttempts = 0;
+  let isRingtonePlaying = false;
+  
+  // Mensajes personalizados según el contenido del cliente
+  const connectionSuccessMessages = [
+    "¡Felicitaciones! Ya aprendiste a conectar los audífonos",
+    "¡Excelente! Ahora puedes escuchar en privado",
+    "¡Perfecto! Los audífonos están conectados correctamente"
+  ];
+
+  const hintMessages = [
+    "Arrastra el cable hacia el puerto circular en la parte inferior",
+    "Busca el pequeño agujero redondo en el borde del celular",
+    "Conecta el jack de audífonos al puerto correspondiente"
+  ];
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE AUDIO
+  // ------------------------------------------------------------------
+  function startRingtone() {
+    ringtoneAudio.volume = 0.5;
+    const playPromise = ringtoneAudio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        isRingtonePlaying = true;
+        logEvent('ringtone_started');
+      }).catch(() => {
+        document.addEventListener('click', enableAudioOnFirstClick, { once: true });
+        document.addEventListener('touchstart', enableAudioOnFirstClick, { once: true });
+      });
+    }
+  }
+
+  function enableAudioOnFirstClick() {
+    if (!isRingtonePlaying) {
+      startRingtone();
+    }
+  }
+
+  function stopRingtone() {
+    ringtoneAudio.pause();
+    ringtoneAudio.currentTime = 0;
+    isRingtonePlaying = false;
+    logEvent('ringtone_stopped');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE ARRASTRAR CABLE (basado en cable.html actualizado)
+  // ------------------------------------------------------------------
+  function setupDragFunctionality() {
+    headphonePlug.addEventListener('mousedown', startDrag);
+    headphonePlug.addEventListener('touchstart', startDrag);
+    
+    function startDrag(e) {
+      if (isConnected) return;
+      
+      isDragging = true;
+      dragAttempts++;
+      headphonePlug.classList.add('dragging');
+      
+      const touch = e.touches ? e.touches[0] : e;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      
+      document.addEventListener('mousemove', handleDrag);
+      document.addEventListener('touchmove', handleDrag);
+      document.addEventListener('mouseup', endDrag);
+      document.addEventListener('touchend', endDrag);
+      
+      logEvent('cable_drag_start');
+      resetInactivityTimer();
+      e.preventDefault();
+    }
+    
+    function handleDrag(e) {
+      if (!isDragging) return;
+      
+      const touch = e.touches ? e.touches[0] : e;
+      const containerRect = headphoneCableContainer.getBoundingClientRect();
+      
+      // Calcular nueva posición X dentro del container
+      let newX = touch.clientX - containerRect.left;
+      newX = Math.max(20, Math.min(containerRect.width - 20, newX));
+      
+      // Calcular nueva posición Y (permitir movimiento vertical)
+      let newY = touch.clientY - containerRect.top;
+      newY = Math.max(50, Math.min(containerRect.height + 150, newY));
+      
+      // Calcular longitud del cable basada en la distancia desde el origen
+      const centerX = containerRect.width / 2;
+      const deltaX = newX - centerX;
+      const deltaY = newY - 0; // Desde el top del container
+      
+      // Longitud del cable = distancia desde el origen hasta el conector
+      const cableLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+      const minCableLength = 150;
+      const finalCableLength = Math.max(minCableLength, cableLength);
+      
+      // Actualizar longitud del cable
+      headphoneCable.style.height = `${finalCableLength}px`;
+      
+      // Calcular ángulo del cable hacia el conector
+      const cableAngle = Math.atan2(deltaX, deltaY) * (180 / Math.PI);
+      
+      // Posicionar el cable siempre centrado en el borde inferior
+      headphoneCable.style.left = '50%';
+      headphoneCable.style.bottom = '0px';
+      headphoneCable.style.top = 'auto';
+      headphoneCable.style.transform = `translateX(-50%) rotate(${cableAngle}deg)`;
+      headphoneCable.style.transformOrigin = 'bottom center';
+      
+      // Posicionar el conector al final del cable
+      const cableEndX = centerX + (deltaX);
+      const cableEndY = finalCableLength * Math.cos(cableAngle * Math.PI / 180);
+      
+      headphonePlug.style.left = `${newX}px`;
+      headphonePlug.style.top = `${newY}px`;
+      
+      // Rotar el conector para que siga la dirección del cable
+      const plugAngle = Math.max(-30, Math.min(30, cableAngle * 0.7));
+      headphonePlug.style.transform = `translateX(-50%) rotate(${plugAngle}deg)`;
+      
+      // Verificar proximidad al puerto
+      const plugRect = headphonePlug.getBoundingClientRect();
+      const portRect = headphonePort.getBoundingClientRect();
+      
+      // Calcular distancia desde la punta del conector al puerto
+      const plugTipY = plugRect.top;
+      const plugCenterX = plugRect.left + plugRect.width/2;
+      const portCenterX = portRect.left + portRect.width/2;
+      const portCenterY = portRect.top + portRect.height/2;
+      
+      const distance = Math.sqrt(
+        Math.pow(plugCenterX - portCenterX, 2) +
+        Math.pow(plugTipY - portCenterY, 2)
+      );
+      
+      if (distance < 80) {
+        headphonePort.classList.add('highlight');
+      } else {
+        headphonePort.classList.remove('highlight');
+      }
+      
+      e.preventDefault();
+    }
+    
+    function endDrag(e) {
+      if (!isDragging) return;
+      
+      isDragging = false;
+      headphonePlug.classList.remove('dragging');
+      
+      // Verificar si se conectó al puerto
+      const plugRect = headphonePlug.getBoundingClientRect();
+      const portRect = headphonePort.getBoundingClientRect();
+      
+      // Calcular distancia desde la punta del conector al puerto
+      const plugTipY = plugRect.top; // Parte superior del conector (punta)
+      const plugCenterX = plugRect.left + plugRect.width/2;
+      const portCenterX = portRect.left + portRect.width/2;
+      const portCenterY = portRect.top + portRect.height/2;
+      
+      const distance = Math.sqrt(
+        Math.pow(plugCenterX - portCenterX, 2) +
+        Math.pow(plugTipY - portCenterY, 2)
+      );
+      
+      if (distance < 100) {
+        connectHeadphones();
+      } else {
+        // Volver a la posición original
+        headphonePlug.style.transform = 'translateX(-50%) rotate(0deg)';
+        headphoneCable.style.transform = 'translateX(-50%) rotate(0deg)';
+        headphonePlug.style.left = '50%';
+        headphonePlug.style.top = '150px';
+        headphoneCable.style.left = '50%';
+        headphoneCable.style.bottom = '0px';
+        headphoneCable.style.top = 'auto';
+        headphoneCable.style.height = '100px';
+        headphoneCable.style.transformOrigin = 'bottom center';
+        headphonePort.classList.remove('highlight');
+        
+        // Mostrar hint después de varios intentos fallidos
+        if (dragAttempts >= 3) {
+          mostrarHint();
+          dragAttempts = 0;
+        }
+      }
+      
+      document.removeEventListener('mousemove', handleDrag);
+      document.removeEventListener('touchmove', handleDrag);
+      document.removeEventListener('mouseup', endDrag);
+      document.removeEventListener('touchend', endDrag);
+      
+      logEvent('cable_drag_end');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  CONEXIÓN DE AUDÍFONOS
+  // ------------------------------------------------------------------
+  function connectHeadphones() {
+    if (isConnected) return;
+    
+    isConnected = true;
+    headphoneCableContainer.classList.add('connected');
+    headphonePort.classList.remove('highlight');
+    instructionOverlay.classList.add('hidden');
+    
+    // Posicionar el cable conectado - volver a posición inicial
+    headphonePlug.style.left = '50%';
+    headphonePlug.style.top = '250px';
+    headphonePlug.style.transform = 'translateX(-50%) rotate(0deg)';
+    
+    // Cable vuelve a su posición inicial
+    headphoneCable.style.left = '50%';
+    headphoneCable.style.bottom = '0px';
+    headphoneCable.style.top = '250px';
+    headphoneCable.style.height = '150px';
+    headphoneCable.style.transformOrigin = 'bottom center';
+    headphoneCable.style.transform = 'translateX(-50%) rotate(0deg)';
+    
+    // Silenciar ringtone
+    stopRingtone();
+    
+    // Mostrar indicador de conexión
+    setTimeout(() => {
+      headphoneIndicator.classList.add('show');
+    }, 800);
+    
+    // Mostrar mensaje de éxito
+    setTimeout(() => {
+      const randomMessage = connectionSuccessMessages[Math.floor(Math.random() * connectionSuccessMessages.length)];
+      document.getElementById('successMessage').textContent = randomMessage;
+      document.getElementById('successModal').style.display = 'flex';
+      logEvent('headphones_connected_success');
+
+      // Comunicar finalización exitosa
+      window.parent.postMessage({
+        type: 'simulator_completed',
+        status: 'success',
+        action: 'headphone_connection',
+        attempts: dragAttempts,
+        timeSpent: Math.floor((Date.now() - startTime) / 1000)
+      }, '*');
+    }, 1500);
+    
+    logEvent('headphones_connected');
+  }
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  document.addEventListener('DOMContentLoaded', () => {
+    const appIcons = document.querySelectorAll('.app-icon, .dock-icon');
+    
+    appIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const appName = icon.dataset.app || 'unknown';
+        
+        icon.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          icon.style.transform = 'scale(1)';
+        }, 150);
+        
+        logEvent(`app_clicked_${appName}`);
+        resetInactivityTimer();
+      });
+    });
+  });
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE FEEDBACK
+  // ------------------------------------------------------------------
+  function mostrarHint() { 
+    const randomHintMessage = hintMessages[Math.floor(Math.random() * hintMessages.length)];
+    document.getElementById('hintMessage').textContent = randomHintMessage;
+    hintModal.style.display = 'flex';
+  }
+  
+  function cerrarHint() { 
+    hintModal.style.display = 'none'; 
+    resetInactivityTimer(); 
+  }
+  
+  function mostrarHelp() { 
+    document.getElementById('helpModal').style.display = 'flex';
+    logEvent('help_message_shown');
+  }
+  
+  function cerrarHelp() { 
+    document.getElementById('helpModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  // ------------------------------------------------------------------
+  //  TIMER DE INACTIVIDAD
+  // ------------------------------------------------------------------
+  function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(() => {
+      if (!isConnected) {
+        mostrarHint();
+      } else {
+        mostrarHelp();
+      }
+    }, INACTIVITY_TIME);
+  }
+
+  // ------------------------------------------------------------------
+  //  ACTUALIZAR HORA
+  // ------------------------------------------------------------------
+  function updateDateTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    const topBarTime = document.getElementById('topBarTime');
+    if (topBarTime) topBarTime.textContent = timeString;
+  }
+  
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  setupDragFunctionality();
+  updateDateTime();
+  resetInactivityTimer();
+  
+  // Iniciar ringtone después de un breve delay
+  setTimeout(() => {
+    startRingtone();
+  }, 1000);
+  
+  setInterval(updateDateTime, 60000);
+  
+  document.addEventListener('click', resetInactivityTimer);
+  document.addEventListener('touchstart', resetInactivityTimer);
+
+  logEvent('simulator_started');
+  logEvent('headphone_connection_simulator_loaded');
+</script>
+
+</body>
+</html>

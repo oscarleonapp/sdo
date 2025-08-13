@@ -1,0 +1,263 @@
+{
+  "base_url": "https://storage.googleapis.com/simulator_indotel/allSimulators/",
+  "timestamp": "2025-08-08T16:23:14.994632",
+  "simulators": {
+    "N1": [
+      {
+        "filename": "N1-M1-A1-S1-(endender-apagar).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M1-A1-S1-(endender-apagar).html",
+        "title": "Endender Apagar",
+        "module": "M1",
+        "activity": "A1"
+      },
+      {
+        "filename": "N1-M1-A2-S1-(llamar-responder).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M1-A2-S1-(llamar-responder).html",
+        "title": "Llamar Responder",
+        "module": "M1",
+        "activity": "A2"
+      },
+      {
+        "filename": "N1-M1-A3-S1-(control-volumen-celular).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M1-A3-S1-(control-volumen-celular).html",
+        "title": "Control Volumen Celular",
+        "module": "M1",
+        "activity": "A3"
+      },
+      {
+        "filename": "N1-M1-A4-S1-(conexion-audifonos).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M1-A4-S1-(conexion-audifonos).html",
+        "title": "Conexion Audifonos",
+        "module": "M1",
+        "activity": "A4"
+      },
+      {
+        "filename": "N1-M1-A5-S1-(linterna-android).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M1-A5-S1-(linterna-android).html",
+        "title": "Linterna Android",
+        "module": "M1",
+        "activity": "A5"
+      },
+      {
+        "filename": "N1-M2-A1-S1-(navegacion-internet).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M2-A1-S1-(navegacion-internet).html",
+        "title": "Navegacion Internet",
+        "module": "M2",
+        "activity": "A1"
+      },
+      {
+        "filename": "N1-M2-A2-S1-(busqueda-google).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M2-A2-S1-(busqueda-google).html",
+        "title": "Busqueda Google",
+        "module": "M2",
+        "activity": "A2"
+      },
+      {
+        "filename": "N1-M2-A3-S1-(resultados-google).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M2-A3-S1-(resultados-google).html",
+        "title": "Resultados Google",
+        "module": "M2",
+        "activity": "A3"
+      },
+      {
+        "filename": "N1-M3-A1-S1-(whatsapp-mensajes-basicos).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M3-A1-S1-(whatsapp-mensajes-basicos).html",
+        "title": "Whatsapp Mensajes Basicos",
+        "module": "M3",
+        "activity": "A1"
+      },
+      {
+        "filename": "N1-M3-A2-S1-(whatsapp-mensajes-voz).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M3-A2-S1-(whatsapp-mensajes-voz).html",
+        "title": "Whatsapp Mensajes Voz",
+        "module": "M3",
+        "activity": "A2"
+      },
+      {
+        "filename": "N1-M3-A3-S1-(whatsapp-notificaciones).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M3-A3-S1-(whatsapp-notificaciones).html",
+        "title": "Whatsapp Notificaciones",
+        "module": "M3",
+        "activity": "A3"
+      },
+      {
+        "filename": "N1-M3-A4-S1-(whatsapp-videollamadas).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M3-A4-S1-(whatsapp-videollamadas).html",
+        "title": "Whatsapp Videollamadas",
+        "module": "M3",
+        "activity": "A4"
+      },
+      {
+        "filename": "N1-M4-A1-S1-(simulador-camara).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M4-A1-S1-(simulador-camara).html",
+        "title": "Simulador Camara",
+        "module": "M4",
+        "activity": "A1"
+      },
+      {
+        "filename": "N1-M4-A2-S1-(camara-modo-video).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M4-A2-S1-(camara-modo-video).html",
+        "title": "Camara Modo Video",
+        "module": "M4",
+        "activity": "A2"
+      },
+      {
+        "filename": "N1-M4-A3-S1-(galeria).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M4-A3-S1-(galeria).html",
+        "title": "Galeria",
+        "module": "M4",
+        "activity": "A3"
+      },
+      {
+        "filename": "N1-M5-A1-S1-(configurar-pin-seguridad).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M5-A1-S1-(configurar-pin-seguridad).html",
+        "title": "Configurar Pin Seguridad",
+        "module": "M5",
+        "activity": "A1"
+      },
+      {
+        "filename": "N1-M7-A2-S1-(reinicio-forzado).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N1/N1-M7-A2-S1-(reinicio-forzado).html",
+        "title": "Reinicio Forzado",
+        "module": "M7",
+        "activity": "A2"
+      }
+    ],
+    "N2": [
+      {
+        "filename": "N2-M1-A1-S1-(navegacion-apps).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A1-S1-(navegacion-apps).html",
+        "title": "Navegacion Apps",
+        "module": "M1",
+        "activity": "A1"
+      },
+      {
+        "filename": "N2-M1-A2-S1-(gestion-contactos).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A2-S1-(gestion-contactos).html",
+        "title": "Gestion Contactos",
+        "module": "M1",
+        "activity": "A2"
+      },
+      {
+        "filename": "N2-M1-A3-S1-(google-play-store).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A3-S1-(google-play-store).html",
+        "title": "Google Play Store",
+        "module": "M1",
+        "activity": "A3"
+      },
+      {
+        "filename": "N2-M1-A4-S1-(configuracion-wifi).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A4-S1-(configuracion-wifi).html",
+        "title": "Configuracion Wifi",
+        "module": "M1",
+        "activity": "A4"
+      },
+      {
+        "filename": "N2-M1-A5-S1-(ubicación virtual).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A5-S1-(ubicación virtual).html",
+        "title": "Ubicación Virtual",
+        "module": "M1",
+        "activity": "A5"
+      },
+      {
+        "filename": "N2-M1-A5-S2-(911).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A5-S2-(911).html",
+        "title": "911",
+        "module": "M1",
+        "activity": "A5"
+      },
+      {
+        "filename": "N2-M1-A5-S3-(QR).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M1-A5-S3-(QR).html",
+        "title": "Qr",
+        "module": "M1",
+        "activity": "A5"
+      },
+      {
+        "filename": "N2-M2-A1-S1-(busqueda-lugares-turisticos).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M2-A1-S1-(busqueda-lugares-turisticos).html",
+        "title": "Busqueda Lugares Turisticos",
+        "module": "M2",
+        "activity": "A1"
+      },
+      {
+        "filename": "N2-M2-A2-S1-(estructura-pagina-web).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M2-A2-S1-(estructura-pagina-web).html",
+        "title": "Estructura Pagina Web",
+        "module": "M2",
+        "activity": "A2"
+      },
+      {
+        "filename": "N2-M2-A3-S1-(simulador-navegador).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M2-A3-S1-(simulador-navegador).html",
+        "title": "Simulador Navegador",
+        "module": "M2",
+        "activity": "A3"
+      },
+      {
+        "filename": "N2-M2-A4-S1-(compartir-enlace).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M2-A4-S1-(compartir-enlace).html",
+        "title": "Compartir Enlace",
+        "module": "M2",
+        "activity": "A4"
+      },
+      {
+        "filename": "N2-M3-A1-S1-(crear-grupo-whatsapp).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A1-S1-(crear-grupo-whatsapp).html",
+        "title": "Crear Grupo Whatsapp",
+        "module": "M3",
+        "activity": "A1"
+      },
+      {
+        "filename": "N2-M3-A1-S2-(mensaje-grupo).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A1-S2-(mensaje-grupo).html",
+        "title": "Mensaje Grupo",
+        "module": "M3",
+        "activity": "A1"
+      },
+      {
+        "filename": "N2-M3-A1-S3(adjuntar-foto).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A1-S3(adjuntar-foto).html",
+        "title": "Adjuntar Foto",
+        "module": "M3",
+        "activity": "A1"
+      },
+      {
+        "filename": "N2-M3-A2-S1-(videollamada-grupal).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A2-S1-(videollamada-grupal).html",
+        "title": "Videollamada Grupal",
+        "module": "M3",
+        "activity": "A2"
+      },
+      {
+        "filename": "N2-M3-A3-S1-(publicar-estado).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A3-S1-(publicar-estado).html",
+        "title": "Publicar Estado",
+        "module": "M3",
+        "activity": "A3"
+      },
+      {
+        "filename": "N2-M3-A3-S2-(visualizar estado).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A3-S2-(visualizar estado).html",
+        "title": "Visualizar Estado",
+        "module": "M3",
+        "activity": "A3"
+      },
+      {
+        "filename": "N2-M3-A4-S1-(crear-correo-gmail).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A4-S1-(crear-correo-gmail).html",
+        "title": "Crear Correo Gmail",
+        "module": "M3",
+        "activity": "A4"
+      },
+      {
+        "filename": "N2-M3-A5-S1-(crear-perfil-facebook).html",
+        "url": "https://storage.googleapis.com/simulator_indotel/allSimulators/simuladores-N2/N2-M3-A5-S1-(crear-perfil-facebook).html",
+        "title": "Crear Perfil Facebook",
+        "module": "M3",
+        "activity": "A5"
+      }
+    ]
+  },
+  "total_count": 36
+}

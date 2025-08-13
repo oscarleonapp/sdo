@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de WhatsApp</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 18px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #111b21;
+      position: relative;
+    }
+
+    /* WhatsApp Header */
+    .whatsapp-header {
+      background: #202c33;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2a3942;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 16px;
+      font-size: 18px;
+    }
+
+    .header-icon {
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .header-icon:hover {
+      opacity: 1;
+    }
+
+    /* WhatsApp Interface */
+    .whatsapp-interface {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #0b141a;
+    }
+
+    /* Chat List */
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #111b21;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2a3942;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .chat-item:hover {
+      background: #182229;
+    }
+
+    .chat-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #667781;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-name {
+      color: #e9edef;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .chat-message {
+      color: #8696a0;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat-time {
+      color: #8696a0;
+      font-size: 11px;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Chat Screen */
+    .chat-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #0b141a;
+    }
+
+    .chat-screen.active {
+      display: flex;
+    }
+
+    .chat-header {
+      background: #202c33;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #2a3942;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230b141a"/><circle cx="50" cy="50" r="1" fill="%23182229" opacity="0.1"/></svg>');
+    }
+
+    .message {
+      margin-bottom: 8px;
+      display: flex;
+    }
+
+    .message.sent {
+      justify-content: flex-end;
+    }
+
+    .message-content {
+      max-width: 80%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      position: relative;
+    }
+
+    .message.sent .message-content {
+      background: #005c4b;
+      color: white;
+    }
+
+    .message.received .message-content {
+      background: #202c33;
+      color: #e9edef;
+    }
+
+    .message-time {
+      font-size: 10px;
+      opacity: 0.7;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* Chat Input */
+    .chat-input {
+      background: #202c33;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .attach-btn {
+      background: none;
+      border: none;
+      color: #8696a0;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+
+    .attach-btn:hover {
+      background: #2a3942;
+    }
+
+    .message-input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 16px;
+      color: #e9edef;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .message-input::placeholder {
+      color: #8696a0;
+    }
+
+    .send-btn {
+      background: #00a884;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .send-btn:hover {
+      background: #008c6a;
+    }
+
+    /* New Group Screen */
+    .new-group-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #111b21;
+    }
+
+    .new-group-screen.active {
+      display: flex;
+    }
+
+    .contact-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: 8px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .contact-item:hover {
+      background: #182229;
+    }
+
+    .contact-item.selected {
+      background: #182229;
+    }
+
+    .contact-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #8696a0;
+      border-radius: 4px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .contact-item.selected .contact-checkbox {
+      background: #00a884;
+      border-color: #00a884;
+      color: white;
+    }
+
+    .contact-name {
+      color: #e9edef;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .create-group-btn {
+      background: #00a884;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .create-group-btn:hover {
+      background: #008c6a;
+    }
+
+    .create-group-btn:disabled {
+      background: #2a3942;
+      cursor: not-allowed;
+    }
+
+    /* Photo Selector */
+    .photo-selector {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #111b21;
+      z-index: 100;
+    }
+
+    .photo-selector.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .photo-item {
+      aspect-ratio: 1;
+      background: #2a3942;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: transform 0.2s;
+    }
+
+    .photo-item:hover {
+      transform: scale(0.95);
+    }
+
+    /* Attach Menu */
+    .attach-menu {
+      display: none;
+      position: absolute;
+      bottom: 60px;
+      left: 16px;
+      background: #2a3942;
+      border-radius: 8px;
+      padding: 8px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 50;
+    }
+
+    .attach-menu.active {
+      display: block;
+    }
+
+    .attach-option {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      color: #e9edef;
+      cursor: pointer;
+      transition: background 0.2s;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .attach-option:hover {
+      background: #3b4a54;
+    }
+
+    .attach-icon {
+      width: 24px;
+      text-align: center;
+    }
+
+    /* Instructions */
+    .instruction-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      z-index: 5;
+      transition: opacity 0.3s;
+    }
+
+    .instruction-overlay.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* FAB */
+    .fab {
+      position: absolute;
+      bottom: 80px;
+      right: 16px;
+      width: 56px;
+      height: 56px;
+      background: #00a884;
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: background 0.2s;
+      z-index: 10;
+    }
+
+    .fab:hover {
+      background: #008c6a;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Power Button */
+    .power-button {
+      position: absolute;
+      right: -8px;
+      top: 170px;
+      width: 10px;
+      height: 50px;
+      background-color: #2C2C2C;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      border: 1px solid #1A1A1A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .power-button:active {
+      background-color: #404040;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="topBarTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>75%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      <!-- Instrucciones superiores -->
+      <div class="instruction-overlay" id="instructionOverlay">
+        Paso 1: Toca el botón "+" para crear un nuevo grupo
+      </div>
+
+      <!-- WhatsApp Interface -->
+      <div class="whatsapp-interface">
+        <!-- WhatsApp Header -->
+        <div class="whatsapp-header">
+          <div class="header-left">
+            <div class="header-title">WhatsApp</div>
+          </div>
+          <div class="header-right">
+            <span class="header-icon">🔍</span>
+            <span class="header-icon">⋮</span>
+          </div>
+        </div>
+
+        <!-- Main Chat List -->
+        <div class="chat-list" id="chatList">
+          <div class="chat-item">
+            <div class="chat-avatar">👤</div>
+            <div class="chat-info">
+              <div class="chat-name">María González</div>
+              <div class="chat-message">Hola, ¿cómo estás?</div>
+            </div>
+            <div class="chat-time">10:30</div>
+          </div>
+          
+          <div class="chat-item">
+            <div class="chat-avatar">👨</div>
+            <div class="chat-info">
+              <div class="chat-name">Carlos Pérez</div>
+              <div class="chat-message">¿Nos vemos mañana?</div>
+            </div>
+            <div class="chat-time">09:15</div>
+          </div>
+          
+          <div class="chat-item">
+            <div class="chat-avatar">👥</div>
+            <div class="chat-info">
+              <div class="chat-name">Familia</div>
+              <div class="chat-message">Papá: Feliz cumpleaños!</div>
+            </div>
+            <div class="chat-time">08:45</div>
+          </div>
+          
+          <div class="chat-item">
+            <div class="chat-avatar">👩</div>
+            <div class="chat-info">
+              <div class="chat-name">Ana Rodríguez</div>
+              <div class="chat-message">Gracias por la ayuda</div>
+            </div>
+            <div class="chat-time">Ayer</div>
+          </div>
+        </div>
+
+        <!-- New Group Screen -->
+        <div class="new-group-screen" id="newGroupScreen">
+          <div class="chat-header">
+            <button class="back-btn" id="backToChats">←</button>
+            <div class="header-title">Nuevo grupo</div>
+          </div>
+          
+          <div class="contact-list">
+            <div class="contact-item" data-contact="maria">
+              <div class="contact-checkbox"></div>
+              <div class="chat-avatar">👤</div>
+              <div class="contact-name">María González</div>
+            </div>
+            
+            <div class="contact-item" data-contact="carlos">
+              <div class="contact-checkbox"></div>
+              <div class="chat-avatar">👨</div>
+              <div class="contact-name">Carlos Pérez</div>
+            </div>
+            
+            <div class="contact-item" data-contact="ana">
+              <div class="contact-checkbox"></div>
+              <div class="chat-avatar">👩</div>
+              <div class="contact-name">Ana Rodríguez</div>
+            </div>
+            
+            <div class="contact-item" data-contact="luis">
+              <div class="contact-checkbox"></div>
+              <div class="chat-avatar">👨‍💼</div>
+              <div class="contact-name">Luis Martínez</div>
+            </div>
+            
+            <div class="contact-item" data-contact="sofia">
+              <div class="contact-checkbox"></div>
+              <div class="chat-avatar">👱‍♀️</div>
+              <div class="contact-name">Sofía López</div>
+            </div>
+          </div>
+          
+          <button class="create-group-btn" id="createGroupBtn" disabled>
+            Crear grupo
+          </button>
+        </div>
+
+        <!-- Group Chat Screen -->
+        <div class="chat-screen" id="groupChatScreen">
+          <div class="chat-header">
+            <button class="back-btn" id="backFromGroup">←</button>
+            <div class="chat-avatar">👥</div>
+            <div class="header-title">Mi Grupo</div>
+          </div>
+          
+          <div class="chat-messages" id="groupMessages">
+            <div class="message received">
+              <div class="message-content">
+                <strong>Sistema:</strong> Grupo creado
+                <div class="message-time">12:35</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chat-input">
+            <button class="attach-btn" id="attachBtn">📎</button>
+            <input type="text" class="message-input" id="messageInput" placeholder="Escribe un mensaje">
+            <button class="send-btn" id="sendBtn">➤</button>
+          </div>
+
+          <!-- Attach Menu -->
+          <div class="attach-menu" id="attachMenu">
+            <div class="attach-option" id="galleryOption">
+              <span class="attach-icon">📷</span>
+              <span>Galería</span>
+            </div>
+            <div class="attach-option">
+              <span class="attach-icon">📄</span>
+              <span>Documento</span>
+            </div>
+            <div class="attach-option">
+              <span class="attach-icon">📍</span>
+              <span>Ubicación</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo Selector -->
+        <div class="photo-selector" id="photoSelector">
+          <div class="chat-header">
+            <button class="back-btn" id="backFromPhotos">←</button>
+            <div class="header-title">Galería</div>
+          </div>
+          
+          <div class="photo-grid">
+            <div class="photo-item" data-photo="🌅">🌅</div>
+            <div class="photo-item" data-photo="🌸">🌸</div>
+            <div class="photo-item" data-photo="🍕">🍕</div>
+            <div class="photo-item" data-photo="🎂">🎂</div>
+            <div class="photo-item" data-photo="🐕">🐕</div>
+            <div class="photo-item" data-photo="🏠">🏠</div>
+            <div class="photo-item" data-photo="🚗">🚗</div>
+            <div class="photo-item" data-photo="⚽">⚽</div>
+            <div class="photo-item" data-photo="🎵">🎵</div>
+          </div>
+        </div>
+
+        <!-- FAB -->
+        <button class="fab" id="newGroupFab">+</button>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+
+  <div class="power-button" id="powerButton" title="Botón de encendido">⏻</div>
+</div>
+
+<script>
+  let currentStep = 1;
+  let selectedContacts = [];
+  let groupCreated = false;
+
+  // Referencias a elementos
+  const instructionOverlay = document.getElementById('instructionOverlay');
+  const chatList = document.getElementById('chatList');
+  const newGroupScreen = document.getElementById('newGroupScreen');
+  const groupChatScreen = document.getElementById('groupChatScreen');
+  const photoSelector = document.getElementById('photoSelector');
+  const newGroupFab = document.getElementById('newGroupFab');
+  const backToChats = document.getElementById('backToChats');
+  const backFromGroup = document.getElementById('backFromGroup');
+  const backFromPhotos = document.getElementById('backFromPhotos');
+  const createGroupBtn = document.getElementById('createGroupBtn');
+  const messageInput = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const attachBtn = document.getElementById('attachBtn');
+  const attachMenu = document.getElementById('attachMenu');
+  const galleryOption = document.getElementById('galleryOption');
+  const groupMessages = document.getElementById('groupMessages');
+
+  // Función para actualizar instrucciones
+  function updateInstructions(step) {
+    currentStep = step;
+    switch (step) {
+      case 1:
+        instructionOverlay.textContent = 'Paso 1: Toca el botón "+" para crear un nuevo grupo';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 2:
+        instructionOverlay.textContent = 'Paso 2: Selecciona al menos 2 contactos para el grupo';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 3:
+        instructionOverlay.textContent = 'Paso 3: Toca "Crear grupo" para finalizar';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 4:
+        instructionOverlay.textContent = 'Paso 4: Escribe y envía un mensaje al grupo';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 5:
+        instructionOverlay.textContent = 'Paso 5: Toca el icono 📎 para adjuntar una foto';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 6:
+        instructionOverlay.textContent = 'Paso 6: Selecciona "Galería" del menú';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 7:
+        instructionOverlay.textContent = 'Paso 7: Elige una foto de la galería';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 8:
+        instructionOverlay.textContent = '¡Perfecto! Has completado todas las funciones de WhatsApp';
+        instructionOverlay.classList.remove('hide');
+        setTimeout(() => {
+          instructionOverlay.classList.add('hide');
+          mostrarSuccess();
+        }, 2000);
+        break;
+      default:
+        instructionOverlay.classList.add('hide');
+    }
+  }
+
+  // Mostrar pantalla de nuevo grupo
+  newGroupFab.addEventListener('click', () => {
+    chatList.style.display = 'none';
+    newGroupFab.style.display = 'none';
+    newGroupScreen.classList.add('active');
+    updateInstructions(2);
+  });
+
+  // Volver a chats desde nuevo grupo
+  backToChats.addEventListener('click', () => {
+    newGroupScreen.classList.remove('active');
+    chatList.style.display = 'block';
+    newGroupFab.style.display = 'block';
+    updateInstructions(1);
+  });
+
+  // Selección de contactos
+  document.querySelectorAll('.contact-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const contactId = item.getAttribute('data-contact');
+      const checkbox = item.querySelector('.contact-checkbox');
+      
+      if (item.classList.contains('selected')) {
+        item.classList.remove('selected');
+        checkbox.textContent = '';
+        selectedContacts = selectedContacts.filter(id => id !== contactId);
+      } else {
+        item.classList.add('selected');
+        checkbox.textContent = '✓';
+        selectedContacts.push(contactId);
+      }
+      
+      // Habilitar botón crear grupo si hay al menos 2 contactos
+      if (selectedContacts.length >= 2) {
+        createGroupBtn.disabled = false;
+        if (currentStep === 2) {
+          updateInstructions(3);
+        }
+      } else {
+        createGroupBtn.disabled = true;
+      }
+    });
+  });
+
+  // Crear grupo
+  createGroupBtn.addEventListener('click', () => {
+    if (selectedContacts.length >= 2) {
+      newGroupScreen.classList.remove('active');
+      groupChatScreen.classList.add('active');
+      groupCreated = true;
+      updateInstructions(4);
+    }
+  });
+
+  // Volver desde grupo
+  backFromGroup.addEventListener('click', () => {
+    groupChatScreen.classList.remove('active');
+    chatList.style.display = 'block';
+    newGroupFab.style.display = 'block';
+    if (groupCreated) {
+      updateInstructions(1);
+    }
+  });
+
+  // Enviar mensaje
+  function sendMessage() {
+    const message = messageInput.value.trim();
+    if (message) {
+      const messageElement = document.createElement('div');
+      messageElement.className = 'message sent';
+      messageElement.innerHTML = `
+        <div class="message-content">
+          ${message}
+          <div class="message-time">${new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}</div>
+        </div>
+      `;
+      groupMessages.appendChild(messageElement);
+      groupMessages.scrollTop = groupMessages.scrollHeight;
+      messageInput.value = '';
+      
+      if (currentStep === 4) {
+        updateInstructions(5);
+      }
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  });
+
+  // Menú de adjuntos
+  attachBtn.addEventListener('click', () => {
+    attachMenu.classList.toggle('active');
+    if (currentStep === 5) {
+      updateInstructions(6);
+    }
+  });
+
+  // Cerrar menú al hacer clic fuera
+  document.addEventListener('click', (e) => {
+    if (!attachBtn.contains(e.target) && !attachMenu.contains(e.target)) {
+      attachMenu.classList.remove('active');
+    }
+  });
+
+  // Abrir galería
+  galleryOption.addEventListener('click', () => {
+    attachMenu.classList.remove('active');
+    photoSelector.classList.add('active');
+    updateInstructions(7);
+  });
+
+  // Volver desde fotos
+  backFromPhotos.addEventListener('click', () => {
+    photoSelector.classList.remove('active');
+    updateInstructions(5);
+  });
+
+  // Seleccionar foto
+  document.querySelectorAll('.photo-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const photo = item.getAttribute('data-photo');
+      
+      // Enviar foto
+      const messageElement = document.createElement('div');
+      messageElement.className = 'message sent';
+      messageElement.innerHTML = `
+        <div class="message-content">
+          <div style="font-size: 48px; text-align: center; margin-bottom: 8px;">${photo}</div>
+          <div style="font-size: 12px; color: #b5b5b5;">Foto</div>
+          <div class="message-time">${new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}</div>
+        </div>
+      `;
+      groupMessages.appendChild(messageElement);
+      groupMessages.scrollTop = groupMessages.scrollHeight;
+      
+      photoSelector.classList.remove('active');
+      updateInstructions(8);
+    });
+  });
+
+  // Actualizar hora
+  function updateDateTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    const topBarTime = document.getElementById('topBarTime');
+    if (topBarTime) topBarTime.textContent = timeString;
+  }
+
+  // Inicializar
+  updateInstructions(1);
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE ÉXITO UNIVERSAL
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+
+    // Emitir mensaje al host
+    window.parent.postMessage({ 
+      type: 'simulator_completed', 
+      status: 'success', 
+      activityId: 23,
+      message: 'Simulador de WhatsApp completado exitosamente'
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+</script>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<style>
+/* Modal de éxito */
+#successModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+#successModal h3 {
+  background-color: #D8C1A0;
+  color: #2C2C2C;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 280px;
+  font-size: 18px;
+}
+
+#successModal button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  background-color: #007a33;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+</style>
+
+</body>
+</html>

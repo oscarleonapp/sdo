@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador WhatsApp - Videollamadas</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Screen Area */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: black;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* WhatsApp Chat Interface */
+    .whatsapp-chat {
+      width: 100%;
+      height: 100%;
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: #075E54;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .back-arrow {
+      font-size: 20px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .contact-status {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .call-buttons {
+      display: flex;
+      gap: 20px;
+      font-size: 20px;
+    }
+
+    .call-button {
+      cursor: pointer;
+      opacity: 0.9;
+      transition: all 0.2s ease;
+      padding: 8px;
+      border-radius: 50%;
+    }
+
+    .call-button:hover {
+      opacity: 1;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .video-call-btn {
+      color: white;
+    }
+
+    .voice-call-btn {
+      color: white;
+    }
+
+    /* Chat Messages Area */
+    .chat-messages {
+      flex: 1;
+      background: #ECE5DD url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="%23D4CFCA" opacity="0.3"/></pattern></defs><rect width="100" height="100" fill="url(%23pattern)"/></svg>');
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message-bubble {
+      max-width: 250px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message-received {
+      background: white;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .message-sent {
+      background: #DCF8C6;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Video Call Screens */
+    .video-call-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #1A1A1A;
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    .video-call-screen.active {
+      display: flex;
+    }
+
+    /* Outgoing Call Screen */
+    .outgoing-call {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+    }
+
+    .calling-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      animation: callingPulse 2s ease-in-out infinite;
+      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4);
+    }
+
+    @keyframes callingPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+
+    .calling-name {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .calling-status {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 60px;
+    }
+
+    .call-controls {
+      display: flex;
+      gap: 40px;
+      margin-top: auto;
+      margin-bottom: 80px;
+    }
+
+    .call-control-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-call-btn {
+      background: #ff4444;
+      color: white;
+    }
+
+    .end-call-btn:hover {
+      background: #cc3333;
+      transform: scale(1.1);
+    }
+
+    /* Incoming Call Screen */
+    .incoming-call {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+
+    .incoming-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .incoming-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      font-weight: bold;
+      margin-bottom: 24px;
+      animation: incomingPulse 1.5s ease-in-out infinite;
+      border: 4px solid rgba(255,255,255,0.3);
+    }
+
+    @keyframes incomingPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .incoming-name {
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .incoming-status {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-bottom: 12px;
+    }
+
+    .video-call-label {
+      font-size: 16px;
+      opacity: 0.8;
+      background: rgba(255,255,255,0.2);
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-top: 16px;
+    }
+
+    .incoming-controls {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .answer-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .decline-btn {
+      background: #ff4444;
+      color: white;
+    }
+
+    .answer-btn:hover {
+      background: #45a049;
+      transform: scale(1.1);
+    }
+
+    .decline-btn:hover {
+      background: #cc3333;
+      transform: scale(1.1);
+    }
+
+    /* Active Video Call Screen */
+    .active-call {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #000;
+      position: relative;
+    }
+
+    .video-container {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(135deg, #2C3E50, #3498DB);
+    }
+
+    .remote-video {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+    }
+
+    .remote-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: bold;
+      color: white;
+      border: 3px solid rgba(255,255,255,0.3);
+    }
+
+    .remote-name {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      color: white;
+      font-size: 18px;
+      font-weight: 500;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .local-video {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 80px;
+      height: 120px;
+      background: linear-gradient(135deg, #34495e, #2c3e50);
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .local-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .call-duration {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: white;
+      font-size: 14px;
+      background: rgba(0,0,0,0.5);
+      padding: 4px 12px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .active-call-controls {
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      backdrop-filter: blur(20px);
+    }
+
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mute-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    .camera-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    .speaker-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    .hangup-btn {
+      background: #ff4444;
+      color: white;
+    }
+
+    .control-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .mute-btn.active {
+      background: #ff4444;
+    }
+
+    .camera-btn.active {
+      background: #ff4444;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Instructions */
+    .instruction {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      z-index: 1001;
+      max-width: 300px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+
+    .success-message {
+      background: #25D366;
+      animation: successPulse 0.5s ease;
+    }
+
+    @keyframes successPulse {
+      0% { transform: translateX(-50%) scale(0.8); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Highlight effects */
+    .highlight {
+      animation: highlightPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+        background: rgba(255, 215, 0, 0.1);
+      }
+      50% { 
+        box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+        background: rgba(255, 215, 0, 0.2);
+      }
+    }
+
+    /* Modal de éxito */
+    #successModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+    }
+
+    #successModal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- WhatsApp Chat -->
+      <div class="whatsapp-chat" id="whatsappChat">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <span class="back-arrow">←</span>
+          <div class="contact-avatar">M</div>
+          <div class="contact-info">
+            <div class="contact-name">María González</div>
+            <div class="contact-status">en línea</div>
+          </div>
+          <div class="call-buttons">
+            <div class="call-button voice-call-btn">📞</div>
+            <div class="call-button video-call-btn" id="videoCallBtn">📹</div>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages">
+          <div class="message-bubble message-received">
+            <div>¡Hola! ¿Tienes tiempo para una videollamada? 👋</div>
+          </div>
+          <div class="message-bubble message-sent">
+            <div>¡Por supuesto! Te llamo ahora mismo 😊</div>
+          </div>
+          <div class="message-bubble message-received">
+            <div>Perfecto, toca el ícono de videollamada 📹 para empezar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outgoing Video Call Screen -->
+      <div class="video-call-screen" id="outgoingCall">
+        <div class="outgoing-call">
+          <div class="calling-avatar">M</div>
+          <div class="calling-name">María González</div>
+          <div class="calling-status">Llamando...</div>
+          <div class="call-controls">
+            <button class="call-control-btn end-call-btn" id="endOutgoingCall">📞</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incoming Video Call Screen -->
+      <div class="video-call-screen" id="incomingCall">
+        <div class="incoming-call">
+          <div class="incoming-info">
+            <div class="incoming-avatar">M</div>
+            <div class="incoming-name">María González</div>
+            <div class="incoming-status">Videollamada entrante</div>
+            <div class="video-call-label">📹 Videollamada</div>
+          </div>
+          <div class="incoming-controls">
+            <button class="call-control-btn decline-btn" id="declineCall">📞</button>
+            <button class="call-control-btn answer-btn" id="answerCall">📞</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Video Call Screen -->
+      <div class="video-call-screen" id="activeCall">
+        <div class="active-call">
+          <div class="video-container">
+            <div class="remote-video">
+              <div class="remote-avatar">M</div>
+              <div class="remote-name">María González</div>
+            </div>
+            <div class="local-video">
+              <div class="local-avatar">Tú</div>
+            </div>
+            <div class="call-duration" id="callDuration">00:05</div>
+          </div>
+          <div class="active-call-controls">
+            <button class="control-btn mute-btn" id="muteBtn">🎤</button>
+            <button class="control-btn camera-btn" id="cameraBtn">📹</button>
+            <button class="control-btn speaker-btn" id="speakerBtn">🔊</button>
+            <button class="control-btn hangup-btn" id="hangupBtn">📞</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Instructions -->
+<div class="instruction" id="instruction">
+  Paso 1: Toca el ícono de videollamada 📹 en el chat para iniciar una llamada
+</div>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const videoCallBtn = document.getElementById('videoCallBtn');
+  const outgoingCall = document.getElementById('outgoingCall');
+  const incomingCall = document.getElementById('incomingCall');
+  const activeCall = document.getElementById('activeCall');
+  const endOutgoingCall = document.getElementById('endOutgoingCall');
+  const declineCall = document.getElementById('declineCall');
+  const answerCall = document.getElementById('answerCall');
+  const hangupBtn = document.getElementById('hangupBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const cameraBtn = document.getElementById('cameraBtn');
+  const speakerBtn = document.getElementById('speakerBtn');
+  const callDuration = document.getElementById('callDuration');
+  const instruction = document.getElementById('instruction');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1;
+  let callTimer = null;
+  let callSeconds = 0;
+  let isMuted = false;
+  let isCameraOff = false;
+  let isSpeakerOn = false;
+
+  // ------------------------------------------------------------------
+  //  PASO 1: REALIZAR VIDEOLLAMADA
+  // ------------------------------------------------------------------
+  function setupVideoCall() {
+    // Highlight video call button
+    setTimeout(() => {
+      videoCallBtn.classList.add('highlight');
+    }, 2000);
+
+    videoCallBtn.addEventListener('click', function() {
+      if (currentStep === 1) {
+        videoCallBtn.classList.remove('highlight');
+        startOutgoingCall();
+        logEvent('video_call_initiated');
+      }
+    });
+  }
+
+  function startOutgoingCall() {
+    outgoingCall.classList.add('active');
+    updateInstruction('¡Perfecto! La videollamada está sonando... Espera la respuesta', true);
+    
+    currentStep = 2;
+    
+    // Simulate call connecting after 3 seconds
+    setTimeout(() => {
+      endOutgoingCall.classList.add('highlight');
+      updateInstruction('En breve recibirás una videollamada entrante. Observa cómo responder');
+      
+      // End outgoing call and start incoming call after 2 more seconds
+      setTimeout(() => {
+        endOutgoingCall.classList.remove('highlight');
+        outgoingCall.classList.remove('active');
+        startIncomingCall();
+      }, 2000);
+    }, 3000);
+  }
+
+  // Handle ending outgoing call
+  endOutgoingCall.addEventListener('click', function() {
+    outgoingCall.classList.remove('active');
+    updateInstruction('Llamada finalizada. En breve recibirás una videollamada entrante');
+    setTimeout(startIncomingCall, 1500);
+    logEvent('outgoing_call_ended');
+  });
+
+  // ------------------------------------------------------------------
+  //  PASO 2: RECIBIR VIDEOLLAMADA ENTRANTE
+  // ------------------------------------------------------------------
+  function startIncomingCall() {
+    incomingCall.classList.add('active');
+    updateInstruction('¡Videollamada entrante! Toca el botón verde para responder 📞', true);
+    
+    // Highlight answer button
+    setTimeout(() => {
+      answerCall.classList.add('highlight');
+    }, 1000);
+    
+    currentStep = 3;
+    logEvent('incoming_video_call_received');
+  }
+
+  // Handle answering call
+  answerCall.addEventListener('click', function() {
+    if (currentStep === 3) {
+      answerCall.classList.remove('highlight');
+      incomingCall.classList.remove('active');
+      startActiveCall();
+      logEvent('video_call_answered');
+    }
+  });
+
+  // Handle declining call
+  declineCall.addEventListener('click', function() {
+    incomingCall.classList.remove('active');
+    updateInstruction('Llamada rechazada. Intenta de nuevo tocando el ícono de videollamada');
+    currentStep = 1;
+    setTimeout(() => {
+      videoCallBtn.classList.add('highlight');
+    }, 1000);
+    logEvent('video_call_declined');
+  });
+
+  // ------------------------------------------------------------------
+  //  PASO 3: VIDEOLLAMADA ACTIVA
+  // ------------------------------------------------------------------
+  function startActiveCall() {
+    activeCall.classList.add('active');
+    updateInstruction('¡Videollamada conectada! Puedes ver las caras. Toca el botón rojo para colgar', true);
+    
+    // Start call timer
+    callSeconds = 5; // Start at 5 seconds
+    startCallTimer();
+    
+    // Highlight hangup button after a few seconds
+    setTimeout(() => {
+      hangupBtn.classList.add('highlight');
+    }, 3000);
+    
+    currentStep = 4;
+    logEvent('video_call_connected');
+  }
+
+  function startCallTimer() {
+    callTimer = setInterval(() => {
+      callSeconds++;
+      const minutes = Math.floor(callSeconds / 60);
+      const seconds = callSeconds % 60;
+      callDuration.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  function stopCallTimer() {
+    if (callTimer) {
+      clearInterval(callTimer);
+      callTimer = null;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  CONTROLES DE VIDEOLLAMADA
+  // ------------------------------------------------------------------
+  muteBtn.addEventListener('click', function() {
+    isMuted = !isMuted;
+    muteBtn.classList.toggle('active', isMuted);
+    muteBtn.textContent = isMuted ? '🎤' : '🎤';
+    logEvent(isMuted ? 'call_muted' : 'call_unmuted');
+  });
+
+  cameraBtn.addEventListener('click', function() {
+    isCameraOff = !isCameraOff;
+    cameraBtn.classList.toggle('active', isCameraOff);
+    cameraBtn.textContent = isCameraOff ? '📹' : '📹';
+    logEvent(isCameraOff ? 'camera_disabled' : 'camera_enabled');
+  });
+
+  speakerBtn.addEventListener('click', function() {
+    isSpeakerOn = !isSpeakerOn;
+    speakerBtn.classList.toggle('active', isSpeakerOn);
+    speakerBtn.textContent = isSpeakerOn ? '🔊' : '🔊';
+    logEvent(isSpeakerOn ? 'speaker_enabled' : 'speaker_disabled');
+  });
+
+  // ------------------------------------------------------------------
+  //  PASO 4: COLGAR VIDEOLLAMADA
+  // ------------------------------------------------------------------
+  hangupBtn.addEventListener('click', function() {
+    if (currentStep === 4) {
+      hangupBtn.classList.remove('highlight');
+      endVideoCall();
+      logEvent('video_call_ended');
+      mostrarSuccess();
+    }
+  });
+
+  function endVideoCall() {
+    activeCall.classList.remove('active');
+    stopCallTimer();
+    
+    updateInstruction('¡Excelente! Has completado el flujo de videollamadas de WhatsApp 🎉', true);
+    
+    currentStep = 5;
+    
+    // Show completion message
+    setTimeout(() => {
+      updateInstruction('Simulación completada. Has aprendido a realizar, recibir y finalizar videollamadas ✅', true);
+    }, 3000);
+  }
+
+  // ------------------------------------------------------------------
+  //  UTILIDADES
+  // ------------------------------------------------------------------
+  function updateInstruction(text, isSuccess = false) {
+    instruction.textContent = text;
+    
+    if (isSuccess) {
+      instruction.classList.add('success-message');
+      setTimeout(() => {
+        instruction.classList.remove('success-message');
+      }, 1000);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIÓN DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'activityCompleted',
+      activityId: 15,
+      attempts: 1,
+      timeSpent: 30
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    setupVideoCall();
+    logEvent('whatsapp_video_calls_simulator_loaded');
+    
+    // Hide instruction after 5 seconds
+    setTimeout(() => {
+      instruction.style.opacity = '0';
+      setTimeout(() => {
+        instruction.style.display = 'none';
+      }, 500);
+    }, 8000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

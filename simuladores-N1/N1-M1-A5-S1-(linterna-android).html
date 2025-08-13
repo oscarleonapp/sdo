@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Linterna Android</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background-color 0.8s ease;
+    }
+
+    body.flashlight-on {
+      background-color: #FFF8DC;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      transition: all 0.8s ease;
+      overflow: hidden;
+    }
+
+    .screen-area.flashlight-on {
+      background: linear-gradient(135deg, #FFF8DC 0%, #F5F5DC 100%);
+    }
+
+    /* Estilos removidos - las apps fueron eliminadas en la versión simplificada */
+
+    /* App Icons Colors */
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-gallery { background: linear-gradient(135deg, #E91E63, #C2185B); }
+    .app-settings { background: linear-gradient(135deg, #607D8B, #455A64); }
+    .app-chrome { background: linear-gradient(135deg, #FFC107, #FF8F00); }
+    .app-play { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+    .app-maps { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+
+    /* Panel de configuración rápida Android */
+    .quick-settings-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: inherit;
+      transform: translateY(-100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10;
+    }
+
+    .quick-settings-panel.show {
+      transform: translateY(0);
+    }
+
+    /* Indicador de deslizar removido - no se necesita en la versión simplificada */
+
+    .panel-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .panel-header.flashlight-on {
+      color: #333;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      opacity: 0.8;
+      font-weight: 400;
+    }
+
+    /* Grid de toggles rápidos */
+    .quick-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .quick-toggle {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quick-toggle:hover {
+      transform: scale(1.05);
+      background: rgba(255,255,255,0.2);
+    }
+
+    .quick-toggle.active {
+      background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+      color: white;
+      transform: scale(1.05);
+      box-shadow: 
+        0 8px 25px rgba(76, 175, 80, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .quick-toggle.flashlight-bg {
+      background: rgba(0,0,0,0.1);
+      color: #333;
+    }
+
+    .quick-toggle.flashlight-bg.active {
+      background: linear-gradient(135deg, #FF9800 0%, #FFC107 100%);
+      color: white;
+      box-shadow: 
+        0 8px 25px rgba(255, 152, 0, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .toggle-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+      transition: transform 0.3s ease;
+    }
+
+    .quick-toggle.active .toggle-icon {
+      transform: scale(1.1);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .toggle-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .quick-toggle.active .toggle-label {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    /* Efecto de brillo para la linterna */
+    .flashlight-glow {
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+      border-radius: 20px;
+      opacity: 0;
+      animation: shine 2s ease-in-out infinite;
+    }
+
+    .quick-toggle.active .flashlight-glow {
+      opacity: 1;
+    }
+
+    @keyframes shine {
+      0%, 100% { transform: translateX(-100%) rotate(45deg); }
+      50% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    /* Slider de brillo (decorativo) */
+    .brightness-section {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .brightness-section.flashlight-bg {
+      background: rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .brightness-label {
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brightness-label.flashlight-on {
+      color: #333;
+    }
+
+    .brightness-slider {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .brightness-slider.flashlight-bg {
+      background: rgba(0,0,0,0.1);
+    }
+
+    .brightness-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50, #66BB6A);
+      border-radius: 2px;
+      width: 60%;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .brightness-fill::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: -4px;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      border: 2px solid #4CAF50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Dock inferior removido - no se necesita en la versión simplificada */
+
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-settings { background: linear-gradient(135deg, #607D8B, #455A64); }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .android-nav-bar.flashlight-bg {
+      background: rgba(255,255,255,0.3);
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-indicator.flashlight-bg {
+      background: rgba(0,0,0,0.2);
+    }
+
+
+    /* Efectos de luz ambiente */
+    .light-rays {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .light-rays.active {
+      opacity: 0.3;
+    }
+
+    .light-ray {
+      position: absolute;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: lightPulse 3s ease-in-out infinite alternate;
+    }
+
+    .light-ray:nth-child(1) {
+      width: 200px;
+      height: 200px;
+      top: 10%;
+      left: 20%;
+      animation-delay: 0s;
+    }
+
+    .light-ray:nth-child(2) {
+      width: 150px;
+      height: 150px;
+      top: 60%;
+      right: 15%;
+      animation-delay: 1s;
+    }
+
+    .light-ray:nth-child(3) {
+      width: 180px;
+      height: 180px;
+      bottom: 20%;
+      left: 10%;
+      animation-delay: 2s;
+    }
+
+    @keyframes lightPulse {
+      0% { 
+        transform: scale(1);
+        opacity: 0.1;
+      }
+      100% { 
+        transform: scale(1.2);
+        opacity: 0.3;
+      }
+    }
+
+    /* Partículas de luz */
+    .light-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .light-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+      animation: particleFloat 4s linear infinite;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100vh) translateX(0) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-10vh) translateX(20px) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    /* Sistema de modales estándar */
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 3;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Modal de éxito estándar */
+    #successModal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      color: #28a745;
+      font-size: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Modal de hints */
+    #hintModal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #hintModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #hintModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Modal de ayuda */
+    #helpModal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #helpModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #helpModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Panel de configuración rápida - Siempre visible -->
+      <div class="quick-settings-panel show" id="quickSettingsPanel">
+        
+        <!-- Header del panel -->
+        <div class="panel-header" id="panelHeader">
+          <div class="panel-title">Configuración rápida</div>
+          <div class="panel-subtitle">Toca la linterna para encenderla/apagarla</div>
+        </div>
+
+        <!-- Grid de toggles -->
+        <div class="quick-toggles">
+          <!-- Linterna - Toggle principal -->
+          <div class="quick-toggle" id="flashlightToggle" data-toggle="flashlight">
+            <div class="flashlight-glow"></div>
+            <div class="toggle-icon">🔦</div>
+            <div class="toggle-label">Linterna</div>
+          </div>
+
+          <!-- WiFi -->
+          <div class="quick-toggle active" id="wifiToggle" data-toggle="wifi">
+            <div class="toggle-icon">📶</div>
+            <div class="toggle-label">Wi-Fi</div>
+          </div>
+
+          <!-- Bluetooth -->
+          <div class="quick-toggle" id="bluetoothToggle" data-toggle="bluetooth">
+            <div class="toggle-icon">🔵</div>
+            <div class="toggle-label">Bluetooth</div>
+          </div>
+
+          <!-- Modo avión -->
+          <div class="quick-toggle" id="airplaneToggle" data-toggle="airplane">
+            <div class="toggle-icon">✈️</div>
+            <div class="toggle-label">Avión</div>
+          </div>
+
+          <!-- Rotar pantalla -->
+          <div class="quick-toggle active" id="rotateToggle" data-toggle="rotate">
+            <div class="toggle-icon">🔄</div>
+            <div class="toggle-label">Rotar</div>
+          </div>
+
+          <!-- Ubicación -->
+          <div class="quick-toggle active" id="locationToggle" data-toggle="location">
+            <div class="toggle-icon">📍</div>
+            <div class="toggle-label">Ubicación</div>
+          </div>
+        </div>
+
+        <!-- Sección de brillo -->
+        <div class="brightness-section" id="brightnessSection">
+          <div class="brightness-label" id="brightnessLabel">
+            <span>☀️</span>
+            <span>Brillo</span>
+          </div>
+          <div class="brightness-slider" id="brightnessSlider">
+            <div class="brightness-fill" id="brightnessFill"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Efectos de luz ambiente -->
+      <div class="light-rays" id="lightRays">
+        <div class="light-ray"></div>
+        <div class="light-ray"></div>
+        <div class="light-ray"></div>
+      </div>
+
+      <!-- Partículas de luz -->
+      <div class="light-particles" id="lightParticles"></div>
+
+      <!-- Modal de hints/consejos -->
+      <div id="hintModal" class="modal">
+        <h3 id="hintMessage">Lo estás haciendo bien, pero debes presionarlo por unos segundos más.</h3>
+        <button onclick="cerrarHint()">Volver a intentar</button>
+      </div>
+
+      <!-- Modal de ayuda -->
+      <div id="helpModal" class="modal">
+        <h3>¿Tienes dudas?<br>Acércate a tu facilitador para completar esta misión</h3>
+        <button onclick="cerrarHelp()">Continuar</button>
+      </div>
+
+      <!-- Modal de éxito estándar -->
+      <div id="successModal" class="modal">
+        <h3 id="successMessage"></h3>
+        <button onclick="cerrarSuccess()">Continuar</button>
+      </div>
+
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator" id="navIndicator"></div>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+  
+  // Mensajes de éxito estándar
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función",
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const body = document.body;
+  const screenArea = document.getElementById('screenArea');
+  const quickSettingsPanel = document.getElementById('quickSettingsPanel');
+  const panelHeader = document.getElementById('panelHeader');
+  const flashlightToggle = document.getElementById('flashlightToggle');
+  const brightnessSection = document.getElementById('brightnessSection');
+  const brightnessLabel = document.getElementById('brightnessLabel');
+  const androidNavBar = document.getElementById('androidNavBar');
+  const navIndicator = document.getElementById('navIndicator');
+  const hintModal = document.getElementById('hintModal');
+  const helpModal = document.getElementById('helpModal');
+  const lightRays = document.getElementById('lightRays');
+  const lightParticles = document.getElementById('lightParticles');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let isFlashlightOn = false;
+  let failCount = 0;
+  let inactivityTimer;
+  const INACTIVITY_TIME = 90000;    // 90 segundos de inactividad
+  let toggleStates = {
+    flashlight: false,
+    wifi: true,
+    bluetooth: false,
+    airplane: false,
+    rotate: true,
+    location: true
+  };
+  
+  // Mensajes de feedback para fallos
+  const failMessages = [
+    "Uy, casi. Inténtalo de nuevo con calma.",
+    "No pasa nada, vamos otra vez.",
+    "Dale otro intento, lo tienes cerca."
+  ];
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD PRINCIPAL DE LINTERNA
+  // ------------------------------------------------------------------
+  function toggleFlashlight() {
+    isFlashlightOn = !isFlashlightOn;
+    toggleStates.flashlight = isFlashlightOn;
+    
+    // Actualizar estado visual del toggle
+    flashlightToggle.classList.toggle('active', isFlashlightOn);
+    
+    if (isFlashlightOn) {
+      // Encender linterna
+      body.classList.add('flashlight-on');
+      screenArea.classList.add('flashlight-on');
+      panelHeader.classList.add('flashlight-on');
+      brightnessSection.classList.add('flashlight-bg');
+      brightnessLabel.classList.add('flashlight-on');
+      androidDock.classList.add('flashlight-bg');
+      androidNavBar.classList.add('flashlight-bg');
+      navIndicator.classList.add('flashlight-bg');
+      lightRays.classList.add('active');
+      
+      // Actualizar colores de toggles
+      document.querySelectorAll('.quick-toggle').forEach(toggle => {
+        if (toggle !== flashlightToggle) {
+          toggle.classList.add('flashlight-bg');
+        }
+      });
+      
+      // Reset contador de fallos al completar exitosamente
+      failCount = 0;
+      
+      // Crear partículas de luz
+      createLightParticles();
+      
+      logEvent('flashlight_on');
+      
+      // La linterna se encendió correctamente, no mostrar éxito aún
+      // El éxito se mostrará cuando se apague la linterna
+    } else {
+      // Apagar linterna
+      body.classList.remove('flashlight-on');
+      screenArea.classList.remove('flashlight-on');
+      panelHeader.classList.remove('flashlight-on');
+      brightnessSection.classList.remove('flashlight-bg');
+      brightnessLabel.classList.remove('flashlight-on');
+      androidNavBar.classList.remove('flashlight-bg');
+      navIndicator.classList.remove('flashlight-bg');
+      lightRays.classList.remove('active');
+      
+      // Remover colores de toggles
+      document.querySelectorAll('.quick-toggle').forEach(toggle => {
+        toggle.classList.remove('flashlight-bg');
+      });
+      
+      // Limpiar partículas
+      clearLightParticles();
+      
+      logEvent('flashlight_off');
+      
+      // Mostrar éxito al apagar la linterna (finalizar simulador)
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 800);
+    }
+  }
+
+  // Funciones de feedback estándar
+  function mostrarHint() {
+    const randomFailMessage = failMessages[Math.floor(Math.random() * failMessages.length)];
+    document.getElementById('hintMessage').textContent = randomFailMessage;
+    hintModal.style.display = 'flex';
+  }
+  
+  function cerrarHint() {
+    hintModal.style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function mostrarHelp() {
+    helpModal.style.display = 'flex';
+    logEvent('help_message_shown');
+  }
+  
+  function cerrarHelp() {
+    helpModal.style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(mostrarHelp, INACTIVITY_TIME);
+  }
+
+  function createLightParticles() {
+    if (!isFlashlightOn) return;
+    
+    const particle = document.createElement('div');
+    particle.className = 'light-particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.animationDelay = Math.random() * 2 + 's';
+    particle.style.animationDuration = (3 + Math.random() * 2) + 's';
+    
+    lightParticles.appendChild(particle);
+    
+    setTimeout(() => {
+      if (particle.parentNode) {
+        particle.parentNode.removeChild(particle);
+      }
+    }, 5000);
+    
+    // Crear más partículas si la linterna sigue encendida
+    if (isFlashlightOn) {
+      setTimeout(createLightParticles, 300 + Math.random() * 500);
+    }
+  }
+
+  function clearLightParticles() {
+    while (lightParticles.firstChild) {
+      lightParticles.removeChild(lightParticles.firstChild);
+    }
+  }
+
+  // Función estándar de éxito
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    // Emitir mensaje general de finalización al host
+    window.parent.postMessage({
+      type: 'simulator_completed',
+      status: 'success'
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE OTROS TOGGLES
+  // ------------------------------------------------------------------
+  function handleToggleClick(toggleElement, toggleType) {
+    if (toggleType === 'flashlight') {
+      toggleFlashlight();
+      return;
+    }
+    
+    // Toggle otros estados
+    toggleStates[toggleType] = !toggleStates[toggleType];
+    toggleElement.classList.toggle('active', toggleStates[toggleType]);
+    
+    // Efecto visual
+    toggleElement.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      toggleElement.style.transform = 'scale(1)';
+    }, 150);
+    
+    // Mostrar feedback de fallo para otros toggles (no es el objetivo)
+    if (toggleType !== 'flashlight') {
+      failCount++;
+      if (failCount >= 3) {
+        mostrarHelp();
+        failCount = 0;
+      } else {
+        mostrarHint();
+      }
+      logEvent('failed_attempt');
+    }
+    
+    logEvent(`toggle_${toggleType}_${toggleStates[toggleType] ? 'on' : 'off'}`);
+  }
+
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DEL SLIDER DE BRILLO
+  // ------------------------------------------------------------------
+  function setupBrightnessSlider() {
+    const slider = document.getElementById('brightnessSlider');
+    const fill = document.getElementById('brightnessFill');
+    
+    slider.addEventListener('click', (e) => {
+      const rect = slider.getBoundingClientRect();
+      const percentage = ((e.clientX - rect.left) / rect.width) * 100;
+      const clampedPercentage = Math.max(10, Math.min(100, percentage));
+      fill.style.width = clampedPercentage + '%';
+      
+      // Mostrar feedback de fallo para el brillo (no es el objetivo)
+      failCount++;
+      if (failCount >= 3) {
+        mostrarHelp();
+        failCount = 0;
+      } else {
+        mostrarHint();
+      }
+      logEvent('failed_attempt');
+      
+      logEvent(`brightness_adjusted_${Math.round(clampedPercentage)}`);
+    });
+  }
+
+  // Los iconos de apps han sido eliminados del HTML simplificado
+  // Esta función ya no es necesaria
+
+
+  // Los gestos de swipe se eliminaron porque el panel está siempre visible
+  // Esta funcionalidad ya no es necesaria
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Configurar toggles
+    document.querySelectorAll('.quick-toggle').forEach(toggle => {
+      const toggleType = toggle.dataset.toggle;
+      
+      toggle.addEventListener('click', () => {
+        handleToggleClick(toggle, toggleType);
+      });
+      
+      // Configurar estados iniciales (algunos ya activos)
+      if (toggleStates[toggleType]) {
+        toggle.classList.add('active');
+      }
+    });
+    
+    // Configurar slider de brillo
+    setupBrightnessSlider();
+    
+    // Los iconos de apps fueron eliminados en la versión simplificada
+    
+    // Iniciar timer de inactividad
+    resetInactivityTimer();
+    
+    // Resetear timer con cualquier actividad
+    document.addEventListener('click', resetInactivityTimer);
+    document.addEventListener('touchstart', resetInactivityTimer);
+    document.addEventListener('mousedown', resetInactivityTimer);
+    
+    // Log inicial
+    logEvent('flashlight_simulator_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+
+</body>
+</html>

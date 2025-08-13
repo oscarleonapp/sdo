@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Videollamada Grupal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background-color 0.8s ease;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 100;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      position: relative;
+      transition: all 0.8s ease;
+      overflow: hidden;
+    }
+
+    /* Incoming Call Screen */
+    .incoming-call {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a237e 0%, #3f51b5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 20px 30px;
+      box-sizing: border-box;
+      position: relative;
+      color: white;
+    }
+
+    .incoming-call.hidden {
+      display: none;
+    }
+
+    /* Animated background */
+    .call-background {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(45deg, 
+        rgba(63, 81, 181, 0.8) 0%, 
+        rgba(26, 35, 126, 0.9) 25%,
+        rgba(63, 81, 181, 0.8) 50%,
+        rgba(26, 35, 126, 0.9) 75%,
+        rgba(63, 81, 181, 0.8) 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Call info */
+    .call-info {
+      text-align: center;
+      z-index: 10;
+      margin-top: 20px;
+    }
+
+    .call-type {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .call-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .participants-count {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .call-duration {
+      font-size: 12px;
+      opacity: 0.7;
+      animation: callPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes callPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* Participants preview */
+    .participants-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      z-index: 10;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .participant-avatars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .participant-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      border: 3px solid rgba(255,255,255,0.3);
+      position: relative;
+      animation: avatarFloat 3s ease-in-out infinite;
+    }
+
+    .participant-avatar:nth-child(1) {
+      background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+      animation-delay: 0s;
+    }
+
+    .participant-avatar:nth-child(2) {
+      background: linear-gradient(135deg, #4ECDC4, #6EDDD8);
+      animation-delay: 0.5s;
+    }
+
+    .participant-avatar:nth-child(3) {
+      background: linear-gradient(135deg, #45B7D1, #6AC7E8);
+      animation-delay: 1s;
+    }
+
+    .participant-avatar:nth-child(4) {
+      background: linear-gradient(135deg, #FFA07A, #FFBE9D);
+      animation-delay: 1.5s;
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.05); }
+    }
+
+    .participant-name {
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+
+    /* Call controls */
+    .call-controls {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .call-button {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .call-button:hover {
+      transform: scale(1.1);
+    }
+
+    .call-button:active {
+      transform: scale(0.95);
+    }
+
+    .decline-btn {
+      background: linear-gradient(135deg, #F44336, #D32F2F);
+      color: white;
+    }
+
+    .decline-btn:hover {
+      background: linear-gradient(135deg, #D32F2F, #B71C1C);
+      box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+    }
+
+    .accept-btn {
+      background: linear-gradient(135deg, #4CAF50, #388E3C);
+      color: white;
+      animation: acceptPulse 2s ease-in-out infinite;
+    }
+
+    .accept-btn:hover {
+      background: linear-gradient(135deg, #388E3C, #2E7D32);
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    @keyframes acceptPulse {
+      0%, 100% { 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      }
+      50% { 
+        box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+        transform: scale(1.05);
+      }
+    }
+
+    /* Active Call Screen */
+    .active-call {
+      width: 100%;
+      height: 100%;
+      background: #1a1a1a;
+      display: none;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .active-call.show {
+      display: flex;
+    }
+
+    /* Video grid */
+    .video-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      background: #000;
+      padding: 2px;
+    }
+
+    .video-participant {
+      background: linear-gradient(135deg, #2C2C2C, #1a1a1a);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .video-participant.main {
+      grid-column: 1 / -1;
+      grid-row: 1 / 3;
+    }
+
+    .participant-video {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+      position: relative;
+    }
+
+    .participant-video.speaking {
+      animation: speakingGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes speakingGlow {
+      0%, 100% { box-shadow: inset 0 0 20px rgba(76, 175, 80, 0.3); }
+      50% { box-shadow: inset 0 0 40px rgba(76, 175, 80, 0.6); }
+    }
+
+    .participant-info {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .mute-indicator {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(244, 67, 54, 0.9);
+      color: white;
+      padding: 4px;
+      border-radius: 50%;
+      font-size: 8px;
+      display: none;
+    }
+
+    .participant-video.muted .mute-indicator {
+      display: block;
+    }
+
+    /* Active call controls */
+    .active-call-controls {
+      height: 100px;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+    }
+
+    .control-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .control-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mute-btn {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .mute-btn.active {
+      background: linear-gradient(135deg, #F44336, #D32F2F);
+    }
+
+    .camera-btn {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .camera-btn.active {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .hangup-btn {
+      background: linear-gradient(135deg, #F44336, #D32F2F);
+      animation: hangupPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes hangupPulse {
+      0%, 100% { 
+        box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+      }
+      50% { 
+        box-shadow: 0 6px 25px rgba(244, 67, 54, 0.6);
+      }
+    }
+
+    .speaker-btn {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .speaker-btn.active {
+      background: linear-gradient(135deg, #2196F3, #1976D2);
+    }
+
+    /* Call ended screen */
+    .call-ended {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #424242 0%, #212121 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+      box-sizing: border-box;
+    }
+
+    .call-ended.show {
+      display: flex;
+    }
+
+    .ended-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      opacity: 0.8;
+    }
+
+    .ended-message {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .ended-duration {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 30px;
+    }
+
+    .return-btn {
+      background: linear-gradient(135deg, #4CAF50, #388E3C);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .return-btn:hover {
+      background: linear-gradient(135deg, #388E3C, #2E7D32);
+      transform: translateY(-2px);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    /* Instructions Panel */
+    .instructions-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 320px;
+      font-size: 12px;
+      line-height: 1.6;
+      z-index: 2000;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .instructions-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #FFD700;
+    }
+
+    .instruction-step {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .step-number {
+      background: #4CAF50;
+      color: white;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-completed {
+      background: #FF9800;
+    }
+
+    .step-active {
+      background: #FFD700;
+      color: #333;
+      animation: stepPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes stepPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @media (max-width: 768px) {
+      .instructions-panel {
+        position: fixed;
+        bottom: 20px;
+        top: auto;
+        right: 20px;
+        left: 20px;
+        max-width: none;
+      }
+    }
+
+    /* Modal de éxito */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .modal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .modal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal button:hover {
+      background-color: #005c26;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Incoming Call Screen -->
+      <div class="incoming-call" id="incomingCall">
+        <div class="call-background"></div>
+        
+        <div class="call-info">
+          <div class="call-type">Videollamada Grupal</div>
+          <div class="call-title">Reunión de Trabajo</div>
+          <div class="participants-count">4 participantes esperando</div>
+          <div class="call-duration">⏱️ Timbrando...</div>
+        </div>
+
+        <div class="participants-preview">
+          <div class="participant-avatars">
+            <div class="participant-avatar">
+              👩‍💼
+              <div class="participant-name">Ana</div>
+            </div>
+            <div class="participant-avatar">
+              👨‍💻
+              <div class="participant-name">Carlos</div>
+            </div>
+            <div class="participant-avatar">
+              👩‍🎨
+              <div class="participant-name">María</div>
+            </div>
+            <div class="participant-avatar">
+              👨‍🔧
+              <div class="participant-name">Luis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="call-controls">
+          <button class="call-button decline-btn" id="declineBtn">
+            📞
+          </button>
+          <button class="call-button accept-btn" id="acceptBtn">
+            📹
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Call Screen -->
+      <div class="active-call" id="activeCall">
+        <div class="video-grid">
+          <div class="video-participant main">
+            <div class="participant-video speaking">
+              👩‍💼
+            </div>
+            <div class="participant-info">Ana (Organizadora)</div>
+          </div>
+          <div class="video-participant">
+            <div class="participant-video">
+              👨‍💻
+            </div>
+            <div class="participant-info">Carlos</div>
+          </div>
+          <div class="video-participant">
+            <div class="participant-video muted">
+              👩‍🎨
+              <div class="mute-indicator">🔇</div>
+            </div>
+            <div class="participant-info">María</div>
+          </div>
+          <div class="video-participant">
+            <div class="participant-video">
+              👨‍🔧
+            </div>
+            <div class="participant-info">Luis</div>
+          </div>
+        </div>
+
+        <div class="active-call-controls">
+          <button class="control-btn mute-btn" id="muteBtn">🎤</button>
+          <button class="control-btn camera-btn" id="cameraBtn">📹</button>
+          <button class="control-btn hangup-btn" id="hangupBtn">📞</button>
+          <button class="control-btn speaker-btn" id="speakerBtn">🔊</button>
+        </div>
+      </div>
+
+      <!-- Call Ended Screen -->
+      <div class="call-ended" id="callEnded">
+        <div class="ended-icon">📞</div>
+        <div class="ended-message">Llamada Finalizada</div>
+        <div class="ended-duration">Duración: 2:34</div>
+        <button class="return-btn" id="returnBtn">Volver al Inicio</button>
+      </div>
+
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator" id="navIndicator"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Instructions Panel -->
+<div class="instructions-panel">
+  <div class="instructions-title">📹 Videollamada Grupal</div>
+  
+  <div class="instruction-step">
+    <div class="step-number step-active" id="step1">1</div>
+    <div>Toca <strong>"Unirse"</strong> (botón verde con 📹) para aceptar la videollamada grupal</div>
+  </div>
+  
+  <div class="instruction-step">
+    <div class="step-number" id="step2">2</div>
+    <div>Una vez en la llamada, toca el botón <strong>"Colgar"</strong> (📞 rojo) para salir</div>
+  </div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const incomingCall = document.getElementById('incomingCall');
+  const activeCall = document.getElementById('activeCall');
+  const callEnded = document.getElementById('callEnded');
+  const acceptBtn = document.getElementById('acceptBtn');
+  const declineBtn = document.getElementById('declineBtn');
+  const hangupBtn = document.getElementById('hangupBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const cameraBtn = document.getElementById('cameraBtn');
+  const speakerBtn = document.getElementById('speakerBtn');
+  const returnBtn = document.getElementById('returnBtn');
+  
+  // Steps
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1;
+  let callStartTime = null;
+  let speakingInterval = null;
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD PRINCIPAL
+  // ------------------------------------------------------------------
+  function acceptCall() {
+    if (currentStep !== 1) return;
+    
+    currentStep = 2;
+    callStartTime = Date.now();
+    
+    // Update UI
+    incomingCall.classList.add('hidden');
+    activeCall.classList.add('show');
+    
+    // Update steps
+    step1.classList.remove('step-active');
+    step1.classList.add('step-completed');
+    step2.classList.add('step-active');
+    
+    // Start speaking animation
+    startSpeakingAnimation();
+    
+    logEvent('group_call_accepted');
+  }
+
+  function declineCall() {
+    // Show call ended immediately
+    endCall();
+    logEvent('group_call_declined');
+  }
+
+  function hangupCall() {
+    if (currentStep !== 2) return;
+    
+    endCall();
+    logEvent('group_call_ended');
+  }
+
+  function endCall() {
+    // Stop speaking animation
+    if (speakingInterval) {
+      clearInterval(speakingInterval);
+      speakingInterval = null;
+    }
+    
+    // Calculate duration
+    let duration = "0:00";
+    if (callStartTime) {
+      const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
+      const minutes = Math.floor(elapsed / 60);
+      const seconds = elapsed % 60;
+      duration = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    // Update duration display
+    document.querySelector('.ended-duration').textContent = `Duración: ${duration}`;
+    
+    // Show call ended screen
+    incomingCall.classList.add('hidden');
+    activeCall.classList.remove('show');
+    callEnded.classList.add('show');
+    
+    // Update steps
+    step2.classList.remove('step-active');
+    step2.classList.add('step-completed');
+    
+    currentStep = 3;
+    
+    // Mostrar modal de éxito al completar la tarea
+    mostrarSuccess();
+  }
+
+  function returnToStart() {
+    // Reset to initial state
+    callEnded.classList.remove('show');
+    incomingCall.classList.remove('hidden');
+    activeCall.classList.remove('show');
+    
+    // Reset steps
+    step1.classList.remove('step-completed');
+    step1.classList.add('step-active');
+    step2.classList.remove('step-completed', 'step-active');
+    
+    // Reset variables
+    currentStep = 1;
+    callStartTime = null;
+    
+    // Reset control buttons
+    muteBtn.classList.remove('active');
+    cameraBtn.classList.remove('active');
+    speakerBtn.classList.remove('active');
+    
+    logEvent('returned_to_start');
+  }
+
+  function startSpeakingAnimation() {
+    const participants = document.querySelectorAll('.participant-video');
+    let currentSpeaker = 0;
+    
+    speakerInterval = setInterval(() => {
+      // Remove speaking class from all
+      participants.forEach(p => p.classList.remove('speaking'));
+      
+      // Add to current speaker
+      if (participants[currentSpeaker]) {
+        participants[currentSpeaker].classList.add('speaking');
+      }
+      
+      // Move to next participant
+      currentSpeaker = (currentSpeaker + 1) % participants.length;
+    }, 3000);
+  }
+
+  function toggleMute() {
+    muteBtn.classList.toggle('active');
+    const isMuted = muteBtn.classList.contains('active');
+    muteBtn.innerHTML = isMuted ? '🔇' : '🎤';
+    
+    logEvent(`microphone_${isMuted ? 'muted' : 'unmuted'}`);
+  }
+
+  function toggleCamera() {
+    cameraBtn.classList.toggle('active');
+    const isCameraOff = cameraBtn.classList.contains('active');
+    cameraBtn.innerHTML = isCameraOff ? '📷' : '📹';
+    
+    logEvent(`camera_${isCameraOff ? 'disabled' : 'enabled'}`);
+  }
+
+  function toggleSpeaker() {
+    speakerBtn.classList.toggle('active');
+    const isSpeakerOn = speakerBtn.classList.contains('active');
+    speakerBtn.innerHTML = isSpeakerOn ? '🔊' : '🔈';
+    
+    logEvent(`speaker_${isSpeakerOn ? 'enabled' : 'disabled'}`);
+  }
+
+  // ------------------------------------------------------------------
+  //  EVENT LISTENERS
+  // ------------------------------------------------------------------
+  function setupEventListeners() {
+    // Main call controls
+    acceptBtn.addEventListener('click', acceptCall);
+    declineBtn.addEventListener('click', declineCall);
+    hangupBtn.addEventListener('click', hangupCall);
+    returnBtn.addEventListener('click', returnToStart);
+    
+    // Active call controls
+    muteBtn.addEventListener('click', toggleMute);
+    cameraBtn.addEventListener('click', toggleCamera);
+    speakerBtn.addEventListener('click', toggleSpeaker);
+    
+    // Participant video interactions (for feedback)
+    document.querySelectorAll('.participant-video').forEach(video => {
+      video.addEventListener('click', () => {
+        // Toggle speaking state on click
+        video.classList.toggle('speaking');
+        logEvent('participant_video_clicked');
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Setup event listeners
+    setupEventListeners();
+    
+    // Log initial load
+    logEvent('group_videocall_simulator_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  
+  // ------------------------------------------------------------------
+  //  SISTEMA DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado la videollamada grupal correctamente",
+    "¡Perfecto! Ya dominas las videollamadas grupales", 
+    "¡Muy bien! Sabes manejar las llamadas en grupo"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+    
+    // Emitir mensaje de finalización al host
+    window.parent.postMessage({ 
+      type: 'simulator_completed', 
+      status: 'success',
+      activityId: 24
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+</script>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <div>
+    <h3 id="successMessage"></h3>
+    <button onclick="cerrarSuccess()">Continuar</button>
+  </div>
+</div>
+
+</body>
+</html>

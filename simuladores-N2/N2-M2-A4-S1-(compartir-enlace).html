@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compartir Página Web a WhatsApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      position: relative;
+    }
+
+    .chrome-browser {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chrome-address-bar {
+      background: #f8f9fa;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .address-input {
+      flex: 1;
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .share-button {
+      background: #4285f4;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .share-button:hover {
+      background: #3367d6;
+    }
+
+    .share-button:active {
+      transform: scale(0.95);
+    }
+
+    .web-content {
+      flex: 1;
+      padding: 16px;
+      background: white;
+      overflow-y: auto;
+    }
+
+    .web-page {
+      max-width: 100%;
+    }
+
+    .web-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .web-text {
+      font-size: 14px;
+      color: #5f6368;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .web-image {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+    }
+
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    .share-modal {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+      transform: translateY(100%);
+      transition: transform 0.3s ease-out;
+      z-index: 10;
+    }
+
+    .share-modal.active {
+      transform: translateY(0);
+    }
+
+    .share-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 16px;
+    }
+
+    .share-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 4px;
+    }
+
+    .share-url {
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .share-apps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .share-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+    }
+
+    .share-app:hover {
+      background: #f8f9fa;
+    }
+
+    .share-app:active {
+      transform: scale(0.95);
+    }
+
+    .app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .whatsapp-icon {
+      background: #25d366;
+      color: white;
+    }
+
+    .email-icon {
+      background: #ea4335;
+      color: white;
+    }
+
+    .copy-icon {
+      background: #5f6368;
+      color: white;
+    }
+
+    .more-icon {
+      background: #f8f9fa;
+      color: #5f6368;
+      border: 1px solid #e0e0e0;
+    }
+
+    .app-name {
+      font-size: 11px;
+      color: #5f6368;
+      text-align: center;
+    }
+
+    .success-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(76, 175, 80, 0.95);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .success-message.show {
+      opacity: 1;
+    }
+
+    .instruction {
+      position: absolute;
+      bottom: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: #D8C1A0;
+      opacity: 0.85;
+      transition: color 0.5s ease;
+      white-space: pre-line;
+      min-height: 34px;
+      text-align: center;
+      padding: 0 20px;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    @keyframes vibrar {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 0); }
+      40% { transform: translate(2px, 0); }
+      60% { transform: translate(-2px, 0); }
+      80% { transform: translate(2px, 0); }
+      100% { transform: translate(0); }
+    }
+
+    .vibrar {
+      animation: vibrar 0.1s ease-in-out 0s 6;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .fade-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 5;
+    }
+
+    .fade-overlay.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone" id="phone">
+      
+      <!-- Barra superior Android -->
+      <div class="android-top-bar">
+        <div class="status-left">
+          <span>12:34</span>
+        </div>
+        <div class="status-right">
+          <div class="signal-bars">
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+          </div>
+          <span>📶</span>
+          <span>🔋</span>
+          <div class="battery-icon">
+            <div class="battery-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Área de pantalla -->
+      <div class="screen-area" id="screenArea">
+        
+        <!-- Navegador Chrome -->
+        <div class="chrome-browser">
+          
+          <!-- Barra de direcciones -->
+          <div class="chrome-address-bar">
+            <input type="text" class="address-input" value="www.turismo-rd.com/lugares-hermosos" readonly>
+            <button class="share-button" id="shareButton" title="Compartir página">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Contenido web -->
+          <div class="web-content">
+            <div class="web-page">
+              <h1 class="web-title">Los 10 Lugares Más Hermosos de República Dominicana</h1>
+              <div class="web-image">🏝️ Imagen de Playa Paradisíaca</div>
+              <p class="web-text">
+                Descubre los destinos más impresionantes de nuestro país caribeño. 
+                Desde las playas de arena blanca de Punta Cana hasta las montañas 
+                de Jarabacoa, República Dominicana ofrece paisajes únicos...
+              </p>
+              <p class="web-text">
+                ¡Comparte este artículo con tus amigos y familiares para planificar 
+                su próxima aventura en el paraíso dominicano!
+              </p>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Overlay para modal -->
+        <div class="fade-overlay" id="fadeOverlay"></div>
+
+        <!-- Modal de compartir -->
+        <div class="share-modal" id="shareModal">
+          <div class="share-header">
+            <div class="share-title">Compartir</div>
+            <div class="share-url">www.turismo-rd.com/lugares-hermosos</div>
+          </div>
+          
+          <div class="share-apps">
+            <div class="share-app" id="whatsappOption">
+              <div class="app-icon whatsapp-icon">📱</div>
+              <div class="app-name">WhatsApp</div>
+            </div>
+            <div class="share-app">
+              <div class="app-icon email-icon">✉️</div>
+              <div class="app-name">Gmail</div>
+            </div>
+            <div class="share-app">
+              <div class="app-icon copy-icon">📋</div>
+              <div class="app-name">Copiar</div>
+            </div>
+            <div class="share-app">
+              <div class="app-icon more-icon">⋯</div>
+              <div class="app-name">Más</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mensaje de éxito -->
+        <div class="success-message" id="successMessage">
+          ✅ Enlace compartido con éxito a WhatsApp
+        </div>
+
+      </div>
+
+      <!-- Barra inferior Android -->
+      <div class="android-nav-bar">
+        <div class="nav-indicator"></div>
+      </div>
+
+    </div>
+
+    <!-- Instrucciones -->
+    <div class="instruction" id="instruction">
+      Toca el ícono de "Compartir" (⚪) en la barra superior del navegador
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api/logEvent';
+    const USER_ID = 'demoUser';
+
+    function logEvent(action) {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: USER_ID,
+          action,
+          timestamp: Date.now()
+        })
+      }).catch(() => {});
+    }
+
+    // Variables del DOM
+    const shareButton = document.getElementById('shareButton');
+    const shareModal = document.getElementById('shareModal');
+    const fadeOverlay = document.getElementById('fadeOverlay');
+    const whatsappOption = document.getElementById('whatsappOption');
+    const successMessage = document.getElementById('successMessage');
+    const instruction = document.getElementById('instruction');
+    const phone = document.getElementById('phone');
+
+    let currentStep = 'share';
+
+    // Paso 1: Abrir menú de compartir
+    shareButton.addEventListener('click', function() {
+      if (currentStep === 'share') {
+        phone.classList.add('vibrar');
+        shareModal.classList.add('active');
+        fadeOverlay.classList.add('active');
+        
+        instruction.textContent = 'Selecciona WhatsApp para compartir el enlace';
+        currentStep = 'whatsapp';
+        
+        logEvent('share_menu_opened');
+        
+        setTimeout(() => {
+          phone.classList.remove('vibrar');
+        }, 600);
+      }
+    });
+
+    // Paso 2: Seleccionar WhatsApp
+    whatsappOption.addEventListener('click', function() {
+      if (currentStep === 'whatsapp') {
+        phone.classList.add('vibrar');
+        
+        // Cerrar modal
+        shareModal.classList.remove('active');
+        fadeOverlay.classList.remove('active');
+        
+        // Mostrar mensaje de éxito
+        setTimeout(() => {
+          successMessage.classList.add('show');
+          instruction.textContent = '¡Perfecto! Has compartido el enlace exitosamente a WhatsApp';
+          currentStep = 'completed';
+          
+          logEvent('shared_to_whatsapp');
+          
+          setTimeout(() => {
+            successMessage.classList.remove('show');
+            
+            // Mostrar modal de éxito
+            setTimeout(() => {
+              mostrarSuccess();
+            }, 500);
+          }, 2000);
+        }, 300);
+        
+        setTimeout(() => {
+          phone.classList.remove('vibrar');
+        }, 600);
+      }
+    });
+
+    // Función para reiniciar el simulador
+    function resetSimulator() {
+      shareModal.classList.remove('active');
+      fadeOverlay.classList.remove('active');
+      successMessage.classList.remove('show');
+      
+      instruction.textContent = 'Toca el ícono de "Compartir" (⚪) en la barra superior del navegador';
+      currentStep = 'share';
+      
+      logEvent('simulator_reset');
+    }
+
+    // Cerrar modal al tocar el overlay
+    fadeOverlay.addEventListener('click', function() {
+      if (shareModal.classList.contains('active')) {
+        shareModal.classList.remove('active');
+        fadeOverlay.classList.remove('active');
+        
+        instruction.textContent = 'Toca el ícono de "Compartir" (⚪) en la barra superior del navegador';
+        currentStep = 'share';
+        
+        logEvent('share_modal_closed');
+      }
+    });
+
+    // Log inicial
+    logEvent('simulator_loaded');
+
+    // ------------------------------------------------------------------
+    //  SISTEMA DE ÉXITO UNIVERSAL
+    // ------------------------------------------------------------------
+    const powerOnMessages = [
+      "¡Excelente! Has completado el simulador correctamente",
+      "¡Perfecto! Ya dominas esta función", 
+      "¡Muy bien! Vas progresando genial"
+    ];
+
+    function mostrarSuccess() {
+      const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+      document.getElementById('successMessage2').textContent = randomMessage;
+      document.getElementById('successModal').style.display = 'flex';
+      logEvent('success_feedback_shown');
+
+      // Emitir mensaje al host
+      window.parent.postMessage({ 
+        type: 'simulator_completed', 
+        status: 'success', 
+        activityId: 22,
+        message: 'Simulador de compartir web a WhatsApp completado exitosamente'
+      }, '*');
+    }
+
+    function cerrarSuccess() {
+      document.getElementById('successModal').style.display = 'none';
+      resetSimulator();
+    }
+  </script>
+
+  <!-- Modal de éxito -->
+  <div id="successModal" class="modal">
+    <h3 id="successMessage2"></h3>
+    <button onclick="cerrarSuccess()">Continuar</button>
+  </div>
+
+  <style>
+  /* Modal de éxito */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal h3 {
+    background-color: #D8C1A0;
+    color: #2C2C2C;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    max-width: 280px;
+    font-size: 18px;
+  }
+
+  .modal button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background-color: #007a33;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  </style>
+</body>
+</html>

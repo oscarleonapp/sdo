@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Configurar PIN de Seguridad</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Screen Area */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: black;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Screen Content */
+    .screen-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+    }
+
+    .screen-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Home Screen */
+    .home-screen {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px;
+      box-sizing: border-box;
+    }
+
+    .wallpaper-time {
+      text-align: center;
+      color: white;
+      margin: 60px 0 40px 0;
+      padding: 0 20px;
+    }
+
+    .time-large {
+      font-size: 64px;
+      font-weight: 100;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      letter-spacing: -2px;
+    }
+
+    .date-small {
+      font-size: 18px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 0 24px;
+      margin-bottom: 20px;
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon:active {
+      transform: scale(0.95);
+    }
+
+    .settings-icon {
+      background: linear-gradient(135deg, #607D8B 0%, #37474F 100%);
+    }
+
+    .whatsapp-icon {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    }
+
+    .chrome-icon {
+      background: linear-gradient(135deg, #4285F4 0%, #1565C0 100%);
+    }
+
+    .camera-icon {
+      background: linear-gradient(135deg, #FF5722 0%, #D84315 100%);
+    }
+
+    .phone-icon {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+
+    .messages-icon {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+    }
+
+    .gallery-icon {
+      background: linear-gradient(135deg, #E91E63 0%, #AD1457 100%);
+    }
+
+    .calculator-icon {
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+
+    /* Android Dock */
+    .android-dock {
+      height: 80px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .dock-app {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .dock-app:hover {
+      transform: scale(1.1);
+    }
+
+    .dock-app:active {
+      transform: scale(0.95);
+    }
+
+    /* Settings Screen */
+    .settings-screen {
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings-header {
+      background: #1976D2;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .back-arrow {
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .settings-title {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .settings-content {
+      flex: 1;
+      padding: 8px 0;
+      overflow-y: auto;
+    }
+
+    .settings-item {
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .settings-item:hover {
+      background: #f9f9f9;
+    }
+
+    .settings-item:active {
+      background: #e0e0e0;
+    }
+
+    .settings-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-text {
+      flex: 1;
+    }
+
+    .settings-label {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .settings-description {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .settings-arrow {
+      color: #999;
+      font-size: 16px;
+    }
+
+    /* Security Screen */
+    .security-screen {
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .security-header {
+      background: #1976D2;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .security-content {
+      flex: 1;
+      padding: 8px 0;
+    }
+
+    /* Lock Type Screen */
+    .lock-type-screen {
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lock-type-header {
+      background: #1976D2;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lock-type-content {
+      flex: 1;
+      padding: 8px 0;
+    }
+
+    .lock-option {
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .lock-option:hover {
+      background: #f9f9f9;
+    }
+
+    .lock-option:active {
+      background: #e0e0e0;
+    }
+
+    .lock-option-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-option-text {
+      flex: 1;
+    }
+
+    .lock-option-title {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .lock-option-desc {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* PIN Setup Screen */
+    .pin-setup-screen {
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pin-setup-header {
+      background: #1976D2;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pin-setup-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .pin-instruction {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .pin-instruction h3 {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .pin-instruction p {
+      font-size: 16px;
+      color: #666;
+    }
+
+    .pin-display {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: #1976D2;
+      border-color: #1976D2;
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 200px;
+      max-width: 100%;
+    }
+
+    .pin-key {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: white;
+      border: 1px solid #ddd;
+      font-size: 20px;
+      font-weight: 500;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin: 0 auto;
+    }
+
+    .pin-key:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .pin-key:active {
+      background: #e0e0e0;
+      transform: scale(0.95);
+    }
+
+    .pin-key.empty {
+      visibility: hidden;
+    }
+
+    .pin-key.delete {
+      font-size: 18px;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Instructions - Dentro del teléfono */
+    .instruction-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.85);
+      color: #D8C1A0;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 5;
+      transition: opacity 0.3s;
+    }
+
+    .instruction-overlay.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .success-message {
+      background: #4CAF50;
+      animation: successPulse 0.5s ease;
+    }
+
+    @keyframes successPulse {
+      0% { transform: translateX(-50%) scale(0.8); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Modal de éxito */
+    .success-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    .success-modal.show {
+      display: flex;
+    }
+
+    .success-modal-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      max-width: 280px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.4s ease-out;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-icon-large {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounceIn 0.6s ease-out;
+    }
+
+    .success-title {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-message {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .success-button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .success-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .modal-shimmer {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      border-radius: 22px;
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Highlight effects */
+    .highlight {
+      animation: highlightPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+        background-color: rgba(255, 215, 0, 0.1) !important;
+      }
+      50% { 
+        box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+        background-color: rgba(255, 215, 0, 0.2) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area" id="screenArea">
+      <!-- Instrucciones superiores -->
+      <div class="instruction-overlay" id="instructionOverlay">
+        Paso 1: Toca el ícono de Ajustes ⚙️ para abrir la configuración
+      </div>
+      
+      <!-- Home Screen -->
+      <div class="screen-content home-screen active" id="homeScreen">
+        <div class="wallpaper-time">
+          <div class="time-large">12:34</div>
+          <div class="date-small">Lunes, 28 de Julio</div>
+        </div>
+
+        <div class="apps-grid">
+          <div class="app-icon settings-icon" id="settingsIcon">⚙️</div>
+          <div class="app-icon chrome-icon">🌐</div>
+          <div class="app-icon camera-icon">📷</div>
+          <div class="app-icon whatsapp-icon">💬</div>
+          <div class="app-icon phone-icon">📞</div>
+          <div class="app-icon messages-icon">💬</div>
+          <div class="app-icon gallery-icon">🖼️</div>
+          <div class="app-icon calculator-icon">🔢</div>
+        </div>
+
+        <div class="android-dock">
+          <div class="dock-app phone-icon">📞</div>
+          <div class="dock-app messages-icon">💬</div>
+          <div class="dock-app camera-icon">📷</div>
+          <div class="dock-app settings-icon">⚙️</div>
+        </div>
+      </div>
+
+      <!-- Settings Screen -->
+      <div class="screen-content settings-screen" id="settingsScreen">
+        <div class="settings-header">
+          <span class="back-arrow" id="settingsBack">←</span>
+          <span class="settings-title">Ajustes</span>
+        </div>
+        <div class="settings-content">
+          <div class="settings-item" id="securityItem">
+            <div class="settings-icon">🔒</div>
+            <div class="settings-text">
+              <div class="settings-label">Seguridad</div>
+              <div class="settings-description">Bloqueo de pantalla, huellas digitales, contraseñas</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">📶</div>
+            <div class="settings-text">
+              <div class="settings-label">Red e Internet</div>
+              <div class="settings-description">Wi-Fi, datos móviles, zona Wi-Fi</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">🔊</div>
+            <div class="settings-text">
+              <div class="settings-label">Sonido</div>
+              <div class="settings-description">Volumen, vibración, No molestar</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">📱</div>
+            <div class="settings-text">
+              <div class="settings-label">Pantalla</div>
+              <div class="settings-description">Brillo, fondo de pantalla, suspensión</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">🔋</div>
+            <div class="settings-text">
+              <div class="settings-label">Batería</div>
+              <div class="settings-description">85% - Cargando</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Screen -->
+      <div class="screen-content security-screen" id="securityScreen">
+        <div class="security-header">
+          <span class="back-arrow" id="securityBack">←</span>
+          <span class="settings-title">Seguridad</span>
+        </div>
+        <div class="security-content">
+          <div class="settings-item" id="screenLockItem">
+            <div class="settings-icon">🔐</div>
+            <div class="settings-text">
+              <div class="settings-label">Bloqueo de pantalla</div>
+              <div class="settings-description">Ninguno</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">👆</div>
+            <div class="settings-text">
+              <div class="settings-label">Huella digital</div>
+              <div class="settings-description">No configurado</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">👁️</div>
+            <div class="settings-text">
+              <div class="settings-label">Smart Lock</div>
+              <div class="settings-description">Dispositivos de confianza, lugares</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">🔑</div>
+            <div class="settings-text">
+              <div class="settings-label">Contraseñas</div>
+              <div class="settings-description">Gestionar contraseñas guardadas</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lock Type Screen -->
+      <div class="screen-content lock-type-screen" id="lockTypeScreen">
+        <div class="lock-type-header">
+          <span class="back-arrow" id="lockTypeBack">←</span>
+          <span class="settings-title">Bloqueo de pantalla</span>
+        </div>
+        <div class="lock-type-content">
+          <div class="lock-option">
+            <div class="lock-option-icon">🚫</div>
+            <div class="lock-option-text">
+              <div class="lock-option-title">Ninguno</div>
+              <div class="lock-option-desc">Sin bloqueo de pantalla</div>
+            </div>
+          </div>
+          <div class="lock-option">
+            <div class="lock-option-icon">↗️</div>
+            <div class="lock-option-text">
+              <div class="lock-option-title">Deslizar</div>
+              <div class="lock-option-desc">Deslizar para desbloquear</div>
+            </div>
+          </div>
+          <div class="lock-option">
+            <div class="lock-option-icon">🔢</div>
+            <div class="lock-option-text">
+              <div class="lock-option-title">Patrón</div>
+              <div class="lock-option-desc">Dibujar un patrón para desbloquear</div>
+            </div>
+          </div>
+          <div class="lock-option" id="pinOption">
+            <div class="lock-option-icon">🔢</div>
+            <div class="lock-option-text">
+              <div class="lock-option-title">PIN</div>
+              <div class="lock-option-desc">Entre 4 y 16 dígitos</div>
+            </div>
+          </div>
+          <div class="lock-option">
+            <div class="lock-option-icon">🔤</div>
+            <div class="lock-option-text">
+              <div class="lock-option-title">Contraseña</div>
+              <div class="lock-option-desc">Entre 4 y 16 caracteres</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIN Setup Screen -->
+      <div class="screen-content pin-setup-screen" id="pinSetupScreen">
+        <div class="pin-setup-header">
+          <span class="back-arrow" id="pinSetupBack">←</span>
+          <span class="settings-title">Elegir PIN</span>
+        </div>
+        <div class="pin-setup-content">
+          <div class="pin-instruction">
+            <h3 id="pinInstructionTitle">Crear tu PIN</h3>
+            <p id="pinInstructionText">Introduce un PIN de 4 dígitos</p>
+          </div>
+          
+          <div class="pin-display" id="pinDisplay">
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+          </div>
+
+          <div class="pin-keypad">
+            <div class="pin-key" data-key="1">1</div>
+            <div class="pin-key" data-key="2">2</div>
+            <div class="pin-key" data-key="3">3</div>
+            <div class="pin-key" data-key="4">4</div>
+            <div class="pin-key" data-key="5">5</div>
+            <div class="pin-key" data-key="6">6</div>
+            <div class="pin-key" data-key="7">7</div>
+            <div class="pin-key" data-key="8">8</div>
+            <div class="pin-key" data-key="9">9</div>
+            <div class="pin-key empty"></div>
+            <div class="pin-key" data-key="0">0</div>
+            <div class="pin-key delete" data-key="delete">⌫</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  // Mensajes de éxito para configuración PIN
+  const powerOnMessages = [
+    "¡Perfecto! Tu dispositivo ahora está protegido con PIN",
+    "¡Excelente! Has configurado la seguridad correctamente",
+    "¡Muy bien! Ahora dominas la configuración de PIN de seguridad",
+    "¡Increíble! Tu teléfono está mucho más seguro",
+    "¡Fantástico! Has aprendido a proteger tu dispositivo"
+  ];
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const settingsIcon = document.getElementById('settingsIcon');
+  const homeScreen = document.getElementById('homeScreen');
+  const settingsScreen = document.getElementById('settingsScreen');
+  const securityScreen = document.getElementById('securityScreen');
+  const lockTypeScreen = document.getElementById('lockTypeScreen');
+  const pinSetupScreen = document.getElementById('pinSetupScreen');
+  
+  const settingsBack = document.getElementById('settingsBack');
+  const securityBack = document.getElementById('securityBack');
+  const lockTypeBack = document.getElementById('lockTypeBack');
+  const pinSetupBack = document.getElementById('pinSetupBack');
+  
+  const securityItem = document.getElementById('securityItem');
+  const screenLockItem = document.getElementById('screenLockItem');
+  const pinOption = document.getElementById('pinOption');
+  
+  const pinDisplay = document.getElementById('pinDisplay');
+  const pinInstructionTitle = document.getElementById('pinInstructionTitle');
+  const pinInstructionText = document.getElementById('pinInstructionText');
+  const instructionOverlay = document.getElementById('instructionOverlay');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1; // 1: Open Settings, 2: Go to Security, 3: Screen Lock, 4: Choose PIN, 5: Create PIN, 6: Confirm PIN
+  let currentPin = '';
+  let firstPin = '';
+  let pinStage = 'create'; // 'create' or 'confirm'
+
+  // ------------------------------------------------------------------
+  //  NAVEGACIÓN ENTRE PANTALLAS
+  // ------------------------------------------------------------------
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen-content').forEach(screen => {
+      screen.classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 1: ABRIR AJUSTES
+  // ------------------------------------------------------------------
+  function setupSettingsNavigation() {
+    // Highlight settings icon
+    setTimeout(() => {
+      settingsIcon.classList.add('highlight');
+    }, 2000);
+
+    settingsIcon.addEventListener('click', function() {
+      if (currentStep === 1) {
+        settingsIcon.classList.remove('highlight');
+        showScreen('settingsScreen');
+        updateInstruction('¡Perfecto! Ahora busca y toca "Seguridad" 🔒');
+        
+        setTimeout(() => {
+          securityItem.classList.add('highlight');
+        }, 1500);
+        
+        currentStep = 2;
+        logEvent('settings_opened');
+      }
+    });
+
+    // Back from settings
+    settingsBack.addEventListener('click', function() {
+      showScreen('homeScreen');
+      currentStep = 1;
+      setTimeout(() => {
+        settingsIcon.classList.add('highlight');
+      }, 500);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 2: IR A SEGURIDAD
+  // ------------------------------------------------------------------
+  function setupSecurityNavigation() {
+    securityItem.addEventListener('click', function() {
+      if (currentStep === 2) {
+        securityItem.classList.remove('highlight');
+        showScreen('securityScreen');
+        updateInstruction('¡Excelente! Ahora toca "Bloqueo de pantalla" 🔐');
+        
+        setTimeout(() => {
+          screenLockItem.classList.add('highlight');
+        }, 1500);
+        
+        currentStep = 3;
+        logEvent('security_opened');
+      }
+    });
+
+    // Back from security
+    securityBack.addEventListener('click', function() {
+      showScreen('settingsScreen');
+      currentStep = 2;
+      setTimeout(() => {
+        securityItem.classList.add('highlight');
+      }, 500);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 3: BLOQUEO DE PANTALLA
+  // ------------------------------------------------------------------
+  function setupScreenLockNavigation() {
+    screenLockItem.addEventListener('click', function() {
+      if (currentStep === 3) {
+        screenLockItem.classList.remove('highlight');
+        showScreen('lockTypeScreen');
+        updateInstruction('¡Muy bien! Ahora selecciona "PIN" como tipo de bloqueo 🔢');
+        
+        setTimeout(() => {
+          pinOption.classList.add('highlight');
+        }, 1500);
+        
+        currentStep = 4;
+        logEvent('screen_lock_opened');
+      }
+    });
+
+    // Back from lock type
+    lockTypeBack.addEventListener('click', function() {
+      showScreen('securityScreen');
+      currentStep = 3;
+      setTimeout(() => {
+        screenLockItem.classList.add('highlight');
+      }, 500);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 4: ELEGIR PIN
+  // ------------------------------------------------------------------
+  function setupPinSelection() {
+    pinOption.addEventListener('click', function() {
+      if (currentStep === 4) {
+        pinOption.classList.remove('highlight');
+        showScreen('pinSetupScreen');
+        updateInstruction('¡Perfecto! Ahora crea tu PIN escribiendo 4 números (ejemplo: 1234)');
+        
+        currentStep = 5;
+        logEvent('pin_option_selected');
+      }
+    });
+
+    // Back from PIN setup
+    pinSetupBack.addEventListener('click', function() {
+      showScreen('lockTypeScreen');
+      currentStep = 4;
+      resetPin();
+      setTimeout(() => {
+        pinOption.classList.add('highlight');
+      }, 500);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 5 y 6: CREAR Y CONFIRMAR PIN
+  // ------------------------------------------------------------------
+  function setupPinKeypad() {
+    const pinKeys = document.querySelectorAll('.pin-key');
+    
+    pinKeys.forEach(key => {
+      key.addEventListener('click', function() {
+        const keyValue = key.dataset.key;
+        
+        if (keyValue === 'delete') {
+          deleteLastDigit();
+        } else if (keyValue && currentPin.length < 4) {
+          addDigit(keyValue);
+        }
+        
+        logEvent(`pin_key_pressed_${keyValue}`);
+      });
+    });
+  }
+
+  function addDigit(digit) {
+    if (currentPin.length < 4) {
+      currentPin += digit;
+      updatePinDisplay();
+      
+      if (currentPin.length === 4) {
+        if (pinStage === 'create') {
+          // First PIN completed
+          firstPin = currentPin;
+          setTimeout(() => {
+            startPinConfirmation();
+          }, 500);
+        } else if (pinStage === 'confirm') {
+          // Second PIN completed
+          setTimeout(() => {
+            validatePinConfirmation();
+          }, 500);
+        }
+      }
+    }
+  }
+
+  function deleteLastDigit() {
+    if (currentPin.length > 0) {
+      currentPin = currentPin.slice(0, -1);
+      updatePinDisplay();
+    }
+  }
+
+  function updatePinDisplay() {
+    const dots = pinDisplay.querySelectorAll('.pin-dot');
+    dots.forEach((dot, index) => {
+      if (index < currentPin.length) {
+        dot.classList.add('filled');
+      } else {
+        dot.classList.remove('filled');
+      }
+    });
+  }
+
+  function startPinConfirmation() {
+    pinStage = 'confirm';
+    currentPin = '';
+    updatePinDisplay();
+    
+    pinInstructionTitle.textContent = 'Confirma tu PIN';
+    pinInstructionText.textContent = 'Introduce el mismo PIN nuevamente';
+    
+    updateInstruction('¡Bien! Ahora confirma tu PIN escribiendo los mismos 4 números otra vez');
+    currentStep = 6;
+    logEvent('pin_created_awaiting_confirmation');
+  }
+
+  function validatePinConfirmation() {
+    if (currentPin === firstPin) {
+      // PIN confirmed successfully
+      updateInstruction('¡Excelente! PIN configurado correctamente. Tu dispositivo ahora está protegido 🎉');
+      
+      pinInstructionTitle.textContent = '✅ PIN Configurado';
+      pinInstructionText.textContent = 'Tu dispositivo ahora está protegido';
+      
+      currentStep = 7;
+      logEvent('pin_setup_completed_successfully');
+      
+      // Mostrar modal de éxito
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 1500);
+      
+    } else {
+      // PIN mismatch
+      updateInstruction('Los PIN no coinciden. Inténtalo de nuevo');
+      resetPin();
+      logEvent('pin_confirmation_failed');
+    }
+  }
+
+  function resetPin() {
+    currentPin = '';
+    firstPin = '';
+    pinStage = 'create';
+    updatePinDisplay();
+    
+    pinInstructionTitle.textContent = 'Crear tu PIN';
+    pinInstructionText.textContent = 'Introduce un PIN de 4 dígitos';
+  }
+
+  // ------------------------------------------------------------------
+  //  UTILIDADES
+  // ------------------------------------------------------------------
+  function updateInstruction(text) {
+    instructionOverlay.textContent = text;
+    instructionOverlay.classList.remove('hide');
+    
+    setTimeout(() => {
+      instructionOverlay.classList.add('hide');
+    }, 4000);
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    setupSettingsNavigation();
+    setupSecurityNavigation();
+    setupScreenLockNavigation();
+    setupPinSelection();
+    setupPinKeypad();
+    
+    logEvent('pin_security_simulator_loaded');
+    
+    // Hide instruction after 6 seconds if not interacted
+    setTimeout(() => {
+      if (currentStep === 1) {
+        instructionOverlay.classList.add('hide');
+      }
+    }, 6000);
+  }
+
+  function mostrarSuccess() {
+    const modal = document.getElementById('successModal');
+    const message = document.getElementById('successMessage');
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    
+    message.textContent = randomMessage;
+    modal.classList.add('show');
+    
+    logEvent('success_feedback_shown');
+    
+    // Comunicación con el host/LMS
+    window.parent.postMessage({ type: 'simulator_completed', status: 'success' }, '*');
+  }
+
+  function cerrarSuccess() {
+    const modal = document.getElementById('successModal');
+    modal.classList.remove('show');
+    
+    logEvent('success_modal_closed');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+  <!-- Modal de éxito -->
+  <div class="success-modal" id="successModal">
+    <div class="success-modal-content">
+      <div class="modal-shimmer"></div>
+      <div class="success-icon-large">🔒</div>
+      <h2 class="success-title">¡Excelente!</h2>
+      <p class="success-message" id="successMessage">¡Has configurado tu PIN de seguridad correctamente!</p>
+      <button class="success-button" onclick="cerrarSuccess()">Continuar</button>
+    </div>
+  </div>
+
+</body>
+</html>

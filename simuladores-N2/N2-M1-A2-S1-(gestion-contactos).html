@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Contactos Android</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 75%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pantallas individuales */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #FAFAFA;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    .screen.active {
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .screen.prev {
+      transform: translateX(-100%);
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      color: white;
+    }
+
+    .home-time {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .home-time .time {
+      font-size: 32px;
+      font-weight: 300;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .home-time .date {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    /* Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-content: start;
+      padding-top: 20px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 24px;
+    }
+
+    .app-name {
+      font-size: 10px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      font-weight: 500;
+    }
+
+    /* App Icons Colors */
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-contacts { background: linear-gradient(135deg, #009688, #00796B); }
+    .app-gallery { background: linear-gradient(135deg, #E91E63, #C2185B); }
+    .app-settings { background: linear-gradient(135deg, #607D8B, #455A64); }
+    .app-chrome { background: linear-gradient(135deg, #FFC107, #FF8F00); }
+    .app-maps { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+
+    /* Contactos App Material Design */
+    .contacts-screen {
+      background: #FAFAFA;
+      color: #212121;
+    }
+
+    .contacts-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header de la app */
+    .contacts-header {
+      background: #009688;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .back-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .add-contact-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .add-contact-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Búsqueda */
+    .search-container {
+      padding: 15px 20px;
+      background: white;
+      border-bottom: 1px solid #E0E0E0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #E0E0E0;
+      border-radius: 25px;
+      font-size: 16px;
+      background: #F5F5F5;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #009688;
+      background: white;
+    }
+
+    /* Lista de contactos */
+    .contacts-list {
+      flex: 1;
+      overflow-y: auto;
+      background: white;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid #F0F0F0;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .contact-item:hover {
+      background: #F8F8F8;
+    }
+
+    .contact-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #009688;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      font-weight: 500;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 2px;
+    }
+
+    .contact-phone {
+      font-size: 14px;
+      color: #757575;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #757575;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state-subtitle {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    /* Formulario de nuevo contacto */
+    .new-contact-screen {
+      background: #FAFAFA;
+    }
+
+    .form-container {
+      flex: 1;
+      padding: 30px 20px;
+    }
+
+    .avatar-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .new-contact-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #E0E0E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #757575;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-field {
+      margin-bottom: 25px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #757575;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #E0E0E0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #009688;
+    }
+
+    .save-button {
+      width: 100%;
+      background: #009688;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 20px;
+    }
+
+    .save-button:hover {
+      background: #00796B;
+    }
+
+    .save-button:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+    }
+
+    /* Perfil de contacto */
+    .contact-profile-screen {
+      background: #FAFAFA;
+    }
+
+    .profile-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #009688 0%, #00796B 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      margin: 0 auto 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .profile-phone {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .profile-content {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .action-button {
+      background: white;
+      border: 2px solid #E0E0E0;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .action-button:hover {
+      border-color: #009688;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .action-button.call {
+      border-color: #4CAF50;
+    }
+
+    .action-button.call:hover {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .action-button.message {
+      border-color: #2196F3;
+    }
+
+    .action-button.message:hover {
+      background: #2196F3;
+      color: white;
+    }
+
+    .action-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .action-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .contact-details {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #F0F0F0;
+    }
+
+    .detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .detail-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #F5F5F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 16px;
+    }
+
+    .detail-info {
+      flex: 1;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      color: #757575;
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: 16px;
+      color: #212121;
+    }
+
+    /* Dock inferior Android */
+    .android-dock {
+      height: 70px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 100;
+    }
+
+    .dock-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-icon:hover {
+      transform: scale(1.1);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Notificación */
+    .app-notification {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 150, 136, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.5s ease;
+      z-index: 1001;
+      box-shadow: 0 4px 15px rgba(0, 150, 136, 0.3);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateX(-50%) translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .app-notification.show {
+      display: flex;
+    }
+
+    /* Feedback visual */
+    .success-feedback {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(76, 175, 80, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      backdrop-filter: blur(10px);
+      z-index: 1001;
+      animation: feedbackPulse 0.6s ease;
+    }
+
+    .success-feedback.show {
+      display: block;
+    }
+
+    @keyframes feedbackPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* Modal de éxito */
+    #successModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+    }
+
+    #successModal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>88%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Pantalla 1: Home Android -->
+      <div class="screen active" id="homeScreen">
+        <div class="android-home">
+          
+          <!-- Hora y fecha principales -->
+          <div class="home-time">
+            <div class="time" id="homeTime">12:34</div>
+            <div class="date" id="homeDate">Miércoles, 23 de julio</div>
+          </div>
+
+          <!-- Grid de aplicaciones -->
+          <div class="apps-grid">
+            <!-- Fila 1 -->
+            <div class="app-icon" data-app="phone">
+              <div class="app-icon-circle app-phone">📞</div>
+              <span class="app-name">Teléfono</span>
+            </div>
+            <div class="app-icon" data-app="messages">
+              <div class="app-icon-circle app-messages">💬</div>
+              <span class="app-name">Mensajes</span>
+            </div>
+            <div class="app-icon" data-app="camera">
+              <div class="app-icon-circle app-camera">📷</div>
+              <span class="app-name">Cámara</span>
+            </div>
+            <div class="app-icon" data-app="contacts" onclick="openApp('contactsScreen')">
+              <div class="app-icon-circle app-contacts">👥</div>
+              <span class="app-name">Contactos</span>
+            </div>
+
+            <!-- Fila 2 -->
+            <div class="app-icon" data-app="gallery">
+              <div class="app-icon-circle app-gallery">🖼️</div>
+              <span class="app-name">Galería</span>
+            </div>
+            <div class="app-icon" data-app="settings">
+              <div class="app-icon-circle app-settings">⚙️</div>
+              <span class="app-name">Ajustes</span>
+            </div>
+            <div class="app-icon" data-app="chrome">
+              <div class="app-icon-circle app-chrome">🌐</div>
+              <span class="app-name">Chrome</span>
+            </div>
+            <div class="app-icon" data-app="maps">
+              <div class="app-icon-circle app-maps">🗺️</div>
+              <span class="app-name">Maps</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 2: Lista de Contactos -->
+      <div class="screen contacts-screen" id="contactsScreen">
+        <div class="contacts-container">
+          
+          <!-- Header de la app -->
+          <div class="contacts-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goHome()">←</button>
+              <div class="header-title">Contactos</div>
+            </div>
+            <button class="add-contact-button" onclick="openApp('newContactScreen')">+</button>
+          </div>
+
+          <!-- Búsqueda -->
+          <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar contactos..." oninput="filterContacts()">
+          </div>
+
+          <!-- Lista de contactos -->
+          <div class="contacts-list" id="contactsList">
+            <!-- Estado vacío -->
+            <div class="empty-state" id="emptyState">
+              <div class="empty-state-icon">👥</div>
+              <div class="empty-state-text">No hay contactos</div>
+              <div class="empty-state-subtitle">Presiona + para agregar tu primer contacto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 3: Nuevo Contacto -->
+      <div class="screen new-contact-screen" id="newContactScreen">
+        <div class="contacts-container">
+          
+          <!-- Header de la app -->
+          <div class="contacts-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goBack()">←</button>
+              <div class="header-title">Nuevo contacto</div>
+            </div>
+          </div>
+
+          <!-- Formulario -->
+          <div class="form-container">
+            
+            <!-- Avatar -->
+            <div class="avatar-section">
+              <div class="new-contact-avatar" id="newContactAvatar">👤</div>
+            </div>
+
+            <!-- Campos del formulario -->
+            <div class="form-field">
+              <label class="form-label">Nombre completo</label>
+              <input type="text" class="form-input" id="contactName" placeholder="Ingresa el nombre" oninput="updateAvatar()">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Número de teléfono</label>
+              <input type="tel" class="form-input" id="contactPhone" placeholder="(000) 000-0000">
+            </div>
+
+            <button class="save-button" id="saveButton" onclick="saveContact()" disabled>
+              Guardar contacto
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 4: Perfil de Contacto -->
+      <div class="screen contact-profile-screen" id="contactProfileScreen">
+        <div class="profile-container">
+          
+          <!-- Header de la app -->
+          <div class="contacts-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goBack()">←</button>
+              <div class="header-title">Contacto</div>
+            </div>
+          </div>
+
+          <!-- Header del perfil -->
+          <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <div class="profile-name" id="profileName">Nombre</div>
+            <div class="profile-phone" id="profilePhone">Teléfono</div>
+          </div>
+
+          <!-- Contenido del perfil -->
+          <div class="profile-content">
+            
+            <!-- Botones de acción -->
+            <div class="action-buttons">
+              <div class="action-button call" onclick="callContact()">
+                <div class="action-icon">📞</div>
+                <div class="action-label">Llamar</div>
+              </div>
+              <div class="action-button message" onclick="messageContact()">
+                <div class="action-icon">💬</div>
+                <div class="action-label">Mensaje</div>
+              </div>
+            </div>
+
+            <!-- Detalles del contacto -->
+            <div class="contact-details">
+              <div class="detail-item">
+                <div class="detail-icon">📱</div>
+                <div class="detail-info">
+                  <div class="detail-label">Móvil</div>
+                  <div class="detail-value" id="detailPhone">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dock inferior -->
+    <div class="android-dock">
+      <div class="dock-icon app-phone" onclick="showNotification('📞', 'Teléfono')">📞</div>
+      <div class="dock-icon app-messages" onclick="showNotification('💬', 'Mensajes')">💬</div>
+      <div class="dock-icon app-camera" onclick="showNotification('📷', 'Cámara')">📷</div>
+      <div class="dock-icon app-settings" onclick="showNotification('⚙️', 'Ajustes')">⚙️</div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notificación de app -->
+<div class="app-notification" id="appNotification">
+  <span id="notificationIcon">📱</span>
+  <span id="notificationText">App abierta</span>
+</div>
+
+<!-- Feedback de éxito -->
+<div class="success-feedback" id="successFeedback">
+  ¡Operación completada correctamente!
+</div>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const screenArea = document.getElementById('screenArea');
+  const homeScreen = document.getElementById('homeScreen');
+  const contactsScreen = document.getElementById('contactsScreen');
+  const newContactScreen = document.getElementById('newContactScreen');
+  const contactProfileScreen = document.getElementById('contactProfileScreen');
+  const appNotification = document.getElementById('appNotification');
+  const notificationIcon = document.getElementById('notificationIcon');
+  const notificationText = document.getElementById('notificationText');
+  const successFeedback = document.getElementById('successFeedback');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentScreen = 'homeScreen';
+  let previousScreen = null;
+  let contacts = [];
+  let filteredContacts = [];
+  let selectedContact = null;
+
+  // ------------------------------------------------------------------
+  //  GESTIÓN DE PANTALLAS
+  // ------------------------------------------------------------------
+  function openApp(screenId) {
+    previousScreen = currentScreen;
+    
+    // Marcar pantalla anterior como prev
+    document.getElementById(currentScreen).classList.add('prev');
+    
+    setTimeout(() => {
+      // Ocultar pantalla anterior
+      document.getElementById(currentScreen).classList.remove('active', 'prev');
+      
+      // Mostrar nueva pantalla
+      document.getElementById(screenId).classList.add('active');
+      currentScreen = screenId;
+      
+      // Acciones específicas por pantalla
+      if (screenId === 'contactsScreen') {
+        renderContacts();
+        showNotification('👥', 'Contactos abierta');
+      } else if (screenId === 'newContactScreen') {
+        clearForm();
+      }
+      
+      logEvent(`app_opened_${screenId}`);
+    }, 200);
+  }
+
+  function goHome() {
+    previousScreen = currentScreen;
+    
+    // Marcar pantalla actual como prev (deslizar hacia la derecha)
+    document.getElementById(currentScreen).classList.add('prev');
+    
+    setTimeout(() => {
+      // Ocultar pantalla actual
+      document.getElementById(currentScreen).classList.remove('active', 'prev');
+      
+      // Mostrar home
+      homeScreen.classList.add('active');
+      currentScreen = 'homeScreen';
+      
+      logEvent('returned_to_home');
+    }, 200);
+  }
+
+  function goBack() {
+    if (previousScreen) {
+      const backTo = previousScreen;
+      previousScreen = currentScreen;
+      
+      // Marcar pantalla actual como prev
+      document.getElementById(currentScreen).classList.add('prev');
+      
+      setTimeout(() => {
+        // Ocultar pantalla actual
+        document.getElementById(currentScreen).classList.remove('active', 'prev');
+        
+        // Mostrar pantalla anterior
+        document.getElementById(backTo).classList.add('active');
+        currentScreen = backTo;
+        
+        // Refrescar contenido si es necesario
+        if (backTo === 'contactsScreen') {
+          renderContacts();
+        }
+        
+        logEvent(`navigated_back_to_${backTo}`);
+      }, 200);
+    } else {
+      goHome();
+    }
+  }
+
+  function showNotification(icon, text) {
+    notificationIcon.textContent = icon;
+    notificationText.textContent = text;
+    appNotification.classList.add('show');
+    
+    setTimeout(() => {
+      appNotification.classList.remove('show');
+    }, 2500);
+  }
+
+  function showSuccessFeedback(text = '¡Operación completada correctamente!') {
+    successFeedback.textContent = text;
+    successFeedback.classList.add('show');
+    
+    setTimeout(() => {
+      successFeedback.classList.remove('show');
+    }, 3000);
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE CONTACTOS
+  // ------------------------------------------------------------------
+  function getInitials(name) {
+    return name.split(' ')
+      .map(word => word.charAt(0))
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
+  }
+
+  function updateAvatar() {
+    const name = document.getElementById('contactName').value.trim();
+    const avatar = document.getElementById('newContactAvatar');
+    const saveButton = document.getElementById('saveButton');
+    
+    if (name) {
+      avatar.textContent = getInitials(name);
+      saveButton.disabled = false;
+    } else {
+      avatar.textContent = '👤';
+      saveButton.disabled = true;
+    }
+  }
+
+  function clearForm() {
+    document.getElementById('contactName').value = '';
+    document.getElementById('contactPhone').value = '';
+    document.getElementById('newContactAvatar').textContent = '👤';
+    document.getElementById('saveButton').disabled = true;
+  }
+
+  function saveContact() {
+    const name = document.getElementById('contactName').value.trim();
+    const phone = document.getElementById('contactPhone').value.trim();
+    
+    if (!name || !phone) {
+      showSuccessFeedback('Por favor completa todos los campos');
+      return;
+    }
+    
+    // Crear nuevo contacto
+    const newContact = {
+      id: Date.now(),
+      name: name,
+      phone: phone,
+      initials: getInitials(name)
+    };
+    
+    contacts.push(newContact);
+    
+    // Feedback especial para Vecina María
+    if (name.toLowerCase().includes('vecina maría') || name.toLowerCase().includes('maria')) {
+      showSuccessFeedback('¡Perfecto! Vecina María guardada correctamente');
+      logEvent('contact_saved_vecina_maria');
+      mostrarSuccess();
+    } else {
+      showSuccessFeedback(`Contacto ${name} guardado correctamente`);
+      logEvent(`contact_saved_${name}`);
+    }
+    
+    // Regresar a la lista de contactos
+    setTimeout(() => {
+      goBack();
+    }, 1500);
+  }
+
+  function renderContacts() {
+    const contactsList = document.getElementById('contactsList');
+    const emptyState = document.getElementById('emptyState');
+    
+    // Mostrar/ocultar estado vacío
+    if (filteredContacts.length === 0 && contacts.length === 0) {
+      emptyState.style.display = 'flex';
+      return;
+    } else {
+      emptyState.style.display = 'none';
+    }
+    
+    // Limpiar lista
+    contactsList.innerHTML = '';
+    
+    // Usar filteredContacts si hay búsqueda, sino todos los contactos
+    const contactsToShow = filteredContacts.length > 0 || document.getElementById('searchInput').value 
+      ? filteredContacts 
+      : contacts;
+    
+    contactsToShow.forEach(contact => {
+      const contactElement = document.createElement('div');
+      contactElement.className = 'contact-item';
+      contactElement.innerHTML = `
+        <div class="contact-avatar">${contact.initials}</div>
+        <div class="contact-info">
+          <div class="contact-name">${contact.name}</div>
+          <div class="contact-phone">${contact.phone}</div>
+        </div>
+      `;
+      
+      contactElement.addEventListener('click', () => {
+        openContactProfile(contact);
+      });
+      
+      contactsList.appendChild(contactElement);
+    });
+  }
+
+  function filterContacts() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    
+    if (searchTerm === '') {
+      filteredContacts = [];
+    } else {
+      filteredContacts = contacts.filter(contact => 
+        contact.name.toLowerCase().includes(searchTerm) ||
+        contact.phone.includes(searchTerm)
+      );
+    }
+    
+    renderContacts();
+    logEvent(`contacts_searched_${searchTerm}`);
+  }
+
+  function openContactProfile(contact) {
+    selectedContact = contact;
+    
+    // Actualizar información del perfil
+    document.getElementById('profileAvatar').textContent = contact.initials;
+    document.getElementById('profileName').textContent = contact.name;
+    document.getElementById('profilePhone').textContent = contact.phone;
+    document.getElementById('detailPhone').textContent = contact.phone;
+    
+    // Abrir pantalla de perfil
+    openApp('contactProfileScreen');
+    
+    logEvent(`contact_profile_opened_${contact.name}`);
+  }
+
+  function callContact() {
+    if (selectedContact) {
+      showSuccessFeedback(`📞 Llamando a ${selectedContact.name}...`);
+      logEvent(`contact_called_${selectedContact.name}`);
+    }
+  }
+
+  function messageContact() {
+    if (selectedContact) {
+      showSuccessFeedback(`💬 Enviando mensaje a ${selectedContact.name}...`);
+      logEvent(`contact_messaged_${selectedContact.name}`);
+    }
+  }
+
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+    const dateString = now.toLocaleDateString('es-ES', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    // Actualizar relojes
+    document.getElementById('homeTime').textContent = timeString;
+    document.getElementById('homeDate').textContent = dateString;
+    document.getElementById('statusTime').textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  function setupAppIcons() {
+    const appIcons = document.querySelectorAll('.app-icon:not([onclick])');
+    
+    appIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const appName = icon.dataset.app || 'unknown';
+        
+        // Efecto visual de selección
+        icon.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          icon.style.transform = 'scale(1)';
+        }, 150);
+        
+        // Mostrar notificación
+        const appEmojis = {
+          phone: '📞',
+          messages: '💬',
+          camera: '📷',
+          gallery: '🖼️',
+          settings: '⚙️',
+          chrome: '🌐',
+          maps: '🗺️'
+        };
+        
+        const appNames = {
+          phone: 'Teléfono',
+          messages: 'Mensajes',
+          camera: 'Cámara',
+          gallery: 'Galería',
+          settings: 'Ajustes',
+          chrome: 'Chrome',
+          maps: 'Maps'
+        };
+        
+        showNotification(appEmojis[appName] || '📱', appNames[appName] || 'App');
+        
+        // Log del evento
+        logEvent(`home_app_clicked_${appName}`);
+        
+        console.log(`Usuario tocó la app: ${appName}`);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIÓN DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'activityCompleted',
+      activityId: 9,
+      attempts: 1,
+      timeSpent: 30
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Configurar iconos de apps
+    setupAppIcons();
+    
+    // Actualizar hora inicial y cada segundo
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Log inicial
+    logEvent('contacts_simulator_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

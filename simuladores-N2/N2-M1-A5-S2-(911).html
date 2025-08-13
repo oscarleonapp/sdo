@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Android - Situaciones Especiales</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 75%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    .emergency-indicator {
+      color: #FF5722;
+      font-size: 10px;
+      display: none;
+    }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pantallas individuales */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #FAFAFA;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    .screen.active {
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .screen.prev {
+      transform: translateX(-100%);
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      color: white;
+    }
+
+    .home-time {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .home-time .time {
+      font-size: 32px;
+      font-weight: 300;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .home-time .date {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    /* Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-content: start;
+      padding-top: 20px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 24px;
+      position: relative;
+    }
+
+    .app-name {
+      font-size: 10px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      font-weight: 500;
+    }
+
+    /* App Icons Colors */
+    .app-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); }
+    .app-emergency { 
+      background: linear-gradient(135deg, #F44336, #C62828);
+      animation: emergencyPulse 2s ease-in-out infinite;
+    }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-settings { background: linear-gradient(135deg, #757575, #424242); }
+
+    @keyframes emergencyPulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      }
+      50% { 
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+      }
+    }
+
+    .emergency-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      background: #FF5722;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: white;
+      border: 2px solid white;
+    }
+
+    /* WhatsApp Screen */
+    .whatsapp-screen {
+      background: #ECE5DD;
+    }
+
+    .whatsapp-header {
+      background: #075E54;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+
+    .back-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #4CAF50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: white;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .contact-status {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .whatsapp-content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="whatsapp-bg" x="0" y="0" width="100%" height="100%"><circle cx="50" cy="50" r="1" fill="%23E3DDD7" opacity="0.1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23whatsapp-bg)"/></svg>');
+      overflow-y: auto;
+    }
+
+    .message-bubble {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message-received {
+      background: white;
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+    }
+
+    .message-sent {
+      background: #DCF8C6;
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .location-message {
+      background: white;
+      border: 1px solid #E0E0E0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .location-message:hover {
+      background: #F5F5F5;
+    }
+
+    .location-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #FF5555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .location-info {
+      flex: 1;
+    }
+
+    .location-title {
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 2px;
+    }
+
+    .location-address {
+      font-size: 12px;
+      color: #757575;
+    }
+
+    .whatsapp-input {
+      background: white;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid #E0E0E0;
+    }
+
+    .attach-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #54656F;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+
+    .attach-button:hover {
+      background: #F0F0F0;
+    }
+
+    .message-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 20px;
+      background: #F0F0F0;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .send-button {
+      background: #25D366;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .send-button:hover {
+      background: #128C7E;
+    }
+
+    /* Phone Emergency Screen */
+    .phone-screen {
+      background: #FAFAFA;
+    }
+
+    .phone-header {
+      background: #F44336;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .emergency-title {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .phone-content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      background: white;
+    }
+
+    .emergency-info {
+      background: #FFEBEE;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid #F44336;
+      margin-bottom: 20px;
+    }
+
+    .emergency-warning {
+      color: #C62828;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .emergency-text {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .dialer-display {
+      background: #F5F5F5;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 300;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 2px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .keypad-button {
+      background: white;
+      border: 2px solid #E0E0E0;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 0 auto;
+    }
+
+    .keypad-button:hover {
+      background: #F0F0F0;
+      border-color: #BDBDBD;
+    }
+
+    .keypad-button:active {
+      transform: scale(0.95);
+    }
+
+    .keypad-button.emergency {
+      background: #F44336;
+      color: white;
+      border-color: #F44336;
+    }
+
+    .keypad-button.emergency:hover {
+      background: #D32F2F;
+    }
+
+    .call-button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto;
+      transition: background-color 0.2s;
+    }
+
+    .call-button:hover {
+      background: #45a049;
+    }
+
+    .call-button:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+    }
+
+    /* Camera QR Screen */
+    .camera-screen {
+      background: #000;
+    }
+
+    .camera-header {
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+
+    .camera-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .camera-content {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(45deg, #1A1A1A, #2C2C2C);
+    }
+
+    .camera-viewfinder {
+      width: 250px;
+      height: 250px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .qr-code-display {
+      width: 200px;
+      height: 200px;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .qr-image {
+      width: 180px;
+      height: 180px;
+      border-radius: 4px;
+    }
+
+    .scan-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 2px solid #4CAF50;
+      border-radius: 12px;
+      animation: scanPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+      0%, 100% { 
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+      }
+      50% { 
+        border-color: #81C784;
+        box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+      }
+    }
+
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #4CAF50, transparent);
+      animation: scanMove 2s linear infinite;
+    }
+
+    @keyframes scanMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(246px); }
+    }
+
+    .camera-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+    }
+
+    .camera-button {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(10px);
+    }
+
+    .camera-button:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+
+    .camera-button.scan {
+      background: #4CAF50;
+      border-color: #4CAF50;
+    }
+
+    .camera-button.scan:hover {
+      background: #45a049;
+    }
+
+    /* QR Result Modal */
+    .qr-result-modal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .qr-result-modal.show {
+      display: flex;
+    }
+
+    .qr-result-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 280px;
+      width: 90%;
+      text-align: center;
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .qr-result-icon {
+      font-size: 48px;
+      color: #4CAF50;
+      margin-bottom: 16px;
+    }
+
+    .qr-result-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 8px;
+    }
+
+    .qr-result-url {
+      font-size: 14px;
+      color: #1976D2;
+      word-break: break-all;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #E3F2FD;
+      border-radius: 8px;
+    }
+
+    .qr-result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .qr-button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .qr-button.primary {
+      background: #1976D2;
+      color: white;
+    }
+
+    .qr-button.primary:hover {
+      background: #1565C0;
+    }
+
+    .qr-button.secondary {
+      background: #E0E0E0;
+      color: #424242;
+    }
+
+    .qr-button.secondary:hover {
+      background: #BDBDBD;
+    }
+
+    /* Dock inferior Android - ESTILO T-1.HTML */
+    .android-dock {
+      height: 70px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 10px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 10;
+    }
+
+    .dock-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-icon:hover {
+      transform: scale(1.1);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 100;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Notificación */
+    .app-notification {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(76, 175, 80, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.5s ease;
+      z-index: 1001;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .app-notification.emergency {
+      background: rgba(244, 67, 54, 0.95);
+      box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateX(-50%) translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .app-notification.show {
+      display: flex;
+    }
+
+    /* Location sharing modal */
+    .location-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .location-modal.show {
+      display: flex;
+    }
+
+    .location-modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      width: 280px;
+      max-width: 90%;
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    .location-modal-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .location-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .location-option {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #E0E0E0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .location-option:hover {
+      background: #F5F5F5;
+    }
+
+    .location-option-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 18px;
+    }
+
+    .location-option-text {
+      flex: 1;
+    }
+
+    .location-option-title {
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 2px;
+    }
+
+    .location-option-subtitle {
+      font-size: 12px;
+      color: #757575;
+    }
+
+    .location-current {
+      background: #E8F5E8;
+      color: #2E7D32;
+    }
+
+    .location-live {
+      background: #FFF3E0;
+      color: #F57C00;
+    }
+
+    /* Modal de éxito */
+    .success-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    .success-modal.show {
+      display: flex;
+    }
+
+    .success-modal-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      max-width: 280px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.4s ease-out;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-icon-large {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounceIn 0.6s ease-out;
+    }
+
+    .success-title {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-message {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .success-button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .success-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .modal-shimmer {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      border-radius: 22px;
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="emergency-indicator" id="emergencyIndicator">🚨</div>
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>88%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Pantalla 1: Home Android -->
+      <div class="screen active" id="homeScreen">
+        <div class="android-home">
+          
+          <!-- Hora y fecha principales -->
+          <div class="home-time">
+            <div class="time" id="homeTime">12:34</div>
+            <div class="date" id="homeDate">Miércoles, 23 de julio</div>
+          </div>
+
+          <!-- Grid de aplicaciones -->
+          <div class="apps-grid">
+            <div class="app-icon" onclick="openApp('whatsappScreen')">
+              <div class="app-icon-circle app-whatsapp">💬</div>
+              <span class="app-name">WhatsApp</span>
+            </div>
+            <div class="app-icon" onclick="openApp('phoneScreen')">
+              <div class="app-icon-circle app-emergency">
+                📞
+                <div class="emergency-badge">!</div>
+              </div>
+              <span class="app-name">Emergencia</span>
+            </div>
+            <div class="app-icon" onclick="openApp('cameraScreen')">
+              <div class="app-icon-circle app-camera">📷</div>
+              <span class="app-name">Cámara</span>
+            </div>
+            <div class="app-icon" data-app="settings">
+              <div class="app-icon-circle app-settings">⚙️</div>
+              <span class="app-name">Ajustes</span>
+            </div>
+          </div>
+
+          <!-- Información educativa -->
+          <div style="position: absolute; bottom: 90px; left: 20px; right: 20px; text-align: center; color: rgba(255,255,255,0.8); font-size: 12px;">
+            <strong>Situaciones Especiales:</strong><br>
+            Ubicación • Emergencias • Códigos QR
+          </div>
+
+          <!-- Dock - ESTILO T-1.HTML -->
+          <div class="android-dock">
+            <div class="dock-icon app-whatsapp" onclick="openApp('whatsappScreen')">💬</div>
+            <div class="dock-icon app-emergency" onclick="openApp('phoneScreen')">🚨</div>
+            <div class="dock-icon app-camera" onclick="openApp('cameraScreen')">📷</div>
+            <div class="dock-icon app-settings" onclick="showNotification('📱', 'Ajustes')">⚙️</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 2: WhatsApp -->
+      <div class="screen whatsapp-screen" id="whatsappScreen">
+        <div class="whatsapp-header">
+          <button class="back-button" onclick="goHome()">←</button>
+          <div class="contact-avatar">M</div>
+          <div class="contact-info">
+            <div class="contact-name">Mamá</div>
+            <div class="contact-status">en línea</div>
+          </div>
+        </div>
+        
+        <div class="whatsapp-content" id="whatsappMessages">
+          <div class="message-bubble message-received">
+            <div>¿Dónde estás? Ya es tarde y no has llegado a casa.</div>
+            <div class="message-time">12:28</div>
+          </div>
+          
+          <div class="message-bubble message-received">
+            <div>Estoy preocupada, por favor envíame tu ubicación.</div>
+            <div class="message-time">12:30</div>
+          </div>
+        </div>
+
+        <div class="whatsapp-input">
+          <button class="attach-button" onclick="showLocationModal()">📎</button>
+          <input type="text" class="message-input" placeholder="Escribe un mensaje..." id="messageInput">
+          <button class="send-button" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+
+      <!-- Pantalla 3: Teléfono de Emergencia -->
+      <div class="screen phone-screen" id="phoneScreen">
+        <div class="phone-header">
+          <button class="back-button" onclick="goHome()">←</button>
+          <div class="emergency-title">Llamadas de Emergencia</div>
+        </div>
+        
+        <div class="phone-content">
+
+          <div class="dialer-display" id="dialerDisplay">Marcar número</div>
+
+          <div class="keypad">
+            <div class="keypad-button" onclick="dialNumber('1')">1</div>
+            <div class="keypad-button" onclick="dialNumber('2')">2</div>
+            <div class="keypad-button" onclick="dialNumber('3')">3</div>
+            <div class="keypad-button" onclick="dialNumber('4')">4</div>
+            <div class="keypad-button" onclick="dialNumber('5')">5</div>
+            <div class="keypad-button" onclick="dialNumber('6')">6</div>
+            <div class="keypad-button" onclick="dialNumber('7')">7</div>
+            <div class="keypad-button" onclick="dialNumber('8')">8</div>
+            <div class="keypad-button" onclick="dialNumber('9')">9</div>
+            <div class="keypad-button" onclick="clearNumber()">⌫</div>
+            <div class="keypad-button" onclick="dialNumber('0')">0</div>
+            <div class="keypad-button emergency" onclick="dial911()">911</div>
+          </div>
+
+          <button class="call-button" id="callButton" onclick="makeEmergencyCall()" disabled>
+            📞 Llamar
+          </button>
+        </div>
+      </div>
+
+      <!-- Pantalla 4: Cámara QR -->
+      <div class="screen camera-screen" id="cameraScreen">
+        <div class="camera-header">
+          <button class="back-button" onclick="goHome()">←</button>
+          <div class="camera-title">Escáner QR</div>
+        </div>
+        
+        <div class="camera-content">
+          <div class="camera-viewfinder">
+            <div class="qr-code-display">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://soydigital.app&size=180x180" 
+                   class="qr-image" alt="Código QR" id="qrImage">
+            </div>
+            <div class="scan-overlay" id="scanOverlay">
+              <div class="scan-line"></div>
+            </div>
+          </div>
+
+          <div class="camera-controls">
+            <div class="camera-button scan" onclick="scanQRCode()">📷</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal de ubicación -->
+<div class="location-modal" id="locationModal">
+  <div class="location-modal-content">
+    <div class="location-modal-title">Compartir ubicación</div>
+    <div class="location-options">
+      <div class="location-option" onclick="shareCurrentLocation()">
+        <div class="location-option-icon location-current">📍</div>
+        <div class="location-option-text">
+          <div class="location-option-title">Ubicación actual</div>
+          <div class="location-option-subtitle">Compartir una vez</div>
+        </div>
+      </div>
+      <div class="location-option" onclick="shareLiveLocation()">
+        <div class="location-option-icon location-live">📡</div>
+        <div class="location-option-text">
+          <div class="location-option-title">Ubicación en tiempo real</div>
+          <div class="location-option-subtitle">Compartir por 15 minutos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de resultado QR -->
+<div class="qr-result-modal" id="qrResultModal">
+  <div class="qr-result-content">
+    <div class="qr-result-icon">✅</div>
+    <div class="qr-result-title">Código QR escaneado</div>
+    <div class="qr-result-url" id="qrResultUrl">https://soydigital.app</div>
+    <div class="qr-result-actions">
+      <button class="qr-button primary" onclick="openQRLink()">Abrir</button>
+      <button class="qr-button secondary" onclick="closeQRResult()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notificación de app -->
+<div class="app-notification" id="appNotification">
+  <span id="notificationIcon">📱</span>
+  <span id="notificationText">App abierta</span>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  // Mensajes de éxito para situaciones especiales
+  const powerOnMessages = [
+    "¡Perfecto! Has aprendido a manejar situaciones de emergencia",
+    "¡Excelente! Ahora puedes usar WhatsApp para ubicaciones y emergencias",
+    "¡Muy bien! Ya dominas las herramientas de seguridad del teléfono",
+    "¡Increíble! Estás preparado para situaciones especiales",
+    "¡Fantástico! Ahora puedes ayudar en emergencias con tu teléfono"
+  ];
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const screenArea = document.getElementById('screenArea');
+  const homeScreen = document.getElementById('homeScreen');
+  const whatsappScreen = document.getElementById('whatsappScreen');
+  const phoneScreen = document.getElementById('phoneScreen');
+  const cameraScreen = document.getElementById('cameraScreen');
+  const appNotification = document.getElementById('appNotification');
+  const notificationIcon = document.getElementById('notificationIcon');
+  const notificationText = document.getElementById('notificationText');
+  const locationModal = document.getElementById('locationModal');
+  const qrResultModal = document.getElementById('qrResultModal');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentScreen = 'homeScreen';
+  let previousScreen = null;
+  let dialedNumber = '';
+  let actionsPerformed = {
+    locationShared: false,
+    emergencyCall: false,
+    qrScanned: false
+  };
+  let currentLocation = {
+    address: 'Calle Principal 123, Santo Domingo, República Dominicana',
+    coordinates: '18.4861°N, 69.9312°W'
+  };
+
+  // ------------------------------------------------------------------
+  //  GESTIÓN DE PANTALLAS
+  // ------------------------------------------------------------------
+  function openApp(screenId) {
+    previousScreen = currentScreen;
+    
+    // Marcar pantalla anterior como prev
+    document.getElementById(currentScreen).classList.add('prev');
+    
+    setTimeout(() => {
+      // Ocultar pantalla anterior
+      document.getElementById(currentScreen).classList.remove('active', 'prev');
+      
+      // Mostrar nueva pantalla
+      document.getElementById(screenId).classList.add('active');
+      currentScreen = screenId;
+      
+      logEvent(`opened_${screenId}`);
+    }, 100);
+  }
+
+  function goHome() {
+    openApp('homeScreen');
+  }
+
+  function goBack() {
+    if (previousScreen) {
+      openApp(previousScreen);
+    } else {
+      goHome();
+    }
+  }
+
+  function showNotification(icon, text, isEmergency = false) {
+    notificationIcon.textContent = icon;
+    notificationText.textContent = text;
+    
+    if (isEmergency) {
+      appNotification.classList.add('emergency');
+    } else {
+      appNotification.classList.remove('emergency');
+    }
+    
+    appNotification.classList.add('show');
+    
+    setTimeout(() => {
+      appNotification.classList.remove('show');
+    }, 3000);
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD WHATSAPP
+  // ------------------------------------------------------------------
+  function showLocationModal() {
+    locationModal.classList.add('show');
+    logEvent('whatsapp_location_modal_opened');
+  }
+
+  function closeLocationModal() {
+    locationModal.classList.remove('show');
+  }
+
+  function shareCurrentLocation() {
+    closeLocationModal();
+    
+    const messagesContainer = document.getElementById('whatsappMessages');
+    const locationMessage = document.createElement('div');
+    locationMessage.className = 'message-bubble message-sent';
+    locationMessage.innerHTML = `
+      <div class="location-message">
+        <div class="location-icon">📍</div>
+        <div class="location-info">
+          <div class="location-title">Mi ubicación actual</div>
+          <div class="location-address">${currentLocation.address}</div>
+        </div>
+      </div>
+      <div class="message-time">${getCurrentTime()}</div>
+    `;
+    
+    messagesContainer.appendChild(locationMessage);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Respuesta automática de mamá
+    setTimeout(() => {
+      const responseMessage = document.createElement('div');
+      responseMessage.className = 'message-bubble message-received';
+      responseMessage.innerHTML = `
+        <div>¡Perfecto! Ya veo dónde estás. Ten cuidado y llega pronto. 😊</div>
+        <div class="message-time">${getCurrentTime()}</div>
+      `;
+      messagesContainer.appendChild(responseMessage);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }, 2000);
+    
+    showNotification('📍', 'Ubicación compartida con Mamá');
+    logEvent('whatsapp_location_shared_current');
+    
+    actionsPerformed.locationShared = true;
+    checkCompletedActions();
+  }
+
+  function shareLiveLocation() {
+    closeLocationModal();
+    
+    const messagesContainer = document.getElementById('whatsappMessages');
+    const locationMessage = document.createElement('div');
+    locationMessage.className = 'message-bubble message-sent';
+    locationMessage.innerHTML = `
+      <div class="location-message">
+        <div class="location-icon">📡</div>
+        <div class="location-info">
+          <div class="location-title">Ubicación en tiempo real</div>
+          <div class="location-address">Compartiendo por 15 minutos</div>
+        </div>
+      </div>
+      <div class="message-time">${getCurrentTime()}</div>
+    `;
+    
+    messagesContainer.appendChild(locationMessage);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    showNotification('📡', 'Ubicación en tiempo real activada');
+    logEvent('whatsapp_location_shared_live');
+  }
+
+  function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const messageText = messageInput.value.trim();
+    
+    if (messageText) {
+      const messagesContainer = document.getElementById('whatsappMessages');
+      const messageElement = document.createElement('div');
+      messageElement.className = 'message-bubble message-sent';
+      messageElement.innerHTML = `
+        <div>${messageText}</div>
+        <div class="message-time">${getCurrentTime()}</div>
+      `;
+      
+      messagesContainer.appendChild(messageElement);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      messageInput.value = '';
+      logEvent('whatsapp_message_sent');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD TELÉFONO DE EMERGENCIA
+  // ------------------------------------------------------------------
+  function dialNumber(num) {
+    dialedNumber += num;
+    updateDialerDisplay();
+    
+    // Habilitar botón de llamada si hay número
+    const callButton = document.getElementById('callButton');
+    callButton.disabled = dialedNumber.length === 0;
+    
+    logEvent(`emergency_dial_${num}`);
+  }
+
+  function clearNumber() {
+    dialedNumber = dialedNumber.slice(0, -1);
+    updateDialerDisplay();
+    
+    const callButton = document.getElementById('callButton');
+    callButton.disabled = dialedNumber.length === 0;
+  }
+
+  function dial911() {
+    dialedNumber = '911';
+    updateDialerDisplay();
+    
+    const callButton = document.getElementById('callButton');
+    callButton.disabled = false;
+    
+    // Mostrar indicador de emergencia
+    document.getElementById('emergencyIndicator').style.display = 'block';
+    
+    logEvent('emergency_911_dialed');
+  }
+
+  function updateDialerDisplay() {
+    const display = document.getElementById('dialerDisplay');
+    display.textContent = dialedNumber || 'Marcar número';
+  }
+
+  function makeEmergencyCall() {
+    if (dialedNumber === '911') {
+      // Simular llamada de emergencia
+      const display = document.getElementById('dialerDisplay');
+      display.textContent = 'Conectando con 911...';
+      
+      setTimeout(() => {
+        display.textContent = '🚨 Simulación - NO es una llamada real';
+        showNotification('🚨', 'Simulación de emergencia completada', true);
+        
+        // Resetear después de la simulación
+        setTimeout(() => {
+          dialedNumber = '';
+          updateDialerDisplay();
+          document.getElementById('callButton').disabled = true;
+          document.getElementById('emergencyIndicator').style.display = 'none';
+        }, 3000);
+      }, 2000);
+      
+      logEvent('emergency_call_simulated');
+      
+      actionsPerformed.emergencyCall = true;
+      checkCompletedActions();
+    } else {
+      showNotification('⚠️', 'Solo números de emergencia válidos');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD CÁMARA QR
+  // ------------------------------------------------------------------
+  function scanQRCode() {
+    const scanOverlay = document.getElementById('scanOverlay');
+    
+    // Animación de escaneo
+    scanOverlay.style.borderColor = '#FF9800';
+    
+    setTimeout(() => {
+      scanOverlay.style.borderColor = '#4CAF50';
+      
+      // Mostrar resultado
+      setTimeout(() => {
+        showQRResult('https://soydigital.app');
+      }, 1000);
+    }, 1500);
+    
+    logEvent('qr_code_scanned');
+    
+    actionsPerformed.qrScanned = true;
+    checkCompletedActions();
+  }
+
+  function showQRResult(url) {
+    document.getElementById('qrResultUrl').textContent = url;
+    qrResultModal.classList.add('show');
+  }
+
+  function closeQRResult() {
+    qrResultModal.classList.remove('show');
+  }
+
+  function openQRLink() {
+    const url = document.getElementById('qrResultUrl').textContent;
+    showNotification('🌐', `Abriendo ${url}`);
+    closeQRResult();
+    logEvent('qr_link_opened');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE UTILIDAD
+  // ------------------------------------------------------------------
+  function getCurrentTime() {
+    const now = new Date();
+    return now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+  }
+
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+    const dateString = now.toLocaleDateString('es-ES', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    // Actualizar relojes
+    document.getElementById('homeTime').textContent = timeString;
+    document.getElementById('homeDate').textContent = dateString;
+    document.getElementById('statusTime').textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  EVENT LISTENERS
+  // ------------------------------------------------------------------
+  
+  // Enter key para enviar mensaje en WhatsApp
+  document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  });
+
+  // Cerrar modales al hacer click fuera
+  locationModal.addEventListener('click', function(e) {
+    if (e.target === locationModal) {
+      closeLocationModal();
+    }
+  });
+
+  qrResultModal.addEventListener('click', function(e) {
+    if (e.target === qrResultModal) {
+      closeQRResult();
+    }
+  });
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  function setupAppIcons() {
+    const appIcons = document.querySelectorAll('.app-icon:not([onclick])');
+    
+    appIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const appName = icon.dataset.app || 'unknown';
+        
+        // Efecto visual de selección
+        icon.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          icon.style.transform = 'scale(1)';
+        }, 150);
+        
+        // Mostrar notificación
+        const appEmojis = {
+          settings: '⚙️'
+        };
+        
+        const appNames = {
+          settings: 'Ajustes'
+        };
+        
+        showNotification(appEmojis[appName] || '📱', appNames[appName] || 'App');
+        
+        // Log del evento
+        logEvent(`home_app_clicked_${appName}`);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Configurar iconos de apps
+    setupAppIcons();
+    
+    // Actualizar hora inicial y cada segundo
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Log inicial
+    logEvent('emergency_simulator_loaded');
+  }
+
+  function checkCompletedActions() {
+    const completedCount = Object.values(actionsPerformed).filter(Boolean).length;
+    
+    if (completedCount >= 2) {
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 2000);
+    }
+  }
+
+  function mostrarSuccess() {
+    const modal = document.getElementById('successModal');
+    const message = document.getElementById('successMessage');
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    
+    message.textContent = randomMessage;
+    modal.classList.add('show');
+    
+    logEvent('success_feedback_shown');
+    
+    // Comunicación con el host/LMS
+    window.parent.postMessage({ type: 'simulator_completed', status: 'success' }, '*');
+  }
+
+  function cerrarSuccess() {
+    const modal = document.getElementById('successModal');
+    modal.classList.remove('show');
+    
+    logEvent('success_modal_closed');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+  <!-- Modal de éxito -->
+  <div class="success-modal" id="successModal">
+    <div class="success-modal-content">
+      <div class="modal-shimmer"></div>
+      <div class="success-icon-large">🎆</div>
+      <h2 class="success-title">¡Excelente!</h2>
+      <p class="success-message" id="successMessage">¡Has aprendido a manejar situaciones especiales!</p>
+      <button class="success-button" onclick="cerrarSuccess()">Continuar</button>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Google Play Store</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 85%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pantallas individuales */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #FAFAFA;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    .screen.active {
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .screen.prev {
+      transform: translateX(-100%);
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      color: white;
+    }
+
+    .home-time {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .home-time .time {
+      font-size: 32px;
+      font-weight: 300;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .home-time .date {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    /* Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-content: start;
+      padding-top: 20px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 24px;
+      position: relative;
+    }
+
+    .app-name {
+      font-size: 10px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      font-weight: 500;
+    }
+
+    /* App Icons Colors */
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-playstore { background: linear-gradient(135deg, #34A853, #1E88E5, #EA4335, #FBBC04); }
+    .app-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); }
+
+    /* Nuevo app indicator */
+    .new-app-indicator {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      background: #f44336;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: white;
+      font-weight: bold;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Google Play Store Material Design */
+    .playstore-screen {
+      background: #FAFAFA;
+      color: #212121;
+    }
+
+    .playstore-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header del Play Store */
+    .playstore-header {
+      background: #4285F4;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .back-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    /* Barra de búsqueda */
+    .search-container {
+      padding: 15px 20px;
+      background: white;
+      border-bottom: 1px solid #E0E0E0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #F5F5F5;
+      border-radius: 25px;
+      padding: 0 15px;
+      transition: background-color 0.2s;
+    }
+
+    .search-box:focus-within {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 12px 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .search-button {
+      background: none;
+      border: none;
+      color: #757575;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+
+    .search-button:hover {
+      background: rgba(0,0,0,0.05);
+    }
+
+    /* Contenido del Play Store */
+    .playstore-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 15px;
+    }
+
+    /* Resultados de búsqueda */
+    .search-results {
+      display: none;
+    }
+
+    .search-results.show {
+      display: block;
+    }
+
+    .app-result {
+      display: flex;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #F0F0F0;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .app-result:hover {
+      background: #F8F8F8;
+    }
+
+    .app-result:last-child {
+      border-bottom: none;
+    }
+
+    .app-icon-large {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      margin-right: 15px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .app-info {
+      flex: 1;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 4px;
+    }
+
+    .app-developer {
+      font-size: 14px;
+      color: #757575;
+      margin-bottom: 8px;
+    }
+
+    .app-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #757575;
+    }
+
+    .stars {
+      color: #FFC107;
+    }
+
+    .install-button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      min-width: 80px;
+    }
+
+    .install-button:hover {
+      background: #45a049;
+    }
+
+    .install-button.installing {
+      background: #FF9800;
+      pointer-events: none;
+    }
+
+    .install-button.installed {
+      background: #757575;
+      pointer-events: none;
+    }
+
+    /* Barra de progreso mejorada */
+    .progress-container {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .progress-container.show {
+      display: block;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #E0E0E0;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #4CAF50;
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: #757575;
+      text-align: center;
+    }
+
+    /* Apps recomendadas */
+    .recommended-apps {
+      margin-top: 30px;
+      display: none;
+    }
+
+    .recommended-apps.show {
+      display: block;
+    }
+
+    .apps-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .mini-app {
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .mini-app:hover {
+      transform: scale(1.02);
+    }
+
+    .mini-app-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: white;
+    }
+
+    .mini-app-info {
+      flex: 1;
+    }
+
+    .mini-app-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: #212121;
+    }
+
+    .mini-app-rating {
+      font-size: 10px;
+      color: #757575;
+    }
+
+    /* Dock inferior Android */
+    .android-dock {
+      height: 70px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 10;
+    }
+
+    .dock-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-icon:hover {
+      transform: scale(1.1);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 100;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Notificación */
+    .app-notification {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(66, 133, 244, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.5s ease;
+      z-index: 1001;
+      box-shadow: 0 4px 15px rgba(66, 133, 244, 0.3);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateX(-50%) translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .app-notification.success {
+      background: rgba(76, 175, 80, 0.95);
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .app-notification.show {
+      display: flex;
+    }
+
+    /* Loading states */
+    .loading-dots {
+      display: inline-block;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+
+    /* WhatsApp Setup Screens */
+    .whatsapp-setup-screen,
+    .phone-setup-screen,
+    .verification-screen,
+    .whatsapp-ready-screen {
+      background: #FAFAFA;
+      color: #212121;
+    }
+
+    .whatsapp-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* WhatsApp Header */
+    .whatsapp-header {
+      background: #25D366;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* WhatsApp Setup Content */
+    .whatsapp-setup-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .whatsapp-logo {
+      margin-bottom: 40px;
+    }
+
+    .whatsapp-icon-large {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+    }
+
+    .whatsapp-title {
+      font-size: 24px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 8px;
+    }
+
+    .whatsapp-subtitle {
+      font-size: 16px;
+      color: #757575;
+    }
+
+    .setup-info {
+      margin-bottom: 40px;
+    }
+
+    .info-text {
+      font-size: 14px;
+      color: #757575;
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    .setup-actions {
+      width: 100%;
+    }
+
+    .accept-button {
+      width: 100%;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .accept-button:hover {
+      background: #128C7E;
+    }
+
+    /* Phone Setup Screen */
+    .phone-setup-content {
+      flex: 1;
+      padding: 30px 20px;
+    }
+
+    .phone-instructions {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .instruction-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 15px;
+    }
+
+    .instruction-text {
+      font-size: 14px;
+      color: #757575;
+      line-height: 1.5;
+    }
+
+    .country-selector {
+      margin-bottom: 20px;
+    }
+
+    .country-dropdown {
+      background: white;
+      border: 1px solid #E0E0E0;
+      border-radius: 8px;
+      padding: 15px;
+      cursor: pointer;
+    }
+
+    .country-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .country-flag {
+      font-size: 20px;
+    }
+
+    .country-name {
+      flex: 1;
+      font-size: 16px;
+      color: #212121;
+    }
+
+    .country-code {
+      font-size: 16px;
+      color: #757575;
+    }
+
+    .phone-input-container {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid #E0E0E0;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .phone-prefix {
+      padding: 15px;
+      background: #F5F5F5;
+      border-right: 1px solid #E0E0E0;
+      font-size: 16px;
+      color: #757575;
+    }
+
+    .phone-input {
+      flex: 1;
+      border: none;
+      padding: 15px;
+      font-size: 16px;
+      outline: none;
+      background: white;
+    }
+
+    .phone-actions {
+      margin-bottom: 30px;
+    }
+
+    .next-button {
+      width: 100%;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .next-button:hover:not(:disabled) {
+      background: #128C7E;
+    }
+
+    .next-button:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+    }
+
+    .phone-footer {
+      margin-top: auto;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: #757575;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* Verification Screen */
+    .verification-content {
+      flex: 1;
+      padding: 30px 20px;
+    }
+
+    .code-instructions {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .code-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 15px;
+    }
+
+    .code-text {
+      font-size: 14px;
+      color: #757575;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .code-subtext {
+      font-size: 14px;
+      color: #757575;
+    }
+
+    .code-subtext a {
+      color: #25D366;
+      text-decoration: none;
+    }
+
+    .code-input-container {
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .code-input {
+      width: 200px;
+      padding: 15px;
+      border: 2px solid #E0E0E0;
+      border-radius: 8px;
+      font-size: 24px;
+      text-align: center;
+      letter-spacing: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .code-input:focus {
+      border-color: #25D366;
+    }
+
+    .code-actions {
+      margin-bottom: 40px;
+    }
+
+    .verify-button {
+      width: 100%;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .verify-button:hover:not(:disabled) {
+      background: #128C7E;
+    }
+
+    .verify-button:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+    }
+
+    .resend-section {
+      text-align: center;
+    }
+
+    .resend-text {
+      font-size: 14px;
+      color: #757575;
+      margin-bottom: 10px;
+    }
+
+    .resend-button {
+      background: none;
+      border: none;
+      color: #25D366;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* WhatsApp Ready Screen */
+    .whatsapp-ready-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .success-message {
+      margin-bottom: 40px;
+    }
+
+    .success-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .success-title {
+      font-size: 24px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 15px;
+    }
+
+    .success-text {
+      font-size: 14px;
+      color: #757575;
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 40px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #E0E0E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-right: 15px;
+    }
+
+    .user-details {
+      flex: 1;
+      text-align: left;
+    }
+
+    .user-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 4px;
+    }
+
+    .user-phone {
+      font-size: 14px;
+      color: #757575;
+    }
+
+    .ready-actions {
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .start-button {
+      width: 100%;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .start-button:hover {
+      background: #128C7E;
+    }
+
+    /* Modal de éxito */
+    #successModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+    }
+
+    #successModal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>95%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Pantalla 1: Home Android -->
+      <div class="screen active" id="homeScreen">
+        <div class="android-home">
+          
+          <!-- Hora y fecha principales -->
+          <div class="home-time">
+            <div class="time" id="homeTime">12:34</div>
+            <div class="date" id="homeDate">Miércoles, 23 de julio</div>
+          </div>
+
+          <!-- Grid de aplicaciones -->
+          <div class="apps-grid">
+            <!-- Fila 1 -->
+            <div class="app-icon" data-app="phone">
+              <div class="app-icon-circle app-phone">📞</div>
+              <span class="app-name">Teléfono</span>
+            </div>
+            <div class="app-icon" data-app="messages">
+              <div class="app-icon-circle app-messages">💬</div>
+              <span class="app-name">Mensajes</span>
+            </div>
+            <div class="app-icon" data-app="camera">
+              <div class="app-icon-circle app-camera">📷</div>
+              <span class="app-name">Cámara</span>
+            </div>
+            <div class="app-icon" data-app="playstore" onclick="openApp('playstoreScreen')">
+              <div class="app-icon-circle app-playstore">▶️</div>
+              <span class="app-name">Play Store</span>
+            </div>
+
+            <!-- Fila 2 -->
+            <div class="app-icon" data-app="whatsapp" onclick="launchWhatsApp()" id="whatsappIcon" style="display: none;">
+              <div class="app-icon-circle app-whatsapp">
+                💬
+                <div class="new-app-indicator" id="newAppIndicator">●</div>
+              </div>
+              <span class="app-name">WhatsApp</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 2: Google Play Store -->
+      <div class="screen playstore-screen" id="playstoreScreen">
+        <div class="playstore-container">
+          
+          <!-- Header del Play Store -->
+          <div class="playstore-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goHome()">←</button>
+              <div class="header-title">Play Store</div>
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda -->
+          <div class="search-container">
+            <div class="search-box">
+              <input type="text" class="search-input" id="searchInput" placeholder="Buscar apps y juegos" oninput="handleSearch()">
+              <button class="search-button" onclick="performSearch()">🔍</button>
+            </div>
+          </div>
+
+          <!-- Contenido del Play Store -->
+          <div class="playstore-content">
+            
+            <!-- Resultados de búsqueda -->
+            <div class="search-results" id="searchResults">
+              <div class="section-title">Resultados de búsqueda</div>
+              
+              <div class="app-result" id="whatsappResult">
+                <div class="app-icon-large">💬</div>
+                <div class="app-info">
+                  <div class="app-title">WhatsApp Messenger</div>
+                  <div class="app-developer">WhatsApp LLC</div>
+                  <div class="app-rating">
+                    <span class="stars">★★★★☆</span>
+                    <span>4.1 • Gratis</span>
+                  </div>
+                </div>
+                <button class="install-button" id="installButton" onclick="installWhatsApp()">Instalar</button>
+              </div>
+
+              <!-- Barra de progreso -->
+              <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Instalando<span class="loading-dots"></span></div>
+              </div>
+            </div>
+
+            <!-- Apps recomendadas -->
+            <div class="recommended-apps" id="recommendedApps">
+              <div class="section-title">Apps recomendadas para ti</div>
+              
+              <div class="apps-row">
+                <div class="mini-app">
+                  <div class="mini-app-icon" style="background: linear-gradient(135deg, #1877F2, #42A5F5);">📘</div>
+                  <div class="mini-app-info">
+                    <div class="mini-app-name">Facebook</div>
+                    <div class="mini-app-rating">★★★★☆ 4.2</div>
+                  </div>
+                </div>
+                
+                <div class="mini-app">
+                  <div class="mini-app-icon" style="background: linear-gradient(135deg, #E4405F, #F56040);">📷</div>
+                  <div class="mini-app-info">
+                    <div class="mini-app-name">Instagram</div>
+                    <div class="mini-app-rating">★★★★☆ 4.3</div>
+                  </div>
+                </div>
+                
+                <div class="mini-app">
+                  <div class="mini-app-icon" style="background: linear-gradient(135deg, #FF0000, #CC0000);">📺</div>
+                  <div class="mini-app-info">
+                    <div class="mini-app-name">YouTube</div>
+                    <div class="mini-app-rating">★★★★☆ 4.4</div>
+                  </div>
+                </div>
+                
+                <div class="mini-app">
+                  <div class="mini-app-icon" style="background: linear-gradient(135deg, #1DA1F2, #0D8BD9);">🐦</div>
+                  <div class="mini-app-info">
+                    <div class="mini-app-name">Twitter</div>
+                    <div class="mini-app-rating">★★★☆☆ 3.8</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 3: WhatsApp Setup -->
+      <div class="screen whatsapp-setup-screen" id="whatsappSetupScreen">
+        <div class="whatsapp-container">
+          
+          <!-- Header de WhatsApp -->
+          <div class="whatsapp-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goHome()">←</button>
+              <div class="header-title">WhatsApp</div>
+            </div>
+          </div>
+
+          <!-- Contenido de configuración -->
+          <div class="whatsapp-setup-content">
+            
+            <!-- Logo de WhatsApp -->
+            <div class="whatsapp-logo">
+              <div class="whatsapp-icon-large">💬</div>
+              <div class="whatsapp-title">WhatsApp</div>
+              <div class="whatsapp-subtitle">Bienvenido a WhatsApp</div>
+            </div>
+
+            <!-- Información inicial -->
+            <div class="setup-info">
+              <div class="info-text">
+                Lee nuestros <strong>Términos del servicio</strong> y <strong>Política de privacidad</strong>. 
+                Toca "Acepto y continúo" para aceptar.
+              </div>
+            </div>
+
+            <!-- Botón de aceptar -->
+            <div class="setup-actions">
+              <button class="accept-button" onclick="showPhoneSetup()">ACEPTO Y CONTINÚO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 4: Configuración de teléfono -->
+      <div class="screen phone-setup-screen" id="phoneSetupScreen">
+        <div class="whatsapp-container">
+          
+          <!-- Header de WhatsApp -->
+          <div class="whatsapp-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goBack()">←</button>
+              <div class="header-title">Verificar número</div>
+            </div>
+          </div>
+
+          <!-- Contenido de verificación -->
+          <div class="phone-setup-content">
+            
+            <!-- Instrucciones -->
+            <div class="phone-instructions">
+              <div class="instruction-title">Verificar tu número de teléfono</div>
+              <div class="instruction-text">
+                WhatsApp te enviará un SMS con un código de 6 dígitos para verificar tu número de teléfono. 
+                Ingresa tu país y tu número de teléfono:
+              </div>
+            </div>
+
+            <!-- Selector de país -->
+            <div class="country-selector">
+              <div class="country-dropdown">
+                <div class="country-info">
+                  <span class="country-flag">🇩🇴</span>
+                  <span class="country-name">República Dominicana</span>
+                  <span class="country-code">+1 809</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input de teléfono -->
+            <div class="phone-input-container">
+              <div class="phone-prefix">+1 809</div>
+              <input type="tel" class="phone-input" id="phoneInput" placeholder="123-4567" maxlength="8" oninput="validatePhoneInput()">
+            </div>
+
+            <!-- Botón de siguiente -->
+            <div class="phone-actions">
+              <button class="next-button" id="nextButton" onclick="verifyPhoneNumber()" disabled>SIGUIENTE</button>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="phone-footer">
+              <div class="footer-text">
+                Al tocar "Siguiente", aceptas que WhatsApp te envíe información sobre el producto por SMS. 
+                Pueden aplicarse tarifas por SMS.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 5: Verificación de código -->
+      <div class="screen verification-screen" id="verificationScreen">
+        <div class="whatsapp-container">
+          
+          <!-- Header de WhatsApp -->
+          <div class="whatsapp-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goBack()">←</button>
+              <div class="header-title">Verificar código</div>
+            </div>
+          </div>
+
+          <!-- Contenido de verificación -->
+          <div class="verification-content">
+            
+            <!-- Instrucciones de código -->
+            <div class="code-instructions">
+              <div class="code-title">Verificando +1 809 <span id="userPhoneNumber">123-4567</span></div>
+              <div class="code-text">
+                Te hemos enviado un SMS con un código de 6 dígitos al número de arriba.
+              </div>
+              <div class="code-subtext">
+                Ingresa tu código. <a href="#" onclick="showNotification('📱', 'Función no disponible en demo')">¿No recibiste el código?</a>
+              </div>
+            </div>
+
+            <!-- Input de código -->
+            <div class="code-input-container">
+              <input type="text" class="code-input" id="codeInput" placeholder="- - - - - -" maxlength="6" oninput="validateCodeInput()">
+            </div>
+
+            <!-- Botón de verificar -->
+            <div class="code-actions">
+              <button class="verify-button" id="verifyButton" onclick="completeVerification()" disabled>VERIFICAR</button>
+            </div>
+
+            <!-- Reenviar código -->
+            <div class="resend-section">
+              <div class="resend-text">¿No recibiste el código?</div>
+              <button class="resend-button" onclick="showNotification('📱', 'Código reenviado')">REENVIAR SMS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla 6: WhatsApp listo -->
+      <div class="screen whatsapp-ready-screen" id="whatsappReadyScreen">
+        <div class="whatsapp-container">
+          
+          <!-- Header de WhatsApp -->
+          <div class="whatsapp-header">
+            <div class="header-left">
+              <button class="back-button" onclick="goHome()">←</button>
+              <div class="header-title">WhatsApp</div>
+            </div>
+          </div>
+
+          <!-- Contenido de WhatsApp listo -->
+          <div class="whatsapp-ready-content">
+            
+            <!-- Mensaje de éxito -->
+            <div class="success-message">
+              <div class="success-icon">✅</div>
+              <div class="success-title">¡WhatsApp está listo!</div>
+              <div class="success-text">
+                Tu cuenta ha sido verificada exitosamente. Ahora puedes comenzar a enviar mensajes.
+              </div>
+            </div>
+
+            <!-- Información del usuario -->
+            <div class="user-info">
+              <div class="user-avatar">👤</div>
+              <div class="user-details">
+                <div class="user-name">Usuario</div>
+                <div class="user-phone">+1 809 <span id="verifiedPhoneNumber">123-4567</span></div>
+              </div>
+            </div>
+
+            <!-- Botón de comenzar -->
+            <div class="ready-actions">
+              <button class="start-button" onclick="completeWhatsAppSetup()">COMENZAR A CHATEAR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dock inferior -->
+    <div class="android-dock" id="androidDock">
+      <div class="dock-icon app-phone" onclick="showNotification('📞', 'Teléfono')">📞</div>
+      <div class="dock-icon app-messages" onclick="showNotification('💬', 'Mensajes')">💬</div>
+      <div class="dock-icon app-camera" onclick="showNotification('📷', 'Cámara')">📷</div>
+      <div class="dock-icon app-playstore" onclick="openApp('playstoreScreen')">▶️</div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notificación de app -->
+<div class="app-notification" id="appNotification">
+  <span id="notificationIcon">📱</span>
+  <span id="notificationText">App abierta</span>
+</div>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const screenArea = document.getElementById('screenArea');
+  const homeScreen = document.getElementById('homeScreen');
+  const playstoreScreen = document.getElementById('playstoreScreen');
+  const appNotification = document.getElementById('appNotification');
+  const notificationIcon = document.getElementById('notificationIcon');
+  const notificationText = document.getElementById('notificationText');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentScreen = 'homeScreen';
+  let previousScreen = null;
+  let isWhatsAppInstalled = false;
+
+  // ------------------------------------------------------------------
+  //  GESTIÓN DE PANTALLAS
+  // ------------------------------------------------------------------
+  function openApp(screenId) {
+    previousScreen = currentScreen;
+    
+    // Marcar pantalla anterior como prev
+    document.getElementById(currentScreen).classList.add('prev');
+    
+    setTimeout(() => {
+      // Ocultar pantalla anterior
+      document.getElementById(currentScreen).classList.remove('active', 'prev');
+      
+      // Mostrar nueva pantalla
+      document.getElementById(screenId).classList.add('active');
+      currentScreen = screenId;
+      
+      // Acciones específicas por pantalla
+      if (screenId === 'playstoreScreen') {
+        showRecommendedApps();
+        showNotification('▶️', 'Play Store abierta');
+      }
+      
+      logEvent(`app_opened_${screenId}`);
+    }, 200);
+  }
+
+  function goHome() {
+    previousScreen = currentScreen;
+    
+    // Marcar pantalla actual como prev (deslizar hacia la derecha)
+    document.getElementById(currentScreen).classList.add('prev');
+    
+    setTimeout(() => {
+      // Ocultar pantalla actual
+      document.getElementById(currentScreen).classList.remove('active', 'prev');
+      
+      // Mostrar home
+      homeScreen.classList.add('active');
+      currentScreen = 'homeScreen';
+      
+      logEvent('returned_to_home');
+    }, 200);
+  }
+
+  function showNotification(icon, text, isSuccess = false) {
+    notificationIcon.textContent = icon;
+    notificationText.textContent = text;
+    
+    if (isSuccess) {
+      appNotification.classList.add('success');
+    } else {
+      appNotification.classList.remove('success');
+    }
+    
+    appNotification.classList.add('show');
+    
+    setTimeout(() => {
+      appNotification.classList.remove('show');
+    }, 3000);
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE BÚSQUEDA
+  // ------------------------------------------------------------------
+  function handleSearch() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const searchResults = document.getElementById('searchResults');
+    const recommendedApps = document.getElementById('recommendedApps');
+    
+    if (searchTerm.length > 0) {
+      searchResults.classList.add('show');
+      recommendedApps.classList.remove('show');
+      
+      // Filtrar resultados basado en búsqueda
+      if (searchTerm.includes('whatsapp') || searchTerm.includes('chat') || searchTerm.includes('mensaje')) {
+        document.getElementById('whatsappResult').style.display = 'flex';
+      } else {
+        document.getElementById('whatsappResult').style.display = 'none';
+      }
+    } else {
+      searchResults.classList.remove('show');
+      recommendedApps.classList.add('show');
+    }
+    
+    logEvent(`search_query_${searchTerm}`);
+  }
+
+  function performSearch() {
+    const searchTerm = document.getElementById('searchInput').value;
+    if (searchTerm.trim() === '') {
+      showNotification('🔍', 'Escribe algo para buscar');
+      return;
+    }
+    
+    handleSearch();
+    showNotification('🔍', `Buscando "${searchTerm}"`);
+  }
+
+  function showRecommendedApps() {
+    const searchResults = document.getElementById('searchResults');
+    const recommendedApps = document.getElementById('recommendedApps');
+    
+    searchResults.classList.remove('show');
+    recommendedApps.classList.add('show');
+  }
+
+  // ------------------------------------------------------------------
+  //  INSTALACIÓN DE WHATSAPP
+  // ------------------------------------------------------------------
+  function installWhatsApp() {
+    const installButton = document.getElementById('installButton');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    
+    // Cambiar estado del botón
+    installButton.textContent = 'Instalando...';
+    installButton.classList.add('installing');
+    
+    // Mostrar barra de progreso
+    progressContainer.classList.add('show');
+    
+    // Simular instalación
+    let progress = 0;
+    const installInterval = setInterval(() => {
+      progress += Math.random() * 20 + 5; // Progreso variable más realista
+      
+      if (progress > 100) progress = 100;
+      
+      progressFill.style.width = progress + '%';
+      progressText.textContent = `Instalando... ${Math.round(progress)}%`;
+      
+      if (progress >= 100) {
+        clearInterval(installInterval);
+        
+        // Finalizar instalación
+        setTimeout(() => {
+          completeInstallation();
+        }, 500);
+      }
+    }, 300);
+    
+    logEvent('whatsapp_installation_started');
+  }
+
+  function completeInstallation() {
+    const installButton = document.getElementById('installButton');
+    const progressContainer = document.getElementById('progressContainer');
+    const whatsappIcon = document.getElementById('whatsappIcon');
+    const newAppIndicator = document.getElementById('newAppIndicator');
+    
+    // Cambiar estado del botón
+    installButton.textContent = 'Instalado';
+    installButton.classList.remove('installing');
+    installButton.classList.add('installed');
+    
+    // Ocultar barra de progreso
+    progressContainer.classList.remove('show');
+    
+    // Mostrar WhatsApp en el home
+    whatsappIcon.style.display = 'flex';
+    newAppIndicator.style.display = 'flex';
+    isWhatsAppInstalled = true;
+    
+    // Mostrar notificación de éxito
+    showNotification('💬', 'WhatsApp instalado correctamente', true);
+    
+    // Regresar al home después de un momento
+    setTimeout(() => {
+      goHome();
+    }, 2000);
+    
+    logEvent('whatsapp_installation_completed');
+    mostrarSuccess();
+  }
+
+  // ------------------------------------------------------------------
+  //  LANZAR WHATSAPP
+  // ------------------------------------------------------------------
+  function launchWhatsApp() {
+    if (!isWhatsAppInstalled) {
+      showNotification('❌', 'WhatsApp no está instalado');
+      return;
+    }
+    
+    // Ocultar indicador de nueva app
+    document.getElementById('newAppIndicator').style.display = 'none';
+    
+    // Mostrar pantalla de configuración de WhatsApp
+    openApp('whatsappSetupScreen');
+    logEvent('whatsapp_launch_attempted');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE CONFIGURACIÓN DE WHATSAPP
+  // ------------------------------------------------------------------
+  function showPhoneSetup() {
+    openApp('phoneSetupScreen');
+    logEvent('whatsapp_phone_setup_shown');
+  }
+
+  function validatePhoneInput() {
+    const phoneInput = document.getElementById('phoneInput');
+    const nextButton = document.getElementById('nextButton');
+    
+    if (phoneInput.value.trim().length >= 7) {
+      nextButton.disabled = false;
+      nextButton.style.backgroundColor = '#25D366';
+    } else {
+      nextButton.disabled = true;
+      nextButton.style.backgroundColor = '#CCCCCC';
+    }
+  }
+
+  function verifyPhoneNumber() {
+    const phoneNumber = document.getElementById('phoneInput').value.trim();
+    
+    if (phoneNumber.length >= 7) {
+      // Simular envío de SMS
+      showNotification('📱', 'Código enviado por SMS');
+      openApp('verificationScreen');
+      logEvent('whatsapp_verification_code_sent');
+    } else {
+      showNotification('⚠️', 'Ingresa un número válido');
+    }
+  }
+
+  function validateCodeInput() {
+    const codeInput = document.getElementById('codeInput');
+    const verifyButton = document.getElementById('verifyButton');
+    
+    if (codeInput.value.trim().length === 6) {
+      verifyButton.disabled = false;
+      verifyButton.style.backgroundColor = '#25D366';
+    } else {
+      verifyButton.disabled = true;
+      verifyButton.style.backgroundColor = '#CCCCCC';
+    }
+  }
+
+  function completeVerification() {
+    const code = document.getElementById('codeInput').value.trim();
+    
+    if (code.length === 6) {
+      openApp('whatsappReadyScreen');
+      logEvent('whatsapp_verification_completed');
+    } else {
+      showNotification('⚠️', 'Ingresa el código de 6 dígitos');
+    }
+  }
+
+  function completeWhatsAppSetup() {
+    showNotification('✅', 'WhatsApp configurado correctamente');
+    setTimeout(() => {
+      goHome();
+    }, 2000);
+    logEvent('whatsapp_setup_completed');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE TIEMPO
+  // ------------------------------------------------------------------
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+    const dateString = now.toLocaleDateString('es-ES', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    // Actualizar relojes
+    document.getElementById('homeTime').textContent = timeString;
+    document.getElementById('homeDate').textContent = dateString;
+    document.getElementById('statusTime').textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  function setupAppIcons() {
+    const appIcons = document.querySelectorAll('.app-icon:not([onclick]), .mini-app');
+    
+    appIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const appName = icon.dataset.app || 'unknown';
+        
+        // Efecto visual de selección
+        icon.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          icon.style.transform = 'scale(1)';
+        }, 150);
+        
+        // Mostrar notificación
+        const appEmojis = {
+          phone: '📞',
+          messages: '💬',
+          camera: '📷'
+        };
+        
+        const appNames = {
+          phone: 'Teléfono',
+          messages: 'Mensajes',
+          camera: 'Cámara'
+        };
+        
+        showNotification(appEmojis[appName] || '📱', appNames[appName] || 'App');
+        
+        // Log del evento
+        logEvent(`home_app_clicked_${appName}`);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Configurar iconos de apps
+    setupAppIcons();
+    
+    // Actualizar hora inicial y cada segundo
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Log inicial
+    logEvent('playstore_simulator_loaded');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIÓN DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'activityCompleted',
+      activityId: 10,
+      attempts: 1,
+      timeSpent: 30
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

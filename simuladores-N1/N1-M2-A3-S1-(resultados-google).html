@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Android - Tutorial de Resultados de Búsqueda</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    :root {
+      --bg-primary: #9DD0FF;               /* Fondo celeste corporativo SOY DIGITAL */
+      --phone-frame: #1A1A1A;              /* Marco Android oscuro */
+      --phone-border: #2C2C2C;             /* Borde Android gris oscuro */
+      --text-instruction: #D8C1A0;         /* Dorado suave instrucciones */
+      --text-instruction-on: #003876;      /* Azul instrucciones cuando está encendido */
+      --success: #28a745;                  /* Verde éxito */
+      --error: #b00020;                    /* Rojo error */
+      --battery-green: #4CAF50;            /* Verde batería Android */
+      --battery-low: #FF9800;              /* Naranja batería baja */
+      --modal-bg: rgba(0, 0, 0, 0.95);     /* Fondo modales */
+    }
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 25%;
+      height: 100%;
+      background: #FF9800;
+      border-radius: 1px;
+      transition: all 0.5s ease;
+    }
+
+    .battery-fill.charging {
+      background: #4CAF50;
+      width: 85%;
+    }
+
+    .charging-indicator {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 6px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .charging-indicator.show {
+      opacity: 1;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    .wifi-icon {
+      color: #4CAF50;
+      font-size: 10px;
+    }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      box-sizing: border-box;
+      background: white;
+    }
+
+    /* Resultados de búsqueda con tutorial */
+    .search-results {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .results-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #70757a;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .search-bar-mini {
+      background: white;
+      border: 1px solid #dfe1e5;
+      border-radius: 24px;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 8px;
+    }
+
+    .result-item {
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .result-url {
+      font-size: 12px;
+      color: #1a73e8;
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-size: 16px;
+      color: #1a0dab;
+      margin-bottom: 8px;
+      cursor: pointer;
+      line-height: 1.3;
+      font-weight: 500;
+    }
+
+    .result-title:hover {
+      text-decoration: underline;
+    }
+
+    .result-description {
+      font-size: 13px;
+      color: #4d5156;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    /* Sección interactiva */
+    .interactive-section {
+      background: #f8f9fa;
+      padding: 20px;
+      margin: 16px;
+      border-radius: 12px;
+      border: 2px solid #e0e0e0;
+      text-align: center;
+    }
+
+    .interactive-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a0dab;
+      margin-bottom: 16px;
+    }
+    
+    .interactive-instruction {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.5;
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    
+    /* Resultados clickeables */
+    .clickable-result {
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    
+    .clickable-result:hover {
+      background-color: #f8f9fa;
+      border-left: 3px solid #1a73e8;
+      transform: translateX(2px);
+    }
+    
+    .target-result {
+      animation: pulse-highlight 3s infinite;
+    }
+    
+    @keyframes pulse-highlight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.3); }
+      50% { box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1); }
+    }
+    
+    .tutorial-result {
+      background: #e3f2fd;
+      border: 2px solid #2196f3;
+    }
+
+    /* Página de receta */
+    .recipe-page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    
+    .recipe-header {
+      background: #4285f4;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    
+    .back-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+    
+    .back-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .recipe-site-title {
+      font-size: 16px;
+      font-weight: 500;
+    }
+    
+    .recipe-content {
+      flex: 1;
+      padding: 20px 16px;
+    }
+    
+    .recipe-main-title {
+      font-size: 24px;
+      color: #1a0dab;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+    
+    .recipe-image {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .recipe-placeholder {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+    
+    .recipe-caption {
+      font-size: 14px;
+      color: #666;
+      font-style: italic;
+    }
+    
+    .recipe-intro {
+      background: #e8f5e8;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid #4CAF50;
+    }
+    
+    .recipe-intro p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .recipe-list {
+      margin-bottom: 20px;
+    }
+    
+    .recipe-item {
+      padding: 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: white;
+    }
+    
+    .recipe-item h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: #1a0dab;
+    }
+    
+    .recipe-item p {
+      margin: 0;
+      font-size: 14px;
+      color: #4d5156;
+      line-height: 1.4;
+    }
+    
+    .recipe-success-message {
+      background: #e3f2fd;
+      border: 2px solid #2196f3;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    
+    .recipe-success-message p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1565c0;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 100;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Sistema de modales estándar */
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 3;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Modal de hints */
+    #hintModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #hintModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #hintModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Modal de ayuda */
+    #helpModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #helpModal h3 {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    #helpModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Modal de éxito estándar */
+    #successModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #successModal h3 {
+      color: #28a745;
+      font-size: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="wifi-icon">📶</div>
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span id="batteryPercent">25%</span>
+        <div class="battery-icon" id="batteryIcon">
+          <div class="battery-fill" id="batteryFill"></div>
+          <div class="charging-indicator" id="chargingIndicator">⚡</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Resultados de búsqueda con tutorial -->
+      <div class="search-results">
+        <div class="results-header">
+          <div class="search-bar-mini">recetas fáciles y rápidas</div>
+          Aproximadamente 2,456,789 resultados (0.35 segundos)
+        </div>
+
+        <!-- Tutorial interactivo de búsquedas -->
+        <div class="result-item tutorial-result clickable-result target-result" data-tutorial="true">
+          <div class="result-url">https://soydigital.do/tutorial/usar-resultados-busqueda</div>
+          <div class="result-title">Tutorial: Cómo usar los resultados de búsqueda</div>
+          <div class="result-description">Aprende a identificar y hacer clic en los resultados correctos cuando buscas información en internet. Este tutorial te enseñará paso a paso cómo encontrar exactamente lo que necesitas.</div>
+        </div>
+        
+        <!-- Resultado objetivo que debe hacer clic -->
+        <div class="result-item clickable-result" data-target="true">
+          <div class="result-url">https://cocinafacil.com.mx/recetas</div>
+          <div class="result-title">Las 5 mejores recetas fáciles y rápidas</div>
+          <div class="result-description">Descubre las mejores recetas que puedes preparar en menos de 30 minutos. Platos deliciosos, ingredientes simples y pasos muy fáciles de seguir para toda la familia.</div>
+        </div>
+
+        <!-- Sección interactiva -->
+        <div class="interactive-section">
+          <div class="interactive-title">Tu tarea:</div>
+          
+          <div class="interactive-instruction">
+            <strong>📋 Encuentra la información correcta:</strong><br><br>
+            En los resultados de búsqueda arriba, busca y haz clic en el enlace que dice:<br>
+            <em>"Las 5 mejores recetas fáciles y rápidas"</em><br><br>
+            💡 <strong>Pista:</strong> Los resultados de búsqueda están organizados por relevancia. Lee los títulos cuidadosamente para encontrar el que necesitas.
+          </div>
+        </div>
+
+        <!-- Otros resultados -->
+        <div class="result-item clickable-result">
+          <div class="result-url">https://www.recetasrapidas.com</div>
+          <div class="result-title">Recetas Rápidas - Cocina en 15 minutos</div>
+          <div class="result-description">Más de 200 recetas que puedes preparar en solo 15 minutos. Perfectas para cuando tienes poco tiempo pero quieres comer algo delicioso.</div>
+        </div>
+
+        <div class="result-item clickable-result">
+          <div class="result-url">https://youtube.com/recetas-faciles</div>
+          <div class="result-title">Recetas Fáciles - Canal de YouTube</div>
+          <div class="result-description">Videos paso a paso de las mejores recetas fáciles. Aprende técnicas de cocina básicas con explicaciones claras y sencillas.</div>
+        </div>
+        
+        <div class="result-item clickable-result">
+          <div class="result-url">https://www.cocinasencilla.com</div>
+          <div class="result-title">Cocina Sencilla para Principiantes</div>
+          <div class="result-description">Guías completas para aprender a cocinar desde cero. Recetas básicas, técnicas fundamentales y consejos para cocinar sin complicaciones.</div>
+        </div>
+      </div>
+      
+      <!-- Página web de receta (oculta inicialmente) -->
+      <div class="recipe-page" id="recipePage" style="display: none;">
+        <div class="recipe-header">
+          <button class="back-button" onclick="goBackToResults()">← Atrás</button>
+          <div class="recipe-site-title">CocinaFacil.com.mx</div>
+        </div>
+        
+        <div class="recipe-content">
+          <h1 class="recipe-main-title">Las 5 mejores recetas fáciles y rápidas</h1>
+          
+          <div class="recipe-image">
+            <div class="recipe-placeholder">🍽️</div>
+            <div class="recipe-caption">Recetas deliciosas en 30 minutos</div>
+          </div>
+          
+          <div class="recipe-intro">
+            <p><strong>¡Perfecto!</strong> Has encontrado la página que buscabas. Aquí tienes las mejores recetas fáciles:</p>
+          </div>
+          
+          <div class="recipe-list">
+            <div class="recipe-item">
+              <h3>1. Pasta con tomate</h3>
+              <p>Una receta clásica que puedes hacer en 15 minutos.</p>
+            </div>
+            
+            <div class="recipe-item">
+              <h3>2. Ensalada César</h3>
+              <p>Fresca y nutritiva, perfecta para el almuerzo.</p>
+            </div>
+            
+            <div class="recipe-item">
+              <h3>3. Pollo a la plancha</h3>
+              <p>Saludable y delicioso, listo en 20 minutos.</p>
+            </div>
+            
+            <div class="recipe-item">
+              <h3>4. Tortilla española</h3>
+              <p>Un clásico que nunca falla, fácil de preparar.</p>
+            </div>
+            
+            <div class="recipe-item">
+              <h3>5. Smoothie de frutas</h3>
+              <p>Refrescante y nutritivo para cualquier momento.</p>
+            </div>
+          </div>
+          
+          <div class="recipe-success-message">
+            <p><strong>¡Excelente trabajo!</strong> Has aprendido a usar los resultados de búsqueda correctamente. Ahora puedes encontrar cualquier información que busques en internet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator"></div>
+    </div>
+
+    <!-- Modal de hints/consejos -->
+    <div id="hintModal" class="modal">
+      <h3 id="hintMessage">Lo estás haciendo bien, pero debes presionarlo por unos segundos más.</h3>
+      <button onclick="cerrarHint()">Volver a intentar</button>
+    </div>
+
+    <!-- Modal de ayuda -->
+    <div id="helpModal" class="modal">
+      <h3>¿Tienes dudas?<br>Acércate a tu facilitador para completar esta misión</h3>
+      <button onclick="cerrarHelp()">Continuar</button>
+    </div>
+
+    <!-- Modal de éxito estándar -->
+    <div id="successModal" class="modal">
+      <h3 id="successMessage"></h3>
+      <button onclick="cerrarSuccess()">Continuar</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const hintModal = document.getElementById('hintModal');
+  const helpModal = document.getElementById('helpModal');
+  const searchResults = document.querySelector('.search-results');
+  const recipePage = document.getElementById('recipePage');
+  const clickableResults = document.querySelectorAll('.clickable-result');
+  const targetResult = document.querySelector('[data-target="true"]');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let failCount = 0;
+  let inactivityTimer;
+  let hasCompletedTask = false;
+  const INACTIVITY_TIME = 90000;    // 90 segundos de inactividad
+  
+  // Mensajes de feedback para fallos
+  const failMessages = [
+    "Uy, casi. Inténtalo de nuevo con calma.",
+    "No pasa nada, vamos otra vez.",
+    "Dale otro intento, lo tienes cerca."
+  ];
+
+  // Mensajes de éxito estándar
+  const powerOnMessages = [
+    "¡Excelente! Has aprendido a usar los resultados de búsqueda correctamente",
+    "¡Perfecto! Ya sabes encontrar información específica en internet", 
+    "¡Muy bien! Dominas la navegación en resultados de búsqueda"
+  ];
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE FEEDBACK ESTÁNDAR
+  // ------------------------------------------------------------------
+  function mostrarHint() {
+    const randomFailMessage = failMessages[Math.floor(Math.random() * failMessages.length)];
+    document.getElementById('hintMessage').textContent = randomFailMessage;
+    hintModal.style.display = 'flex';
+  }
+  
+  function cerrarHint() {
+    hintModal.style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function mostrarHelp() {
+    helpModal.style.display = 'flex';
+    logEvent('help_message_shown');
+  }
+  
+  function cerrarHelp() {
+    helpModal.style.display = 'none';
+    resetInactivityTimer();
+  }
+  
+  function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(mostrarHelp, INACTIVITY_TIME);
+  }
+  
+  function showFailFeedback() {
+    failCount++;
+    if (failCount >= 3) {
+      mostrarHelp();
+      failCount = 0;
+    } else {
+      mostrarHint();
+    }
+    logEvent('failed_attempt');
+  }
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'simulator_completed',
+      status: 'success'
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+    resetInactivityTimer();
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE RESULTADOS DE BÚSQUEDA
+  // ------------------------------------------------------------------
+  
+  function setupSearchResults() {
+    // Configurar todos los resultados clickeables
+    clickableResults.forEach(result => {
+      result.addEventListener('click', handleResultClick);
+    });
+  }
+  
+  function handleResultClick(event) {
+    event.preventDefault();
+    const clickedResult = event.currentTarget;
+    
+    resetInactivityTimer();
+    
+    // Verificar si es el resultado correcto
+    if (clickedResult.hasAttribute('data-target')) {
+      // ¡Éxito! Clickeó el resultado correcto
+      openRecipePage();
+    } else {
+      // Falló, clickeó un resultado incorrecto
+      showFailFeedback();
+      logEvent('wrong_result_clicked');
+    }
+  }
+  
+  function openRecipePage() {
+    if (hasCompletedTask) return;
+    
+    hasCompletedTask = true;
+    failCount = 0;
+    
+    // Ocultar resultados y mostrar página de receta
+    searchResults.style.display = 'none';
+    recipePage.style.display = 'flex';
+    
+    // Scroll al inicio de la página de receta
+    recipePage.scrollTop = 0;
+    
+    // Mostrar mensaje de éxito después de que se vea la página
+    setTimeout(() => {
+      mostrarSuccess();
+    }, 1500);
+    
+    logEvent('correct_result_clicked_success');
+  }
+  
+  function goBackToResults() {
+    recipePage.style.display = 'none';
+    searchResults.style.display = 'flex';
+    resetInactivityTimer();
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONES DE UTILIDAD
+  // ------------------------------------------------------------------
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('es-ES', { 
+      hour: '2-digit', 
+      minute: '2-digit'
+    });
+    
+    document.getElementById('statusTime').textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Actualizar hora inicial y cada minuto
+    updateTime();
+    setInterval(updateTime, 60000);
+    
+    // Configurar funcionalidad de resultados de búsqueda
+    setupSearchResults();
+    
+    // Iniciar timer de inactividad
+    resetInactivityTimer();
+    
+    // Resetear timer con cualquier actividad
+    document.addEventListener('click', resetInactivityTimer);
+    document.addEventListener('touchstart', resetInactivityTimer);
+    document.addEventListener('mousedown', resetInactivityTimer);
+    
+    // Log inicial
+    logEvent('search_results_tutorial_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

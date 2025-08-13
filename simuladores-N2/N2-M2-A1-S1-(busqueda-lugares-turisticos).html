@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Búsqueda - Lugares Turísticos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 10;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Screen Area */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: black;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Screen Content */
+    .screen-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+    }
+
+    .screen-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Home Screen */
+    .home-screen {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px;
+      box-sizing: border-box;
+    }
+
+    .wallpaper-time {
+      text-align: center;
+      color: white;
+      margin: 60px 0 40px 0;
+      padding: 0 20px;
+    }
+
+    .time-large {
+      font-size: 64px;
+      font-weight: 100;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      letter-spacing: -2px;
+    }
+
+    .date-small {
+      font-size: 18px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 0 24px;
+      margin-bottom: 20px;
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon:active {
+      transform: scale(0.95);
+    }
+
+    .chrome-icon {
+      background: linear-gradient(135deg, #4285F4 0%, #1565C0 100%);
+    }
+
+    .whatsapp-icon {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    }
+
+    .camera-icon {
+      background: linear-gradient(135deg, #FF5722 0%, #D84315 100%);
+    }
+
+    .settings-icon {
+      background: linear-gradient(135deg, #607D8B 0%, #37474F 100%);
+    }
+
+    .phone-icon {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+
+    .messages-icon {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+    }
+
+    .gallery-icon {
+      background: linear-gradient(135deg, #E91E63 0%, #AD1457 100%);
+    }
+
+    .calculator-icon {
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+
+    /* Android Dock */
+    .android-dock {
+      height: 80px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .dock-app {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .dock-app:hover {
+      transform: scale(1.1);
+    }
+
+    .dock-app:active {
+      transform: scale(0.95);
+    }
+
+    /* Browser Screen */
+    .browser-screen {
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Browser Header */
+    .browser-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .browser-back {
+      font-size: 18px;
+      color: #666;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .browser-back:hover {
+      color: #333;
+    }
+
+    .browser-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    /* Address Bar */
+    .address-bar-container {
+      background: white;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .address-bar {
+      display: flex;
+      align-items: center;
+      background: #f1f3f4;
+      border-radius: 24px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .address-bar:hover {
+      background: #e8eaed;
+    }
+
+    .address-bar.focused {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border: 1px solid #4285f4;
+    }
+
+    .search-icon {
+      color: #666;
+      margin-right: 8px;
+      font-size: 16px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      outline: none;
+      color: #333;
+    }
+
+    .search-input::placeholder {
+      color: #999;
+    }
+
+    .search-button {
+      background: #4285f4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .search-button:hover {
+      background: #3367d6;
+    }
+
+    /* Virtual Keyboard */
+    .virtual-keyboard {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #e3e3e3;
+      padding: 12px 8px;
+      display: none;
+      z-index: 1000;
+    }
+
+    .virtual-keyboard.active {
+      display: block;
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+      gap: 2px;
+    }
+
+    .keyboard-key {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 8px;
+      min-width: 24px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+
+    .keyboard-key:hover {
+      background: #f0f0f0;
+    }
+
+    .keyboard-key:active {
+      background: #e0e0e0;
+      transform: scale(0.95);
+    }
+
+    .keyboard-key.space {
+      flex: 1;
+      max-width: 120px;
+    }
+
+    .keyboard-key.backspace {
+      min-width: 40px;
+    }
+
+    /* Browser Content */
+    .browser-content {
+      flex: 1;
+      background: white;
+      overflow-y: auto;
+      position: relative;
+      padding: 16px;
+    }
+
+    .search-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+    }
+
+    .google-logo {
+      font-size: 48px;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, #4285f4, #ea4335, #fbbc05, #34a853);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: bold;
+    }
+
+    .search-prompt {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+      max-width: 250px;
+      line-height: 1.4;
+    }
+
+    /* Search Results */
+    .search-results {
+      display: none;
+    }
+
+    .search-results.active {
+      display: block;
+    }
+
+    .results-info {
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .result-item {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .result-title {
+      color: #1a0dab;
+      font-size: 18px;
+      font-weight: 400;
+      margin-bottom: 4px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .result-title:hover {
+      text-decoration: underline;
+    }
+
+    .result-url {
+      color: #006621;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .result-description {
+      color: #4d5156;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Location Input Modal */
+    .location-modal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .location-modal.active {
+      display: flex;
+    }
+
+    .location-modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px;
+      max-width: 280px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    .location-modal h3 {
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .location-modal p {
+      margin: 0 0 20px 0;
+      font-size: 14px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    .location-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+
+    .location-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .location-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .location-btn.primary {
+      background: #4285f4;
+      color: white;
+    }
+
+    .location-btn.primary:hover {
+      background: #3367d6;
+    }
+
+    .location-btn.secondary {
+      background: #f1f3f4;
+      color: #333;
+    }
+
+    .location-btn.secondary:hover {
+      background: #e8eaed;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Instructions */
+    .instruction {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      z-index: 1001;
+      max-width: 300px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+
+    .success-message {
+      background: #4CAF50;
+      animation: successPulse 0.5s ease;
+    }
+
+    @keyframes successPulse {
+      0% { transform: translateX(-50%) scale(0.8); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Highlight effects */
+    .highlight {
+      animation: highlightPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+        background-color: rgba(255, 215, 0, 0.1) !important;
+      }
+      50% { 
+        box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+        background-color: rgba(255, 215, 0, 0.2) !important;
+      }
+    }
+
+    .highlight-icon {
+      animation: highlightIconPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes highlightIconPulse {
+      0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+        border: 2px solid rgba(255, 215, 0, 0.8);
+      }
+      50% { 
+        box-shadow: 0 0 0 15px rgba(255, 215, 0, 0);
+        border: 2px solid #FFD700;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Home Screen -->
+      <div class="screen-content home-screen active" id="homeScreen">
+        <div class="wallpaper-time">
+          <div class="time-large">12:34</div>
+          <div class="date-small">Lunes, 28 de Julio</div>
+        </div>
+
+        <div class="apps-grid">
+          <div class="app-icon chrome-icon" id="chromeIcon">🌐</div>
+          <div class="app-icon whatsapp-icon">💬</div>
+          <div class="app-icon camera-icon">📷</div>
+          <div class="app-icon settings-icon">⚙️</div>
+          <div class="app-icon phone-icon">📞</div>
+          <div class="app-icon messages-icon">💬</div>
+          <div class="app-icon gallery-icon">🖼️</div>
+          <div class="app-icon calculator-icon">🔢</div>
+        </div>
+
+        <div class="android-dock">
+          <div class="dock-app phone-icon">📞</div>
+          <div class="dock-app messages-icon">💬</div>
+          <div class="dock-app camera-icon">📷</div>
+          <div class="dock-app chrome-icon" id="chromeIconDock">🌐</div>
+        </div>
+      </div>
+
+      <!-- Browser Screen -->
+      <div class="screen-content browser-screen" id="browserScreen">
+        <!-- Browser Header -->
+        <div class="browser-header">
+          <span class="browser-back" id="browserBack">←</span>
+          <span class="browser-title">Chrome</span>
+        </div>
+
+        <!-- Address Bar -->
+        <div class="address-bar-container">
+          <div class="address-bar" id="addressBar">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar o escribir URL" readonly>
+            <button class="search-button" id="searchButton">Buscar</button>
+          </div>
+        </div>
+
+        <!-- Browser Content -->
+        <div class="browser-content" id="browserContent">
+          <!-- Search Page -->
+          <div class="search-page" id="searchPage">
+            <div class="google-logo">Google</div>
+            <div class="search-prompt">
+              Toca la barra de búsqueda para comenzar a escribir
+            </div>
+          </div>
+
+          <!-- Search Results -->
+          <div class="search-results" id="searchResults">
+            <div class="results-info" id="resultsInfo">
+              Cerca de 2,350,000 resultados (0.45 segundos)
+            </div>
+            
+            <div class="result-item">
+              <a href="#" class="result-title" id="resultTitle1">Los mejores lugares turísticos en [tu ciudad]</a>
+              <div class="result-url">www.turismolocal.com › lugares-turisticos</div>
+              <div class="result-description">
+                Descubre los sitios más emblemáticos y hermosos de [tu ciudad]. Una guía completa con los mejores destinos turísticos, incluyendo monumentos históricos, parques naturales y atracciones populares.
+              </div>
+            </div>
+
+            <div class="result-item">
+              <a href="#" class="result-title">Guía turística completa de [tu ciudad] - Qué visitar</a>
+              <div class="result-url">www.viajes.com › destinos › guia-turistica</div>
+              <div class="result-description">
+                Planifica tu visita con nuestra guía turística. Encuentra información sobre museos, restaurantes, hoteles y actividades imperdibles en [tu ciudad].
+              </div>
+            </div>
+
+            <div class="result-item">
+              <a href="#" class="result-title">Top 10 atracciones turísticas en [tu ciudad]</a>
+              <div class="result-url">www.tripadvisor.com › atracciones</div>
+              <div class="result-description">
+                Las mejores cosas que hacer en [tu ciudad] según los viajeros de TripAdvisor. Descubre las atracciones más populares y mejor calificadas.
+              </div>
+            </div>
+
+            <div class="result-item">
+              <a href="#" class="result-title">Lugares turísticos [tu ciudad] - Oficina de Turismo</a>
+              <div class="result-url">www.turismo-oficial.com › destinos</div>
+              <div class="result-description">
+                Sitio oficial de turismo con información actualizada sobre eventos, festivales y lugares de interés turístico en [tu ciudad].
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual Keyboard -->
+        <div class="virtual-keyboard" id="virtualKeyboard">
+          <div class="keyboard-row">
+            <div class="keyboard-key" data-key="q">q</div>
+            <div class="keyboard-key" data-key="w">w</div>
+            <div class="keyboard-key" data-key="e">e</div>
+            <div class="keyboard-key" data-key="r">r</div>
+            <div class="keyboard-key" data-key="t">t</div>
+            <div class="keyboard-key" data-key="y">y</div>
+            <div class="keyboard-key" data-key="u">u</div>
+            <div class="keyboard-key" data-key="i">i</div>
+            <div class="keyboard-key" data-key="o">o</div>
+            <div class="keyboard-key" data-key="p">p</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="keyboard-key" data-key="a">a</div>
+            <div class="keyboard-key" data-key="s">s</div>
+            <div class="keyboard-key" data-key="d">d</div>
+            <div class="keyboard-key" data-key="f">f</div>
+            <div class="keyboard-key" data-key="g">g</div>
+            <div class="keyboard-key" data-key="h">h</div>
+            <div class="keyboard-key" data-key="j">j</div>
+            <div class="keyboard-key" data-key="k">k</div>
+            <div class="keyboard-key" data-key="l">l</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="keyboard-key" data-key="z">z</div>
+            <div class="keyboard-key" data-key="x">x</div>
+            <div class="keyboard-key" data-key="c">c</div>
+            <div class="keyboard-key" data-key="v">v</div>
+            <div class="keyboard-key" data-key="b">b</div>
+            <div class="keyboard-key" data-key="n">n</div>
+            <div class="keyboard-key" data-key="m">m</div>
+            <div class="keyboard-key backspace" data-key="backspace">⌫</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="keyboard-key space" data-key=" ">espacio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Input Modal -->
+    <div class="location-modal" id="locationModal">
+      <div class="location-modal-content">
+        <h3>¿Cuál es tu lugar de origen?</h3>
+        <p>Escribe el nombre de tu ciudad o lugar de origen para personalizar la búsqueda:</p>
+        <input type="text" class="location-input" id="locationInput" placeholder="Ej: Madrid, Bogotá, Ciudad de México">
+        <div class="location-buttons">
+          <button class="location-btn secondary" id="skipLocation">Omitir</button>
+          <button class="location-btn primary" id="confirmLocation">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Instructions -->
+<div class="instruction" id="instruction">
+  Paso 1: Toca el ícono de Chrome 🌐 para abrir el navegador
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const chromeIcon = document.getElementById('chromeIcon');
+  const chromeIconDock = document.getElementById('chromeIconDock');
+  const homeScreen = document.getElementById('homeScreen');
+  const browserScreen = document.getElementById('browserScreen');
+  const browserBack = document.getElementById('browserBack');
+  const addressBar = document.getElementById('addressBar');
+  const searchInput = document.getElementById('searchInput');
+  const searchButton = document.getElementById('searchButton');
+  const virtualKeyboard = document.getElementById('virtualKeyboard');
+  const searchPage = document.getElementById('searchPage');
+  const searchResults = document.getElementById('searchResults');
+  const locationModal = document.getElementById('locationModal');
+  const locationInput = document.getElementById('locationInput');
+  const confirmLocation = document.getElementById('confirmLocation');
+  const skipLocation = document.getElementById('skipLocation');
+  const instruction = document.getElementById('instruction');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1;
+  let userLocation = '';
+  let searchQuery = '';
+  let isKeyboardOpen = false;
+  let expectedQuery = '';
+
+  // ------------------------------------------------------------------
+  //  PASO 1: ABRIR CHROME
+  // ------------------------------------------------------------------
+  function setupChromeNavigation() {
+    // Highlight Chrome icons
+    setTimeout(() => {
+      chromeIcon.classList.add('highlight-icon');
+      chromeIconDock.classList.add('highlight-icon');
+    }, 2000);
+
+    // Chrome icon click handlers
+    [chromeIcon, chromeIconDock].forEach(icon => {
+      icon.addEventListener('click', function() {
+        if (currentStep === 1) {
+          chromeIcon.classList.remove('highlight-icon');
+          chromeIconDock.classList.remove('highlight-icon');
+          openBrowser();
+          logEvent('chrome_browser_opened');
+        }
+      });
+    });
+
+    // Back button
+    browserBack.addEventListener('click', function() {
+      closeBrowser();
+    });
+  }
+
+  function openBrowser() {
+    homeScreen.classList.remove('active');
+    browserScreen.classList.add('active');
+    
+    // Show location modal first
+    setTimeout(() => {
+      locationModal.classList.add('active');
+      updateInstruction('Primero, escribe tu ciudad de origen para personalizar la búsqueda', true);
+    }, 500);
+  }
+
+  function closeBrowser() {
+    browserScreen.classList.remove('active');
+    homeScreen.classList.add('active');
+    virtualKeyboard.classList.remove('active');
+    isKeyboardOpen = false;
+    
+    if (currentStep < 4) {
+      updateInstruction('Toca el ícono de Chrome 🌐 para abrir el navegador');
+      currentStep = 1;
+      setTimeout(() => {
+        chromeIcon.classList.add('highlight-icon');
+        chromeIconDock.classList.add('highlight-icon');
+      }, 1000);
+    }
+    
+    logEvent('browser_closed');
+  }
+
+  // ------------------------------------------------------------------
+  //  MANEJO DE UBICACIÓN
+  // ------------------------------------------------------------------
+  function setupLocationModal() {
+    confirmLocation.addEventListener('click', function() {
+      const location = locationInput.value.trim();
+      if (location) {
+        userLocation = location;
+        expectedQuery = `lugares turísticos en ${location}`;
+        closeLocationModal();
+        setupAddressBarInteraction();
+        logEvent(`user_location_set_${location}`);
+      } else {
+        locationInput.style.borderColor = '#ff4444';
+        setTimeout(() => {
+          locationInput.style.borderColor = '#ddd';
+        }, 1000);
+      }
+    });
+
+    skipLocation.addEventListener('click', function() {
+      userLocation = 'tu ciudad';
+      expectedQuery = 'lugares turísticos en tu ciudad';
+      closeLocationModal();
+      setupAddressBarInteraction();
+      logEvent('user_location_skipped');
+    });
+
+    locationInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        confirmLocation.click();
+      }
+    });
+  }
+
+  function closeLocationModal() {
+    locationModal.classList.remove('active');
+    updateInstruction('¡Perfecto! Ahora toca la barra de búsqueda para empezar a escribir', true);
+    
+    // Highlight address bar
+    setTimeout(() => {
+      addressBar.classList.add('highlight');
+    }, 1000);
+    
+    currentStep = 2;
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 2: TOCAR BARRA DE BÚSQUEDA
+  // ------------------------------------------------------------------
+  function setupAddressBarInteraction() {
+    addressBar.addEventListener('click', function() {
+      if (currentStep === 2) {
+        addressBar.classList.remove('highlight');
+        openKeyboard();
+        logEvent('search_bar_clicked');
+      }
+    });
+  }
+
+  function openKeyboard() {
+    addressBar.classList.add('focused');
+    searchInput.removeAttribute('readonly');
+    searchInput.focus();
+    virtualKeyboard.classList.add('active');
+    isKeyboardOpen = true;
+    
+    updateInstruction(`¡Excelente! Ahora escribe: "lugares turísticos en ${userLocation}"`, true);
+    currentStep = 3;
+    
+    setupVirtualKeyboard();
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 3: ESCRIBIR BÚSQUEDA
+  // ------------------------------------------------------------------
+  function setupVirtualKeyboard() {
+    const keys = document.querySelectorAll('.keyboard-key');
+    
+    keys.forEach(key => {
+      key.addEventListener('click', function() {
+        const keyValue = key.dataset.key;
+        
+        if (keyValue === 'backspace') {
+          if (searchQuery.length > 0) {
+            searchQuery = searchQuery.slice(0, -1);
+            updateSearchInput();
+          }
+        } else {
+          searchQuery += keyValue;
+          updateSearchInput();
+        }
+        
+        checkSearchQuery();
+        logEvent(`virtual_key_pressed_${keyValue}`);
+      });
+    });
+
+    // Also handle physical keyboard
+    searchInput.addEventListener('input', function() {
+      searchQuery = searchInput.value;
+      checkSearchQuery();
+    });
+  }
+
+  function updateSearchInput() {
+    searchInput.value = searchQuery;
+  }
+
+  function checkSearchQuery() {
+    const normalizedQuery = searchQuery.toLowerCase().trim();
+    const normalizedExpected = expectedQuery.toLowerCase().trim();
+    
+    if (normalizedQuery === normalizedExpected) {
+      // Exact match - highlight search button
+      if (currentStep === 3) {
+        updateInstruction('¡Perfecto! Ahora toca el botón "Buscar" para ver los resultados', true);
+        searchButton.classList.add('highlight');
+        currentStep = 4;
+        setupSearchButton();
+      }
+    } else if (normalizedQuery.includes('lugares turísticos') && normalizedQuery.includes(userLocation.toLowerCase())) {
+      // Partial match - encourage completion
+      if (currentStep === 3 && searchQuery.length > 10) {
+        updateInstruction('¡Muy bien! Completa escribiendo la frase exacta para continuar');
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 4: BOTÓN DE BÚSQUEDA
+  // ------------------------------------------------------------------
+  function setupSearchButton() {
+    searchButton.addEventListener('click', function() {
+      if (currentStep === 4) {
+        performSearch();
+        logEvent('search_button_clicked');
+      }
+    });
+
+    // Also handle enter key
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && currentStep === 4) {
+        performSearch();
+      }
+    });
+  }
+
+  function performSearch() {
+    searchButton.classList.remove('highlight');
+    virtualKeyboard.classList.remove('active');
+    addressBar.classList.remove('focused');
+    searchInput.setAttribute('readonly', true);
+    isKeyboardOpen = false;
+    
+    // Show loading briefly
+    searchPage.innerHTML = '<div class="google-logo">Google</div><div class="search-prompt">Buscando...</div>';
+    
+    setTimeout(() => {
+      showSearchResults();
+    }, 1500);
+  }
+
+  function showSearchResults() {
+    searchPage.style.display = 'none';
+    searchResults.classList.add('active');
+    
+    // Update results with user location
+    const resultElements = document.querySelectorAll('.result-title, .result-description, .result-url');
+    resultElements.forEach(element => {
+      element.innerHTML = element.innerHTML.replace(/\[tu ciudad\]/g, userLocation);
+    });
+    
+    document.getElementById('resultsInfo').textContent = `Cerca de 2,350,000 resultados para "lugares turísticos en ${userLocation}" (0.45 segundos)`;
+    
+    updateInstruction('¡Excelente! Has completado la búsqueda. Puedes ver los resultados sobre lugares turísticos 🎉', true);
+    currentStep = 5;
+    
+    // Show completion message
+    setTimeout(() => {
+      mostrarSuccess();
+    }, 2000);
+    
+    logEvent(`search_completed_${userLocation}`);
+  }
+
+  // ------------------------------------------------------------------
+  //  UTILIDADES
+  // ------------------------------------------------------------------
+  function updateInstruction(text, isSuccess = false) {
+    instruction.textContent = text;
+    
+    if (isSuccess) {
+      instruction.classList.add('success-message');
+      setTimeout(() => {
+        instruction.classList.remove('success-message');
+      }, 1000);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    setupChromeNavigation();
+    setupLocationModal();
+    logEvent('browser_search_simulator_loaded');
+    
+    // Hide instruction after 6 seconds if not interacted
+    setTimeout(() => {
+      if (currentStep === 1) {
+        instruction.style.opacity = '0.7';
+      }
+    }, 6000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE ÉXITO UNIVERSAL
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    // Emitir mensaje al host
+    window.parent.postMessage({ 
+      type: 'simulator_completed', 
+      status: 'success', 
+      activityId: 19,
+      message: 'Simulador de búsqueda de lugares turísticos completado exitosamente'
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+</script>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<style>
+/* Modal de éxito */
+#successModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+#successModal h3 {
+  background-color: #D8C1A0;
+  color: #2C2C2C;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 280px;
+  font-size: 18px;
+}
+
+#successModal button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  background-color: #007a33;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+</style>
+
+</body>
+</html>

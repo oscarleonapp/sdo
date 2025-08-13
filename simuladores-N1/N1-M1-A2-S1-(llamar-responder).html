@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador: Samsung Galaxy S25 - Llamadas y Responder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      /* Samsung One UI 7 Color Palette */
+      --samsung-bg: #F5F5F7;
+      --samsung-primary: #1976D2;
+      --samsung-accent: #FF6B35;
+      --phone-frame: #2C2C2E;
+      --phone-border: #1C1C1E;
+      --status-bg: rgba(0,0,0,0.95);
+      --text-primary: #1D1D1F;
+      --text-secondary: #8E8E93;
+      --battery-bg: #34C759;
+      --now-bar-bg: #007AFF;
+      --home-gradient: linear-gradient(135deg, #007aff3d 0%, #f5f5f7 50%, #007aff 100%);
+    }
+
+    body {
+      background: var(--samsung-bg);
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .phone-wrapper {
+      position: relative;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.25));
+    }
+
+    /* Samsung Galaxy S25 Dimensions & Style */
+    .phone {
+      width: 340px;
+      height: 720px;
+      border: 1px solid var(--phone-border);
+      border-radius: 25px; /* More rounded like S25 */
+      background: var(--phone-frame);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* One UI 7 Status Bar - Transparente */
+    .samsung-status-bar {
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111111;
+      position: absolute;
+      top: 0;
+      z-index: 10;
+    }
+
+    .samsung-status-bar.show {
+      display: flex;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-time {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 24px;
+    }
+
+    /* One UI 7 Pill-shaped Battery */
+    .samsung-battery {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .battery-pill {
+      width: 20px;
+      height: 8px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .battery-pill-fill {
+      width: 85%;
+      height: 100%;
+      background: var(--battery-bg);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .signal-dots {
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+    }
+
+    .signal-dot {
+      width: 3px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-dot:nth-child(1) { height: 4px; }
+    .signal-dot:nth-child(2) { height: 6px; }
+    .signal-dot:nth-child(3) { height: 8px; }
+    .signal-dot:nth-child(4) { height: 10px; }
+
+    /* Now Bar - Ocultar completamente */
+    .now-bar {
+      display: none !important;
+    }
+
+    /* Screen Area */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+    }
+
+    .screen-area.on-screen {
+      background: #ffffff;
+    }
+
+    /* Samsung Home Screen - One UI 7 Clean */
+    .samsung-home {
+      width: 100%;
+      height: 100%;
+      background: var(--home-gradient);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .samsung-home.show {
+      display: flex;
+    }
+
+    /* Pantalla limpia sin grid de apps - solo dock */
+    .samsung-apps-grid {
+      display: none; /* Ocultar grid principal - pantalla limpia */
+    }
+
+    .samsung-app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      padding: 8px;
+      border-radius: 16px;
+    }
+
+    .samsung-app-icon:hover {
+      transform: scale(1.05);
+      background: rgba(255,255,255,0.1);
+    }
+
+    .samsung-app-icon:active {
+      transform: scale(0.95);
+    }
+
+    .app-icon-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px; /* One UI 7 rounded corners */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      font-size: 28px;
+      backdrop-filter: blur(10px);
+    }
+
+    .app-name {
+      font-size: 11px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      font-weight: 500;
+      max-width: 60px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* One UI 7 App Icons - PNG Reales desde assets/one-ui-7/ */
+    .app-icon-circle {
+      background: transparent !important; /* Fondo transparente real */
+      border: none;
+      box-shadow: none; /* Sin sombras para iconos reales */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .app-icon-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+    
+    /* CSS limpiado - ahora usamos elementos <img> directos */
+
+    /* Samsung Dock - One UI 7 Real Style */
+    .samsung-dock {
+      height: 80px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 20px 16px 24px;
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .dock-app {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .dock-app:hover {
+      transform: scale(1.1);
+    }
+    
+    .dock-app img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+
+    /* Samsung Navigation Bar - One UI 7 */
+    .nav-home-indicator {
+      width: 140px;
+      height: 4px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 2px;
+    }
+
+    /* Physical Buttons - Galaxy S25 Style */
+    .samsung-power-btn {
+      position: absolute;
+      right: -6px;
+      top: 195px;
+      width: 8px;
+      height: 60px;
+      background: var(--phone-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .samsung-power-btn:active {
+      background: #666;
+      transform: translateX(-1px);
+    }
+
+    .samsung-volume-btn {
+      position: absolute;
+      right: -6px;
+      width: 8px;
+      height: 40px;
+      background: var(--phone-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .samsung-volume-btn:active {
+      background: #666;
+      transform: translateX(-1px);
+    }
+
+    .vol-up { top: 100px; }
+    .vol-down { top: 150px; }
+
+    /* Animations */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes vibrate {
+      0% { transform: translate(0); }
+      20% { transform: translate(-1px, 0); }
+      40% { transform: translate(1px, 0); }
+      60% { transform: translate(-1px, 0); }
+      80% { transform: translate(1px, 0); }
+      100% { transform: translate(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    @keyframes callPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(76, 175, 80, 0); }
+    }
+
+    .vibrate {
+      animation: vibrate 0.1s ease-in-out 0s 6;
+    }
+
+    /* Scroll fix para navegador */
+    .samsung-browser {
+      overflow: hidden;
+    }
+    
+    .browser-content {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: 100% !important;
+      box-sizing: border-box;
+    }
+
+    /* Success Modal - Dentro de la pantalla del teléfono */
+    #successModal {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+    }
+
+    #successModal .success-content {
+      background: linear-gradient(135deg, #34C759, #30A14E);
+      color: white;
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 260px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      transform: scale(0.95);
+    }
+
+    #successModal h3 {
+      font-size: 17px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.25);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+
+    #successModal button:hover {
+      background: rgba(255,255,255,0.35);
+    }
+
+    /* Hint Modal - Feedback de fallos */
+    #hintModal {
+      display: none; 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.9); 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 60; 
+      border-radius: 25px;
+    }
+
+    #hintModal .hint-content {
+      background: linear-gradient(135deg, #FF9500, #FF7A00); 
+      color: white; 
+      padding: 25px; 
+      border-radius: 18px; 
+      text-align: center; 
+      max-width: 260px; 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    #hintModal h3 {
+      font-size: 17px; 
+      margin-bottom: 15px; 
+      font-weight: 600; 
+      line-height: 1.3;
+    }
+
+    #hintModal button {
+      padding: 10px 20px; 
+      font-weight: 600; 
+      background: rgba(255,255,255,0.25); 
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-size: 14px;
+    }
+
+    /* Help Modal - Ayuda completa */
+    #helpModal {
+      display: none; 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.9); 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 60; 
+      border-radius: 25px;
+    }
+
+    #helpModal .help-content {
+      background: linear-gradient(135deg, #007AFF, #0056CC); 
+      color: white; 
+      padding: 25px; 
+      border-radius: 18px; 
+      text-align: center; 
+      max-width: 280px; 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    #helpModal h3 {
+      font-size: 17px; 
+      margin-bottom: 15px; 
+      font-weight: 600; 
+      line-height: 1.3;
+    }
+
+    #helpModal button {
+      padding: 10px 20px; 
+      font-weight: 600; 
+      background: rgba(255,255,255,0.25); 
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-size: 14px;
+    }
+    
+    /* Notificación de app - DENTRO del teléfono */
+    .app-notification {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(76, 175, 80, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+      max-width: 280px;
+      min-width: 200px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    
+    .app-notification.show {
+      display: flex;
+    }
+    
+    /* Estilos para el marcador */
+    .dial-button:hover {
+      background: #e0e0e0 !important;
+      transform: scale(1.05);
+    }
+    
+    .dial-button:active {
+      background: #d0d0d0 !important;
+      transform: scale(0.95);
+    }
+    
+    #callButton:hover:not(:disabled) {
+      background: rgba(0,0,0,0.1) !important;
+      transform: scale(1.02);
+    }
+    
+    #callButton:active:not(:disabled) {
+      background: rgba(0,0,0,0.2) !important;
+      transform: scale(0.98);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .phone {
+        width: 300px;
+        height: 640px;
+      }
+      
+      .samsung-apps-grid {
+        gap: 12px;
+      }
+      
+      /* Active Call Screen Responsive Fixes */
+      .active-call-layout {
+        padding: 30px 12px !important;
+      }
+      
+      .caller-avatar {
+        width: 80px !important;
+        height: 80px !important;
+        font-size: 32px !important;
+        margin-bottom: 16px !important;
+      }
+      
+      .caller-name {
+        font-size: 20px !important;
+        margin-bottom: 6px !important;
+      }
+      
+      .caller-number {
+        font-size: 12px !important;
+        margin-bottom: 16px !important;
+      }
+      
+      .call-controls-grid {
+        max-width: 240px !important;
+        margin-bottom: 30px !important;
+      }
+      
+      .call-controls-grid button {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 20px !important;
+      }
+      
+      .end-call-section button {
+        width: 68px !important;
+        height: 68px !important;
+      }
+      
+      .end-call-section img {
+        width: 52px !important;
+        height: 52px !important;
+      }
+    }
+    
+    @media (max-width: 400px) {
+      .phone {
+        width: 280px;
+        height: 600px;
+      }
+      
+      /* Extra small screens - further adjustments */
+      .active-call-layout {
+        padding: 20px 8px !important;
+      }
+      
+      .caller-avatar {
+        width: 70px !important;
+        height: 70px !important;
+        font-size: 28px !important;
+        margin-bottom: 12px !important;
+      }
+      
+      .caller-name {
+        font-size: 18px !important;
+      }
+      
+      .caller-number {
+        font-size: 11px !important;
+      }
+      
+      .call-controls-grid {
+        max-width: 200px !important;
+        margin-bottom: 24px !important;
+      }
+      
+      .call-controls-grid button {
+        width: 44px !important;
+        height: 44px !important;
+        font-size: 18px !important;
+      }
+      
+      .end-call-section button {
+        width: 60px !important;
+        height: 60px !important;
+      }
+      
+      .end-call-section img {
+        width: 48px !important;
+        height: 48px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Samsung One UI 7 Status Bar -->
+    <div class="samsung-status-bar" id="statusBar">
+      <div class="status-left">
+        <span class="status-time" id="statusTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-dots">
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+        </div>
+        <div class="samsung-battery">
+          <span>85%</span>
+          <div class="battery-pill">
+            <div class="battery-pill-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Now Bar - One UI 7 Feature -->
+    <div class="now-bar" id="nowBar">
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area on-screen" id="screenArea">
+
+      <!-- Samsung Home Screen - Clean Look -->
+      <div class="samsung-home show" id="homeScreen">
+        <!-- Pantalla limpia sin apps grid - solo dock en la parte inferior -->
+        
+        <!-- Logo Soy Digital centrado -->
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+          <img src="assets/logo-soy-digital.png" alt="Soy Digital" style="max-width: 160px; height: auto; opacity: 0.8;">
+        </div>
+        
+        <!-- Samsung Dock -->
+        <div class="samsung-dock">
+          <div class="dock-app app-phone" data-app="phone"><img src="assets/one-ui-7/telefono.png" alt="Teléfono"></div>
+          <div class="dock-app app-messages" data-app="messages"><img src="assets/one-ui-7/mensajes.png" alt="Mensajes"></div>
+          <div class="dock-app app-camera" data-app="camera"><img src="assets/one-ui-7/camara.png" alt="Cámara"></div>
+          <div class="dock-app app-gallery" data-app="gallery"><img src="assets/one-ui-7/soy-digital.png" alt="Soy Digital"></div>
+        </div>
+      </div>
+
+      <!-- Samsung Browser Screen -->
+      <div class="samsung-browser" id="browserScreen" style="display: none; width: 100%; height: 100%; background: #ffffff; flex-direction: column;">
+        <!-- Browser Header -->
+        <div style="height: 50px; background: #f5f5f5; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #e0e0e0; margin-top: 14px;">
+          <button id="browserBackBtn" style="width: 32px; height: 32px; border: none; background: transparent; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">←</button>
+          <div style="flex: 1; margin: 0 12px;">
+            <div style="background: #ffffff; border: 1px solid #ddd; border-radius: 20px; padding: 8px 16px; font-size: 14px; color: #666;">soydigital.gob.do</div>
+          </div>
+          <button style="width: 32px; height: 32px; border: none; background: transparent; font-size: 16px; cursor: pointer;">⋯</button>
+        </div>
+        
+        <!-- Browser Content -->
+        <div class="browser-content" style="flex: 1; padding: 16px; background: #ffffff; max-height: calc(100vh - 150px);">
+          <!-- Simulación de la página Soy Digital -->
+          <div style="text-align: center; margin-bottom: 30px;">
+            <img src="assets/logo-soy-digital.png" alt="Soy Digital" style="max-width: 200px; height: auto; margin-bottom: 20px;">
+            <h1 style="color: #007AFF; font-size: 24px; font-weight: 700; margin-bottom: 10px;">Soy Digital</h1>
+            <p style="color: #666; font-size: 16px; margin-bottom: 20px;">República Dominicana</p>
+          </div>
+          
+          <div style="background: linear-gradient(135deg, #007AFF, #34C759); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 10px;">Transformación Digital</h2>
+            <p style="font-size: 14px; line-height: 1.5;">Impulsamos la digitalización en República Dominicana con programas educativos y tecnológicos para todos los ciudadanos.</p>
+          </div>
+          
+          <div style="display: grid; gap: 12px; margin-bottom: 20px;">
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #007AFF;">
+              <h3 style="color: #007AFF; font-size: 16px; font-weight: 600; margin-bottom: 8px;">📚 Educación Digital</h3>
+              <p style="color: #666; font-size: 14px;">Programas de capacitación en tecnología móvil para adultos mayores.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #34C759;">
+              <h3 style="color: #34C759; font-size: 16px; font-weight: 600; margin-bottom: 8px;">🏛️ Servicios Gubernamentales</h3>
+              <p style="color: #666; font-size: 14px;">Acceso digital a trámites y servicios del gobierno dominicano.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid #FF9500;">
+              <h3 style="color: #FF9500; font-size: 16px; font-weight: 600; margin-bottom: 8px;">🚀 Innovación</h3>
+              <p style="color: #666; font-size: 14px;">Impulso a la innovación tecnológica y emprendimiento digital.</p>
+            </div>
+          </div>
+          
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="color: #333; font-size: 18px; font-weight: 600; margin-bottom: 15px;">📞 Contacto</h2>
+            <p style="color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 10px;">📧 Email: info@soydigital.gob.do</p>
+            <p style="color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 10px;">📱 Teléfono: +1 (809) XXX-XXXX</p>
+            <p style="color: #666; font-size: 14px; line-height: 1.5;">📍 Dirección: Santo Domingo, República Dominicana</p>
+          </div>
+
+          <div style="background: #e3f2fd; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h2 style="color: #1976d2; font-size: 18px; font-weight: 600; margin-bottom: 15px;">💡 ¿Sabías que...?</h2>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• República Dominicana es líder en transformación digital en el Caribe</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• Más de 200,000 ciudadanos han sido capacitados en tecnología</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">• Los programas de Soy Digital están disponibles en todo el país</p>
+            <p style="color: #333; font-size: 14px; line-height: 1.5;">• La educación digital es gratuita para todos los ciudadanos</p>
+          </div>
+
+          <div style="text-align: center; margin-top: 40px; padding-bottom: 40px;">
+            <button onclick="window.open('https://www.soydigital.gob.do/', '_blank')" 
+                    style="background: #007AFF; color: white; border: none; padding: 12px 24px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,122,255,0.3);">
+              🌐 Visitar Sitio Web Completo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Marcado -->
+      <div class="samsung-call-screen" id="dialerScreen" style="display: none; width: 100%; height: 100%; background: #ffffff; flex-direction: column;">
+        <div style="height: 60px; background: #f8f9fa; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #e0e0e0; margin-top: 14px;">
+          <button onclick="closeDial()" style="width: 40px; height: 40px; border: none; background: transparent; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s;">←</button>
+          <div style="flex: 1; text-align: center; font-size: 18px; font-weight: 600; color: #333;">Teléfono</div>
+          <div style="width: 40px;"></div>
+        </div>
+        
+        <div style="flex: 1; padding: 30px 20px; display: flex; flex-direction: column;">
+          <!-- Número marcado -->
+          <div style="text-align: center; margin-bottom: 40px;">
+            <div style="font-size: 28px; color: #333; margin-bottom: 8px; min-height: 35px;" id="dialedNumber"></div>
+            <div style="font-size: 14px; color: #666;" id="contactName"></div>
+          </div>
+          
+          <!-- Teclado numérico -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; max-width: 280px; margin-left: auto; margin-right: auto;">
+            <button onclick="dialNumber('1')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">1</button>
+            <button onclick="dialNumber('2')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">2</button>
+            <button onclick="dialNumber('3')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">3</button>
+            <button onclick="dialNumber('4')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">4</button>
+            <button onclick="dialNumber('5')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">5</button>
+            <button onclick="dialNumber('6')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">6</button>
+            <button onclick="dialNumber('7')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">7</button>
+            <button onclick="dialNumber('8')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">8</button>
+            <button onclick="dialNumber('9')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">9</button>
+            <button onclick="dialNumber('*')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">*</button>
+            <button onclick="dialNumber('0')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">0</button>
+            <button onclick="dialNumber('#')" class="dial-button" style="width: 70px; height: 70px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #333; margin: 0 auto;">#</button>
+          </div>
+          
+          <!-- Botones de acción -->
+          <div style="display: flex; justify-content: center; align-items: center; gap: 60px;">
+            <button onclick="deleteLastDigit()" style="width: 60px; height: 60px; border: none; background: #f8f9fa; border-radius: 50%; font-size: 24px; cursor: pointer; transition: all 0.2s; color: #666; display: flex; align-items: center; justify-content: center;">⌫</button>
+            <button onclick="makeCall()" id="callButton" style="width: 140px; height: 60px; border: none; background: transparent; border-radius: 30px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; opacity: 0.5;" disabled>
+              <img src="assets/one-ui-7/responder-llamada.png" alt="Llamar" style="width: 48px; height: 48px; object-fit: contain;">
+            </button>
+            <div style="width: 60px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Llamada Saliente -->
+      <div class="samsung-call-screen" id="outgoingCallScreen" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #1A1A1A 0%, #2C2C2C 100%); flex-direction: column; color: white;">
+        <div style="height: 100%; display: flex; flex-direction: column; padding: 60px 20px; text-align: center; position: relative;">
+          <div style="font-size: 18px; color: rgba(255,255,255,0.8); margin-bottom: 40px;">Llamando...</div>
+          
+          <div style="width: 140px; height: 140px; border-radius: 50%; background: #4CAF50; display: flex; align-items: center; justify-content: center; font-size: 56px; margin: 0 auto 30px; border: 4px solid rgba(255,255,255,0.2); animation: callPulse 2s ease-in-out infinite;" id="outgoingCallerAvatar">VM</div>
+          
+          <div style="font-size: 32px; font-weight: 300; margin-bottom: 12px;" id="outgoingCallerName">Vecina María</div>
+          <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 60px;" id="outgoingCallerNumber">+1 (829) 123-4567</div>
+          
+          <div style="position: absolute; bottom: 120px; left: 0; right: 0; display: flex; justify-content: center;">
+            <button onclick="cancelOutgoingCall()" style="width: 80px; height: 80px; border-radius: 50%; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease;">
+              <img src="assets/one-ui-7/colagar-llamada.png" alt="Colgar" style="width: 64px; height: 64px; object-fit: contain;">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Llamada Entrante -->
+      <div class="samsung-call-screen" id="incomingCallScreen" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #1A1A1A 0%, #2C2C2C 100%); flex-direction: column; color: white;">
+        <div style="height: 100%; display: flex; flex-direction: column; padding: 60px 20px; text-align: center; position: relative;">
+          <div style="font-size: 18px; color: rgba(255,255,255,0.8); margin-bottom: 40px;">Llamada entrante</div>
+          
+          <div style="width: 140px; height: 140px; border-radius: 50%; background: #4CAF50; display: flex; align-items: center; justify-content: center; font-size: 56px; margin: 0 auto 30px; border: 4px solid rgba(255,255,255,0.2); animation: callPulse 2s ease-in-out infinite;" id="incomingCallerAvatar">VM</div>
+          
+          <div style="font-size: 32px; font-weight: 300; margin-bottom: 12px;" id="incomingCallerName">Vecina María</div>
+          <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 60px;" id="incomingCallerNumber">+1 (829) 123-4567</div>
+          
+          <div style="position: absolute; bottom: 120px; left: 0; right: 0; display: flex; justify-content: center; gap: 100px;">
+            <button onclick="declineCall()" style="width: 80px; height: 80px; border-radius: 50%; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease;">
+              <img src="assets/one-ui-7/colagar-llamada.png" alt="Rechazar" style="width: 64px; height: 64px; object-fit: contain;">
+            </button>
+            <button onclick="acceptCall()" style="width: 80px; height: 80px; border-radius: 50%; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease;">
+              <img src="assets/one-ui-7/responder-llamada.png" alt="Contestar" style="width: 64px; height: 64px; object-fit: contain;">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Llamada Activa -->
+      <div class="samsung-call-screen" id="activeCallScreen" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #1A1A1A 0%, #2C2C2C 100%); flex-direction: column; color: white;">
+        <div class="active-call-layout" style="height: 100%; display: flex; flex-direction: column; padding: 40px 16px; text-align: center; justify-content: space-between;">
+          
+          <!-- Call Duration -->
+          <div class="call-duration-section" style="flex-shrink: 0;">
+            <div style="font-size: 16px; color: rgba(255,255,255,0.8); margin-bottom: 20px;" id="callDuration">00:00</div>
+          </div>
+          
+          <!-- Caller Info Section -->
+          <div class="caller-info-section" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 100%;">
+            <div class="caller-avatar" style="width: 100px; height: 100px; border-radius: 50%; background: #4CAF50; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 20px; border: 3px solid rgba(255,255,255,0.2);" id="activeCallerAvatar">VM</div>
+            
+            <div class="caller-name" style="font-size: 24px; font-weight: 300; margin-bottom: 8px; word-break: break-word; max-width: 100%;" id="activeCallerName">Vecina María</div>
+            <div class="caller-number" style="font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 20px; word-break: break-all;" id="activeCallerNumber">+1 (829) 123-4567</div>
+          </div>
+          
+          <!-- Call Controls Section -->
+          <div class="call-controls-section" style="flex-shrink: 0;">
+            <div class="call-controls-grid" style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 40px; padding: 0 10px; max-width: 280px; margin-left: auto; margin-right: auto;">
+              <button id="muteButton" onclick="toggleMute()" style="width: 60px; height: 60px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: all 0.2s ease; background: rgba(255,255,255,0.1); color: white;">🔇</button>
+              <button id="speakerButton" onclick="toggleSpeaker()" style="width: 60px; height: 60px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: all 0.2s ease; background: rgba(255,255,255,0.1); color: white;">🔊</button>
+              <button onclick="showKeypad()" style="width: 60px; height: 60px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: all 0.2s ease; background: rgba(255,255,255,0.1); color: white;">⌨️</button>
+            </div>
+            
+            <!-- End Call Button -->
+            <div class="end-call-section" style="display: flex; justify-content: center;">
+              <button onclick="endCall()" style="width: 76px; height: 76px; border-radius: 50%; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease;">
+                <img src="assets/one-ui-7/colagar-llamada.png" alt="Colgar" style="width: 60px; height: 60px; object-fit: contain;">
+              </button>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- Pantalla de Llamada Finalizada -->
+      <div class="samsung-call-screen" id="callEndedScreen" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #1A1A1A 0%, #2C2C2C 100%); flex-direction: column; color: white;">
+        <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center;">
+          <div style="margin-bottom: 30px; opacity: 0.7;">
+            <img src="assets/one-ui-7/colagar-llamada.png" alt="Llamada finalizada" style="width: 80px; height: 80px; object-fit: contain;">
+          </div>
+          <div style="font-size: 24px; margin-bottom: 16px;">Llamada finalizada</div>
+          <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 60px;" id="finalCallDuration">Duración: 00:00</div>
+        </div>
+      </div>
+
+      <!-- Success Modal - Dentro de la pantalla -->
+      <div id="successModal">
+        <div class="success-content">
+          <h3 id="successMessage"></h3>
+          <button onclick="cerrarSuccess()">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Hint Modal - Feedback de fallos -->
+      <div id="hintModal">
+        <div class="hint-content">
+          <h3 id="hintMessage"></h3>
+          <button onclick="cerrarHint()">Entendido</button>
+        </div>
+      </div>
+
+      <!-- Help Modal - Ayuda completa -->
+      <div id="helpModal">
+        <div class="help-content">
+          <h3 id="helpMessage">💡 AYUDA: Toca el ícono del teléfono para abrir el marcador. Marca cualquier número y presiona el botón verde para llamar. Usa los controles durante la llamada y el botón rojo para colgar.</h3>
+          <button onclick="cerrarHelp()">Continuar</button>
+        </div>
+      </div>
+      
+      <!-- Notificación de app - DENTRO de la pantalla -->
+      <div class="app-notification" id="appNotification">
+        <span id="notificationIcon">📱</span>
+        <span id="notificationText">App abierta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Physical Buttons -->
+  <div class="samsung-volume-btn vol-up" id="volumeUp"></div>
+  <div class="samsung-volume-btn vol-down" id="volumeDown"></div>
+  <div class="samsung-power-btn" id="powerButton"></div>
+</div>
+
+<script>
+// ------------------------------------------------------------------
+//  CONFIGURACIÓN DE REGISTRO
+// ------------------------------------------------------------------
+const API_URL = '/api/logEvent';
+const USER_ID = 'samsungCallsUser';
+
+function logEvent(action) {
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      userId: USER_ID,
+      action,
+      timestamp: Date.now()
+    })
+  }).catch(() => {/* Silenciar errores en demo/offline */});
+}
+
+// ------------------------------------------------------------------
+//  VARIABLES GLOBALES DEL TEMPLATE
+// ------------------------------------------------------------------
+const phone = document.getElementById('phone');
+const screenArea = document.getElementById('screenArea');
+const statusBar = document.getElementById('statusBar');
+const homeScreen = document.getElementById('homeScreen');
+
+// Mensajes de éxito para llamadas
+const firstCallMessages = [
+  "¡Muy bien! Ahora sabes cómo gestionar llamadas en Android"
+];
+
+const finalSuccessMessages = [
+  "¡Perfecto! Has aprendido a realizar y responder llamadas",
+  "¡Excelente! Dominaste completamente el manejo de llamadas",
+  "¡Fantástico! Ahora sabes usar el teléfono como un experto",
+  "¡Increíble! Completaste toda la simulación de llamadas"
+];
+
+const hintMessages = [
+  "Toca el ícono del teléfono para abrir el marcador",
+  "Usa el teclado numérico para marcar",
+  "Presiona el botón verde para llamar",
+  "El marcador funciona como un Samsung real"
+];
+
+// ------------------------------------------------------------------
+//  INTERACTIVIDAD DE APPS - Solo Dock
+// ------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  const dockApps = document.querySelectorAll('.dock-app');
+  
+  dockApps.forEach(app => {
+    app.addEventListener('click', (e) => {
+      const appName = app.dataset.app || 'unknown';
+      logEvent(`samsung_dock_app_clicked_${appName}`);
+      
+      // Efecto visual mejorado
+      app.style.transform = 'scale(0.85)';
+      app.style.filter = 'brightness(1.2)';
+      
+      setTimeout(() => {
+        app.style.transform = 'scale(1)';
+        app.style.filter = 'brightness(1)';
+        
+        // Abrir aplicación específica
+        if (appName === 'phone') {
+          openDialer();
+        } else if (appName === 'gallery') {
+          openBrowser();
+        } else {
+          // Mostrar notificación para otras apps
+          const appNames = {
+            messages: 'Mensajes',
+            camera: 'Cámara'
+          };
+          const appEmojis = {
+            messages: '💬',
+            camera: '📷'
+          };
+          showNotification(appEmojis[appName] || '📱', appNames[appName] || 'App');
+        }
+      }, 200);
+    });
+  });
+});
+
+// ------------------------------------------------------------------
+//  NAVEGADOR SAMSUNG (OBLIGATORIO)
+// ------------------------------------------------------------------
+function openBrowser() {
+  const homeScreen = document.getElementById('homeScreen');
+  const browserScreen = document.getElementById('browserScreen');
+  
+  homeScreen.classList.remove('show');
+  browserScreen.style.display = 'flex';
+  
+  // Configurar botón de regresar
+  setupBrowserBackButton();
+  
+  logEvent('browser_opened_soydigital');
+}
+
+function closeBrowser() {
+  const homeScreen = document.getElementById('homeScreen');
+  const browserScreen = document.getElementById('browserScreen');
+  
+  browserScreen.style.display = 'none';
+  homeScreen.classList.add('show');
+  
+  logEvent('browser_closed');
+}
+
+function setupBrowserBackButton() {
+  const backBtn = document.getElementById('browserBackBtn');
+  
+  // Remover event listeners anteriores
+  backBtn.replaceWith(backBtn.cloneNode(true));
+  const newBackBtn = document.getElementById('browserBackBtn');
+  
+  // Agregar nuevo event listener
+  newBackBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Efecto visual
+    newBackBtn.style.background = 'rgba(0,0,0,0.1)';
+    setTimeout(() => {
+      newBackBtn.style.background = 'transparent';
+      closeBrowser();
+    }, 150);
+  });
+}
+
+// ------------------------------------------------------------------
+//  SISTEMA DE FEEDBACK (OBLIGATORIO)
+// ------------------------------------------------------------------
+function mostrarSuccess() {
+  if (!firstCallCompleted) {
+    // Primera llamada completada
+    const message = firstCallMessages[0];
+    document.getElementById('successMessage').textContent = message;
+    document.getElementById('successModal').style.display = 'flex';
+    firstCallCompleted = true;
+    logEvent('first_call_completed');
+  } else if (secondCallCompleted) {
+    // Ambas llamadas completadas - finalizar simulador
+    const randomMessage = finalSuccessMessages[Math.floor(Math.random() * finalSuccessMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('simulator_fully_completed');
+
+    // Emitir mensaje de finalización al host
+    window.parent.postMessage({
+      type: 'simulator_completed',
+      status: 'success',
+      action: 'all_calls_completed',
+      timestamp: Date.now()
+    }, '*');
+  }
+}
+
+function cerrarSuccess() {
+  document.getElementById('successModal').style.display = 'none';
+  
+  // Si acabamos de completar la primera llamada, iniciar la segunda fase
+  if (firstCallCompleted && !secondCallCompleted && !isSecondCallActive) {
+    // Mostrar mensaje de preparación
+    setTimeout(() => {
+      showNotification('📞', 'Prepárate, recibirás una llamada');
+      
+      // Iniciar llamada entrante después de 3 segundos
+      setTimeout(() => {
+        startIncomingCall();
+      }, 3000);
+    }, 1000);
+  }
+}
+
+function mostrarHint() {
+  const randomMessage = hintMessages[Math.floor(Math.random() * hintMessages.length)];
+  document.getElementById('hintMessage').textContent = randomMessage;
+  document.getElementById('hintModal').style.display = 'flex';
+  logEvent('hint_shown');
+}
+
+function cerrarHint() {
+  document.getElementById('hintModal').style.display = 'none';
+}
+
+function mostrarHelp() {
+  document.getElementById('helpModal').style.display = 'flex';
+  logEvent('help_message_shown');
+}
+
+function cerrarHelp() {
+  document.getElementById('helpModal').style.display = 'none';
+}
+
+// ------------------------------------------------------------------
+//  ACTUALIZAR TIEMPO
+// ------------------------------------------------------------------
+function updateDateTime() {
+  const now = new Date();
+  
+  const hours = now.getHours().toString().padStart(2, '0');
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const timeString = `${hours}:${minutes}`;
+  
+  // Actualizar elementos
+  const statusTime = document.getElementById('statusTime');
+  if (statusTime) statusTime.textContent = timeString;
+}
+
+// ------------------------------------------------------------------
+//  INICIALIZACIÓN DEL TEMPLATE
+// ------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  // Teléfono ya encendido y desbloqueado
+  statusBar.classList.add('show');
+  homeScreen.classList.add('show');
+  
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+  
+  logEvent('samsung_calls_started');
+  
+  // INICIALIZACIÓN ESPECÍFICA DEL SIMULADOR DE LLAMADAS
+  
+  // Log inicial
+  logEvent('call_simulator_loaded');
+  
+  console.log('Simulador de llamadas Samsung Galaxy S25 iniciado - Listo para marcar');
+});
+
+// ------------------------------------------------------------------
+//  VARIABLES DE ESTADO DE LLAMADAS
+// ------------------------------------------------------------------
+let currentCallScreen = 'homeScreen';
+let callStartTime = null;
+let callDurationInterval = null;
+let isMuted = false;
+let isSpeakerOn = false;
+let incomingCallTimeout = null;
+let outgoingCallTimeout = null;
+let dialedNumber = '';
+
+// Variables de control del simulador
+let firstCallCompleted = false;
+let secondCallCompleted = false;
+let isSecondCallActive = false;
+
+// Información del contacto
+const caller = {
+  name: 'Contacto',
+  number: '',
+  fullNumber: '',
+  initials: 'C'
+};
+
+// ------------------------------------------------------------------
+//  GESTIÓN DE PANTALLAS DE LLAMADAS
+// ------------------------------------------------------------------
+function showCallScreen(screenId) {
+  // Ocultar pantalla actual
+  if (currentCallScreen === 'homeScreen') {
+    homeScreen.classList.remove('show');
+  } else {
+    document.getElementById(currentCallScreen).style.display = 'none';
+  }
+  
+  // Mostrar nueva pantalla
+  if (screenId === 'homeScreen') {
+    homeScreen.classList.add('show');
+  } else {
+    document.getElementById(screenId).style.display = 'flex';
+  }
+  
+  currentCallScreen = screenId;
+  
+  logEvent(`call_screen_changed_${screenId}`);
+}
+
+function showNotification(icon, text) {
+  // Solo mostrar notificaciones si estamos en una pantalla que las soporta
+  const supportedScreens = ['homeScreen', 'dialerScreen', 'activeCallScreen'];
+  if (!supportedScreens.includes(currentCallScreen)) {
+    return; // No mostrar notificaciones en pantallas de llamada
+  }
+  
+  const appNotification = document.getElementById('appNotification');
+  const notificationIcon = document.getElementById('notificationIcon');
+  const notificationText = document.getElementById('notificationText');
+  
+  notificationIcon.textContent = icon;
+  notificationText.textContent = text;
+  appNotification.classList.add('show');
+  
+  setTimeout(() => {
+    appNotification.classList.remove('show');
+  }, 2000);
+}
+
+// ------------------------------------------------------------------
+//  FUNCIONALIDAD DE MARCADO
+// ------------------------------------------------------------------
+function openDialer() {
+  showCallScreen('dialerScreen');
+  dialedNumber = '';
+  updateDialerDisplay();
+  logEvent('dialer_opened');
+}
+
+function closeDial() {
+  showCallScreen('homeScreen');
+  dialedNumber = '';
+  logEvent('dialer_closed');
+}
+
+function dialNumber(digit) {
+  // Limitar a 10 dígitos máximo
+  if (dialedNumber.length < 10) {
+    dialedNumber += digit;
+    updateDialerDisplay();
+    logEvent(`dialed_${digit}`);
+  } else {
+    showNotification('⚠️', 'Máximo 10 dígitos');
+  }
+}
+
+function deleteLastDigit() {
+  if (dialedNumber.length > 0) {
+    dialedNumber = dialedNumber.slice(0, -1);
+    updateDialerDisplay();
+    logEvent('digit_deleted');
+  }
+}
+
+function updateDialerDisplay() {
+  const dialedNumberEl = document.getElementById('dialedNumber');
+  const contactNameEl = document.getElementById('contactName');
+  const callButton = document.getElementById('callButton');
+  
+  // Formatear número para mostrar (como Samsung real)
+  let formattedNumber = dialedNumber;
+  if (dialedNumber.length > 3 && dialedNumber.length <= 6) {
+    formattedNumber = dialedNumber.slice(0, 3) + ' ' + dialedNumber.slice(3);
+  } else if (dialedNumber.length > 6) {
+    formattedNumber = dialedNumber.slice(0, 3) + ' ' + dialedNumber.slice(3, 6) + ' ' + dialedNumber.slice(6);
+  }
+  
+  dialedNumberEl.textContent = formattedNumber;
+  
+  // Comportamiento realista como Samsung
+  if (dialedNumber.length === 0) {
+    contactNameEl.textContent = '';
+    callButton.style.opacity = '0.5';
+    callButton.disabled = true;
+  } else {
+    // Habilitar botón con cualquier dígito (como Samsung real)
+    contactNameEl.textContent = '';
+    callButton.style.opacity = '1';
+    callButton.disabled = false;
+  }
+}
+
+function makeCall() {
+  if (dialedNumber.length === 0) {
+    return; // Silencioso como Samsung real
+  }
+  
+  // Proceder con la llamada independientemente de la validación (como Samsung real)
+  // Solo verificar para generar nombre apropiado
+  let contactName, formattedNumber;
+  
+  if (validateDominicanNumber(dialedNumber)) {
+    // Número dominicano válido - generar contacto
+    formattedNumber = formatDominicanNumber(dialedNumber);
+    contactName = generateContactName(dialedNumber);
+  } else {
+    // Número no dominicano - mostrar como "Número desconocido"
+    formattedNumber = dialedNumber.length > 6 ? 
+      dialedNumber.slice(0, 3) + '-' + dialedNumber.slice(3, 6) + '-' + dialedNumber.slice(6) :
+      dialedNumber;
+    contactName = 'Número desconocido';
+  }
+  
+  // Actualizar información de llamada saliente
+  caller.number = dialedNumber;
+  caller.fullNumber = formattedNumber;
+  caller.name = contactName;
+  caller.initials = getInitials(contactName);
+  
+  document.getElementById('outgoingCallerName').textContent = caller.name;
+  document.getElementById('outgoingCallerNumber').textContent = caller.fullNumber;
+  document.getElementById('outgoingCallerAvatar').textContent = caller.initials;
+  
+  // Mostrar pantalla de llamada saliente
+  showCallScreen('outgoingCallScreen');
+  
+  // Simular conexión después de 3 segundos
+  outgoingCallTimeout = setTimeout(() => {
+    connectCall();
+  }, 3000);
+  
+  logEvent('outgoing_call_started');
+}
+
+function cancelOutgoingCall() {
+  if (outgoingCallTimeout) {
+    clearTimeout(outgoingCallTimeout);
+  }
+  
+  showCallScreen('dialerScreen');
+  showNotification('📞', 'Llamada cancelada');
+  logEvent('outgoing_call_cancelled');
+}
+
+function connectCall() {
+  // Limpiar timeout
+  if (outgoingCallTimeout) {
+    clearTimeout(outgoingCallTimeout);
+  }
+  
+  // Iniciar temporizador de llamada
+  callStartTime = Date.now();
+  startCallTimer();
+  
+  // Actualizar información en pantalla activa
+  document.getElementById('activeCallerName').textContent = caller.name;
+  document.getElementById('activeCallerNumber').textContent = caller.fullNumber;
+  document.getElementById('activeCallerAvatar').textContent = caller.initials;
+  
+  // Cambiar a pantalla de llamada activa
+  showCallScreen('activeCallScreen');
+  
+  showNotification('📞', 'Llamada conectada');
+  logEvent('call_connected');
+}
+
+// ------------------------------------------------------------------
+//  FUNCIONALIDAD DE LLAMADAS ENTRANTES
+// ------------------------------------------------------------------
+function startIncomingCall() {
+  isSecondCallActive = true;
+  
+  // Configurar información del llamador entrante
+  caller.name = 'Llamada Entrante';
+  caller.fullNumber = '+1 (809) 555-0123';
+  caller.initials = 'LE';
+  
+  // Actualizar información del llamador
+  document.getElementById('incomingCallerName').textContent = caller.name;
+  document.getElementById('incomingCallerNumber').textContent = caller.fullNumber;
+  document.getElementById('incomingCallerAvatar').textContent = caller.initials;
+  
+  // Simular vibración
+  phone.classList.add('vibrate');
+  setTimeout(() => {
+    phone.classList.remove('vibrate');
+  }, 2000);
+  
+  // Mostrar pantalla de llamada entrante
+  showCallScreen('incomingCallScreen');
+  logEvent('incoming_call_received');
+  
+  // Auto-rechazar después de 30 segundos si no se responde
+  incomingCallTimeout = setTimeout(() => {
+    if (currentCallScreen === 'incomingCallScreen') {
+      declineCall();
+    }
+  }, 30000);
+}
+
+function acceptCall() {
+  // Limpiar timeout de auto-rechazo
+  if (incomingCallTimeout) {
+    clearTimeout(incomingCallTimeout);
+  }
+  
+  // Iniciar temporizador de llamada
+  callStartTime = Date.now();
+  startCallTimer();
+  
+  // Actualizar información en pantalla activa
+  document.getElementById('activeCallerName').textContent = caller.name;
+  document.getElementById('activeCallerNumber').textContent = caller.fullNumber;
+  document.getElementById('activeCallerAvatar').textContent = caller.initials;
+  
+  // Cambiar a pantalla de llamada activa
+  showCallScreen('activeCallScreen');
+  
+  showNotification('📞', 'Llamada conectada');
+  logEvent('call_accepted');
+  
+  // Si es la segunda llamada, finalizarla automáticamente después de 3 segundos
+  if (isSecondCallActive) {
+    setTimeout(() => {
+      endSecondCall();
+    }, 3000);
+  }
+}
+
+function declineCall() {
+  // Limpiar timeout
+  if (incomingCallTimeout) {
+    clearTimeout(incomingCallTimeout);
+  }
+  
+  // Si es la segunda llamada y la rechaza, resetear y regresar al home
+  if (isSecondCallActive) {
+    isSecondCallActive = false;
+    // No completar el simulador si rechaza la llamada
+  }
+  
+  // Volver al home
+  showCallScreen('homeScreen');
+  
+  showNotification('📞', 'Llamada rechazada');
+  logEvent('call_declined');
+}
+
+function endSecondCall() {
+  // Detener temporizador
+  if (callDurationInterval) {
+    clearInterval(callDurationInterval);
+  }
+  
+  // Calcular duración final
+  if (callStartTime) {
+    const duration = Date.now() - callStartTime;
+    const finalDuration = formatCallDuration(duration);
+    document.getElementById('finalCallDuration').textContent = `Duración: ${finalDuration}`;
+  }
+  
+  // Marcar segunda llamada como completada
+  secondCallCompleted = true;
+  isSecondCallActive = false;
+  
+  // Resetear estados
+  isMuted = false;
+  isSpeakerOn = false;
+  updateCallControls();
+  
+  // Mostrar pantalla de llamada finalizada
+  showCallScreen('callEndedScreen');
+  
+  showNotification('📞', 'Llamada finalizada');
+  
+  // Automáticamente regresar al inicio después de 2 segundos
+  setTimeout(() => {
+    returnToHome();
+    // Mostrar modal de éxito final después de regresar al inicio
+    setTimeout(() => {
+      mostrarSuccess();
+    }, 500);
+  }, 2000);
+  
+  logEvent('second_call_ended');
+}
+
+function endCall() {
+  // Detener temporizador
+  if (callDurationInterval) {
+    clearInterval(callDurationInterval);
+  }
+  
+  // Calcular duración final
+  if (callStartTime) {
+    const duration = Date.now() - callStartTime;
+    const finalDuration = formatCallDuration(duration);
+    document.getElementById('finalCallDuration').textContent = `Duración: ${finalDuration}`;
+  }
+  
+  // Resetear estados
+  isMuted = false;
+  isSpeakerOn = false;
+  updateCallControls();
+  
+  // Mostrar pantalla de llamada finalizada
+  showCallScreen('callEndedScreen');
+  
+  showNotification('📞', 'Llamada finalizada');
+  
+  // Automáticamente regresar al inicio después de 2 segundos
+  setTimeout(() => {
+    returnToHome();
+    // Mostrar modal de éxito después de regresar al inicio
+    setTimeout(() => {
+      mostrarSuccess();
+    }, 500);
+  }, 2000);
+  
+  logEvent('call_ended');
+}
+
+function returnToHome() {
+  callStartTime = null;
+  dialedNumber = '';
+  showCallScreen('homeScreen');
+  
+  logEvent('returned_to_home_from_call');
+}
+
+// ------------------------------------------------------------------
+//  TEMPORIZADOR DE LLAMADA
+// ------------------------------------------------------------------
+function startCallTimer() {
+  callDurationInterval = setInterval(() => {
+    if (callStartTime) {
+      const duration = Date.now() - callStartTime;
+      const formattedDuration = formatCallDuration(duration);
+      document.getElementById('callDuration').textContent = formattedDuration;
+    }
+  }, 1000);
+}
+
+function formatCallDuration(milliseconds) {
+  const totalSeconds = Math.floor(milliseconds / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  
+  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// ------------------------------------------------------------------
+//  CONTROLES DE LLAMADA
+// ------------------------------------------------------------------
+function toggleMute() {
+  isMuted = !isMuted;
+  updateCallControls();
+  
+  const status = isMuted ? 'silenciada' : 'con audio';
+  showNotification('🔇', `Llamada ${status}`);
+  logEvent(`call_mute_${isMuted ? 'on' : 'off'}`);
+}
+
+function toggleSpeaker() {
+  isSpeakerOn = !isSpeakerOn;
+  updateCallControls();
+  
+  const status = isSpeakerOn ? 'en altavoz' : 'en auricular';
+  showNotification('🔊', `Audio ${status}`);
+  logEvent(`call_speaker_${isSpeakerOn ? 'on' : 'off'}`);
+}
+
+function showKeypad() {
+  showNotification('⌨️', 'Teclado abierto');
+  logEvent('call_keypad_opened');
+}
+
+function updateCallControls() {
+  const muteButton = document.getElementById('muteButton');
+  const speakerButton = document.getElementById('speakerButton');
+  
+  // Actualizar botón de mute
+  if (isMuted) {
+    muteButton.classList.add('active', 'mute');
+    muteButton.textContent = '🔇';
+  } else {
+    muteButton.classList.remove('active', 'mute');
+    muteButton.textContent = '🔇';
+  }
+  
+  // Actualizar botón de altavoz
+  if (isSpeakerOn) {
+    speakerButton.classList.add('active');
+    speakerButton.textContent = '🔊';
+  } else {
+    speakerButton.classList.remove('active');
+    speakerButton.textContent = '🔊';
+  }
+}
+
+// ------------------------------------------------------------------
+//  FUNCIONES DE VALIDACIÓN Y FORMATO
+// ------------------------------------------------------------------
+function validateDominicanNumber(number) {
+  // Remover espacios y guiones
+  const cleanNumber = number.replace(/[\s-]/g, '');
+  
+  // Debe tener exactamente 10 dígitos
+  if (cleanNumber.length !== 10) {
+    return false;
+  }
+  
+  // Debe comenzar con 809, 829, o 849
+  const validPrefixes = ['809', '829', '849'];
+  const prefix = cleanNumber.substring(0, 3);
+  
+  return validPrefixes.includes(prefix);
+}
+
+function formatDominicanNumber(number) {
+  // Formatear como +1 (XXX) XXX-XXXX
+  const cleanNumber = number.replace(/[\s-]/g, '');
+  if (cleanNumber.length === 10) {
+    return `+1 (${cleanNumber.substring(0, 3)}) ${cleanNumber.substring(3, 6)}-${cleanNumber.substring(6)}`;
+  }
+  return number;
+}
+
+function generateContactName(number) {
+  // Generar nombres aleatorios basados en el número
+  const names = [
+    'Contacto',
+    'María García',
+    'Juan Pérez',
+    'Ana Martínez',
+    'Carlos Rodriguez',
+    'Carmen Sánchez',
+    'Luis Fernández',
+    'Rosa Jiménez',
+    'Miguel Torres',
+    'Elena Vargas',
+    'Rafael Moreno',
+    'Sofía Castillo',
+    'Diego Herrera',
+    'Lucia Mendoza',
+    'Pablo Ruiz'
+  ];
+  
+  // Usar el último dígito para seleccionar un nombre
+  const lastDigit = parseInt(number.slice(-1));
+  const nameIndex = lastDigit % names.length;
+  
+  return names[nameIndex];
+}
+
+function getInitials(name) {
+  if (name === 'Contacto') {
+    return 'C';
+  }
+  
+  const words = name.split(' ');
+  if (words.length >= 2) {
+    return words[0].charAt(0).toUpperCase() + words[1].charAt(0).toUpperCase();
+  }
+  return name.charAt(0).toUpperCase();
+}
+
+// ------------------------------------------------------------------
+//  FUNCIONES DE AYUDA
+// ------------------------------------------------------------------
+
+// Funciones de tiempo removidas - no se necesitan en el home screen
+
+</script>
+
+</body>
+</html>

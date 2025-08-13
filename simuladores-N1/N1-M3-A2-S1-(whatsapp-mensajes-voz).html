@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador WhatsApp - Mensajes de Voz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* WhatsApp Header */
+    .whatsapp-header {
+      background: #075E54;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .back-arrow {
+      font-size: 20px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .contact-status {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      font-size: 18px;
+    }
+
+    .header-icons span {
+      cursor: pointer;
+      opacity: 0.9;
+    }
+
+    .header-icons span:hover {
+      opacity: 1;
+    }
+
+    /* Chat Area */
+    .chat-area {
+      flex: 1;
+      background: #ECE5DD url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="%23D4CFCA" opacity="0.3"/></pattern></defs><rect width="100" height="100" fill="url(%23pattern)"/></svg>');
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Voice Message Bubbles */
+    .message-bubble {
+      max-width: 250px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message-received {
+      background: white;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .message-sent {
+      background: #DCF8C6;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .voice-message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 180px;
+      padding: 8px 12px;
+    }
+
+    .voice-play-button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #25D366;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .voice-play-button:hover {
+      background: #128C7E;
+      transform: scale(1.05);
+    }
+
+    .voice-play-button.playing {
+      background: #ff4444;
+    }
+
+    .voice-waveform {
+      flex: 1;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .wave-bar {
+      width: 3px;
+      background: #25D366;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .wave-bar.active {
+      background: #ff4444;
+    }
+
+    .voice-duration {
+      font-size: 12px;
+      color: #666;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+
+    .voice-speed {
+      font-size: 11px;
+      color: #075E54;
+      background: rgba(37, 211, 102, 0.1);
+      padding: 2px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .voice-speed:hover {
+      background: rgba(37, 211, 102, 0.2);
+    }
+
+    /* Recording Interface */
+    .recording-interface {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .recording-interface.active {
+      display: flex;
+    }
+
+    .recording-animation {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #25D366, #075E54);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      animation: recordingPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes recordingPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+    }
+
+    .recording-icon {
+      font-size: 48px;
+      color: white;
+    }
+
+    .recording-text {
+      color: white;
+      font-size: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .recording-timer {
+      color: #25D366;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .recording-controls {
+      display: flex;
+      gap: 40px;
+    }
+
+    .recording-button {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cancel-button {
+      background: #ff4444;
+      color: white;
+    }
+
+    .send-button {
+      background: #25D366;
+      color: white;
+    }
+
+    .recording-button:hover {
+      transform: scale(1.1);
+    }
+
+    /* Input Area */
+    .input-area {
+      background: #F0F2F5;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #E0E0E0;
+    }
+
+    .input-field {
+      flex: 1;
+      background: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .mic-button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #25D366;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-button:hover {
+      background: #128C7E;
+      transform: scale(1.05);
+    }
+
+    .mic-button.recording {
+      background: #ff4444;
+      animation: micPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Instructions */
+    .instruction {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      z-index: 1001;
+      max-width: 300px;
+    }
+
+    /* Modal de éxito */
+    #successModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+    }
+
+    #successModal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Header -->
+    <div class="whatsapp-header">
+      <span class="back-arrow">←</span>
+      <div class="contact-avatar">M</div>
+      <div class="contact-info">
+        <div class="contact-name">María González</div>
+        <div class="contact-status">en línea</div>
+      </div>
+      <div class="header-icons">
+        <span>📞</span>
+        <span>📹</span>
+        <span>⋮</span>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area" id="chatArea">
+      <!-- Initial text message -->
+      <div class="message-bubble message-received">
+        <div>¡Hola! Te envío un mensaje de voz 👇</div>
+      </div>
+
+      <!-- Received voice message -->
+      <div class="message-bubble message-received">
+        <div class="voice-message" id="receivedVoiceMessage">
+          <button class="voice-play-button" id="playButton">▶</button>
+          <div class="voice-waveform" id="waveform">
+            <div class="wave-bar" style="height: 12px;"></div>
+            <div class="wave-bar" style="height: 20px;"></div>
+            <div class="wave-bar" style="height: 8px;"></div>
+            <div class="wave-bar" style="height: 24px;"></div>
+            <div class="wave-bar" style="height: 16px;"></div>
+            <div class="wave-bar" style="height: 28px;"></div>
+            <div class="wave-bar" style="height: 14px;"></div>
+            <div class="wave-bar" style="height: 18px;"></div>
+            <div class="wave-bar" style="height: 22px;"></div>
+            <div class="wave-bar" style="height: 10px;"></div>
+            <div class="wave-bar" style="height: 26px;"></div>
+            <div class="wave-bar" style="height: 12px;"></div>
+          </div>
+          <div class="voice-duration" id="voiceDuration">0:08</div>
+          <div class="voice-speed" id="speedControl">1x</div>
+        </div>
+      </div>
+
+      <!-- Instruction message -->
+      <div class="message-bubble message-received">
+        <div>Toca el botón ▶ para escuchar y cambia la velocidad. Luego graba tu respuesta con el micrófono 🎤</div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <input type="text" class="input-field" placeholder="Escribe un mensaje" readonly>
+      <button class="mic-button" id="micButton">🎤</button>
+    </div>
+
+    <!-- Recording Interface -->
+    <div class="recording-interface" id="recordingInterface">
+      <div class="recording-animation">
+        <div class="recording-icon">🎤</div>
+      </div>
+      <div class="recording-text">Grabando mensaje de voz...</div>
+      <div class="recording-timer" id="recordingTimer">0:00</div>
+      <div class="recording-controls">
+        <button class="recording-button cancel-button" id="cancelRecord">✕</button>
+        <button class="recording-button send-button" id="sendRecord">✓</button>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Instructions -->
+<div class="instruction" id="instruction">
+  Toca el mensaje de voz para reproducirlo y el micrófono para grabar
+</div>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const playButton = document.getElementById('playButton');
+  const waveform = document.getElementById('waveform');
+  const voiceDuration = document.getElementById('voiceDuration');
+  const speedControl = document.getElementById('speedControl');
+  const micButton = document.getElementById('micButton');
+  const recordingInterface = document.getElementById('recordingInterface');
+  const recordingTimer = document.getElementById('recordingTimer');
+  const cancelRecord = document.getElementById('cancelRecord');
+  const sendRecord = document.getElementById('sendRecord');
+  const chatArea = document.getElementById('chatArea');
+  const instruction = document.getElementById('instruction');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let isPlaying = false;
+  let isRecording = false;
+  let playbackSpeed = 1;
+  let recordingTime = 0;
+  let recordingInterval = null;
+  let playbackInterval = null;
+  let currentPlaybackTime = 0;
+  const maxRecordingTime = 60; // 60 segundos máximo
+  const voiceMessageDuration = 8; // 8 segundos del mensaje recibido
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE REPRODUCCIÓN
+  // ------------------------------------------------------------------
+  function setupPlayback() {
+    playButton.addEventListener('click', togglePlayback);
+    speedControl.addEventListener('click', changeSpeed);
+    waveform.addEventListener('click', seekAudio);
+  }
+
+  function togglePlayback() {
+    if (isPlaying) {
+      stopPlayback();
+    } else {
+      startPlayback();
+    }
+    
+    logEvent(isPlaying ? 'voice_message_played' : 'voice_message_paused');
+  }
+
+  function startPlayback() {
+    isPlaying = true;
+    playButton.textContent = '⏸';
+    playButton.classList.add('playing');
+    
+    // Simulate audio playback with waveform animation
+    playbackInterval = setInterval(() => {
+      currentPlaybackTime += 0.1 * playbackSpeed;
+      
+      if (currentPlaybackTime >= voiceMessageDuration) {
+        stopPlayback();
+        currentPlaybackTime = 0;
+        return;
+      }
+      
+      updateWaveformProgress();
+      updateDurationDisplay();
+    }, 100);
+    
+    // Update instruction
+    instruction.textContent = `Reproduciendo a ${playbackSpeed}x velocidad`;
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    playButton.textContent = '▶';
+    playButton.classList.remove('playing');
+    
+    if (playbackInterval) {
+      clearInterval(playbackInterval);
+      playbackInterval = null;
+    }
+    
+    resetWaveform();
+    voiceDuration.textContent = '0:08';
+    instruction.textContent = 'Ahora toca el micrófono para grabar tu mensaje';
+  }
+
+  function updateWaveformProgress() {
+    const waves = waveform.querySelectorAll('.wave-bar');
+    const progressIndex = Math.floor((currentPlaybackTime / voiceMessageDuration) * waves.length);
+    
+    waves.forEach((wave, index) => {
+      if (index <= progressIndex) {
+        wave.classList.add('active');
+      } else {
+        wave.classList.remove('active');
+      }
+    });
+  }
+
+  function resetWaveform() {
+    const waves = waveform.querySelectorAll('.wave-bar');
+    waves.forEach(wave => wave.classList.remove('active'));
+  }
+
+  function updateDurationDisplay() {
+    const remainingTime = voiceMessageDuration - currentPlaybackTime;
+    const minutes = Math.floor(remainingTime / 60);
+    const seconds = Math.floor(remainingTime % 60);
+    voiceDuration.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  function changeSpeed() {
+    const speeds = [1, 1.5, 2];
+    const currentIndex = speeds.indexOf(playbackSpeed);
+    const nextIndex = (currentIndex + 1) % speeds.length;
+    playbackSpeed = speeds[nextIndex];
+    
+    speedControl.textContent = `${playbackSpeed}x`;
+    
+    logEvent(`voice_speed_changed_${playbackSpeed}x`);
+    
+    if (isPlaying) {
+      // Restart playback with new speed
+      stopPlayback();
+      setTimeout(startPlayback, 100);
+    }
+  }
+
+  function seekAudio(e) {
+    if (!isPlaying) return;
+    
+    const rect = waveform.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const percentage = clickX / rect.width;
+    currentPlaybackTime = percentage * voiceMessageDuration;
+    
+    updateWaveformProgress();
+    updateDurationDisplay();
+    
+    logEvent('voice_message_seeked');
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD DE GRABACIÓN
+  // ------------------------------------------------------------------
+  function setupRecording() {
+    micButton.addEventListener('click', startRecording);
+    cancelRecord.addEventListener('click', cancelRecording);
+    sendRecord.addEventListener('click', sendRecording);
+  }
+
+  function startRecording() {
+    if (isRecording) return;
+    
+    isRecording = true;
+    recordingTime = 0;
+    micButton.classList.add('recording');
+    recordingInterface.classList.add('active');
+    
+    // Start recording timer
+    recordingInterval = setInterval(() => {
+      recordingTime++;
+      updateRecordingTimer();
+      
+      if (recordingTime >= maxRecordingTime) {
+        sendRecording();
+      }
+    }, 1000);
+    
+    logEvent('voice_recording_started');
+    instruction.textContent = 'Grabando... Toca ✓ para enviar o ✕ para cancelar';
+  }
+
+  function updateRecordingTimer() {
+    const minutes = Math.floor(recordingTime / 60);
+    const seconds = recordingTime % 60;
+    recordingTimer.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  function cancelRecording() {
+    stopRecording();
+    logEvent('voice_recording_cancelled');
+    instruction.textContent = 'Grabación cancelada. Toca el micrófono para intentar de nuevo';
+  }
+
+  function sendRecording() {
+    if (recordingTime < 1) {
+      // Too short, cancel
+      cancelRecording();
+      return;
+    }
+    
+    stopRecording();
+    createSentVoiceMessage();
+    logEvent(`voice_recording_sent_duration_${recordingTime}s`);
+    instruction.textContent = '¡Perfecto! Has enviado tu mensaje de voz';
+    mostrarSuccess();
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    micButton.classList.remove('recording');
+    recordingInterface.classList.remove('active');
+    
+    if (recordingInterval) {
+      clearInterval(recordingInterval);
+      recordingInterval = null;
+    }
+    
+    recordingTime = 0;
+    recordingTimer.textContent = '0:00';
+  }
+
+  function createSentVoiceMessage() {
+    const sentMessage = document.createElement('div');
+    sentMessage.className = 'message-bubble message-sent';
+    
+    const duration = Math.max(recordingTime, 1);
+    const minutes = Math.floor(duration / 60);
+    const seconds = duration % 60;
+    const durationText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    sentMessage.innerHTML = `
+      <div class="voice-message">
+        <button class="voice-play-button">▶</button>
+        <div class="voice-waveform">
+          ${generateRandomWaveform()}
+        </div>
+        <div class="voice-duration">${durationText}</div>
+      </div>
+    `;
+    
+    chatArea.appendChild(sentMessage);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    
+    // Add response message
+    setTimeout(() => {
+      const responseMessage = document.createElement('div');
+      responseMessage.className = 'message-bubble message-received';
+      responseMessage.innerHTML = '<div>¡Excelente! Has aprendido a enviar mensajes de voz 🎉</div>';
+      chatArea.appendChild(responseMessage);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 1500);
+  }
+
+  function generateRandomWaveform() {
+    let waveformHtml = '';
+    for (let i = 0; i < 12; i++) {
+      const height = Math.floor(Math.random() * 20) + 8;
+      waveformHtml += `<div class="wave-bar" style="height: ${height}px;"></div>`;
+    }
+    return waveformHtml;
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIÓN DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'activityCompleted',
+      activityId: 13,
+      attempts: 1,
+      timeSpent: 30
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    setupPlayback();
+    setupRecording();
+    logEvent('whatsapp_voice_simulator_loaded');
+    
+    // Hide instruction after 5 seconds
+    setTimeout(() => {
+      instruction.style.opacity = '0';
+      setTimeout(() => {
+        instruction.style.display = 'none';
+      }, 500);
+    }, 5000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

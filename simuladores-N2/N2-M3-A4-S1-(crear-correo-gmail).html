@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Creación de Cuenta Gmail</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 18px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #fff;
+      position: relative;
+    }
+
+    /* Google Interface */
+    .google-interface {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      overflow-y: auto;
+    }
+
+    /* Browser Bar */
+    .browser-bar {
+      background: #f8f9fa;
+      padding: 8px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 12px;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .url-bar {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 24px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: #3c4043;
+    }
+
+    /* Google Header */
+    .google-header {
+      text-align: center;
+      padding: 32px 24px 24px;
+    }
+
+    .google-logo {
+      font-size: 32px;
+      font-weight: 400;
+      color: #4285f4;
+      margin-bottom: 8px;
+    }
+
+    .google-logo .g { color: #4285f4; }
+    .google-logo .o1 { color: #ea4335; }
+    .google-logo .o2 { color: #fbbc05; }
+    .google-logo .g2 { color: #4285f4; }
+    .google-logo .l { color: #34a853; }
+    .google-logo .e { color: #ea4335; }
+
+    .account-creation-title {
+      font-size: 20px;
+      color: #202124;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .account-subtitle {
+      font-size: 14px;
+      color: #5f6368;
+      margin-bottom: 24px;
+    }
+
+    /* Form Container */
+    .form-container {
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    /* Steps */
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-header {
+      margin-bottom: 24px;
+    }
+
+    .step-title {
+      font-size: 18px;
+      color: #202124;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .step-description {
+      font-size: 13px;
+      color: #5f6368;
+      line-height: 1.4;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      color: #202124;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #202124;
+      background: #fff;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 1px #1a73e8;
+    }
+
+    .form-input.error {
+      border-color: #d93025;
+    }
+
+    .form-input.success {
+      border-color: #137333;
+    }
+
+    /* Username availability */
+    .username-container {
+      position: relative;
+    }
+
+    .username-suffix {
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      color: #5f6368;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .username-input {
+      padding-right: 100px;
+    }
+
+    .availability-message {
+      font-size: 12px;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .availability-message.available {
+      color: #137333;
+    }
+
+    .availability-message.unavailable {
+      color: #d93025;
+    }
+
+    .availability-message.checking {
+      color: #1a73e8;
+    }
+
+    /* Password Strength */
+    .password-container {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      color: #5f6368;
+      cursor: pointer;
+      font-size: 12px;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .password-strength {
+      margin-top: 12px;
+    }
+
+    .strength-label {
+      font-size: 12px;
+      color: #202124;
+      margin-bottom: 6px;
+    }
+
+    .strength-bar {
+      height: 4px;
+      background: #e8eaed;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      transition: width 0.3s, background-color 0.3s;
+      border-radius: 2px;
+    }
+
+    .strength-fill.weak {
+      background: #d93025;
+      width: 25%;
+    }
+
+    .strength-fill.fair {
+      background: #f9ab00;
+      width: 50%;
+    }
+
+    .strength-fill.good {
+      background: #1a73e8;
+      width: 75%;
+    }
+
+    .strength-fill.strong {
+      background: #137333;
+      width: 100%;
+    }
+
+    .strength-requirements {
+      font-size: 11px;
+      color: #5f6368;
+    }
+
+    .requirement {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .requirement-icon {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .requirement-icon.pending {
+      background: #dadce0;
+    }
+
+    .requirement-icon.met {
+      background: #137333;
+    }
+
+    /* Phone Input */
+    .phone-container {
+      display: flex;
+      gap: 8px;
+    }
+
+    .country-code {
+      width: 80px;
+      padding: 12px 8px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 14px;
+      text-align: center;
+      background: #f8f9fa;
+    }
+
+    .phone-input {
+      flex: 1;
+    }
+
+    /* Verification Code */
+    .verification-code {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    .code-digit {
+      width: 40px;
+      height: 48px;
+      border: 2px solid #dadce0;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .code-digit:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+
+    /* Buttons */
+    .button-container {
+      padding: 24px;
+      border-top: 1px solid #e8eaed;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1765cc;
+    }
+
+    .btn-primary:disabled {
+      background: #dadce0;
+      color: #9aa0a6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #1a73e8;
+      border: 1px solid #dadce0;
+    }
+
+    .btn-secondary:hover {
+      background: #f8f9fa;
+    }
+
+    /* Instructions */
+    .instruction-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      z-index: 5;
+      transition: opacity 0.3s;
+    }
+
+    .instruction-overlay.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Success Screen */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .success-screen.active {
+      display: block;
+    }
+
+    .success-icon {
+      font-size: 64px;
+      color: #137333;
+      margin-bottom: 24px;
+    }
+
+    .success-title {
+      font-size: 24px;
+      color: #202124;
+      font-weight: 400;
+      margin-bottom: 16px;
+    }
+
+    .success-message {
+      font-size: 14px;
+      color: #5f6368;
+      line-height: 1.4;
+    }
+
+    .created-email {
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 24px 0;
+      font-size: 16px;
+      color: #1a73e8;
+      font-weight: 500;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Power Button */
+    .power-button {
+      position: absolute;
+      right: -8px;
+      top: 170px;
+      width: 10px;
+      height: 50px;
+      background-color: #2C2C2C;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      border: 1px solid #1A1A1A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .power-button:active {
+      background-color: #404040;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Modal de éxito */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .modal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .modal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal button:hover {
+      background-color: #005c26;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="topBarTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>75%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      <!-- Instrucciones superiores -->
+      <div class="instruction-overlay" id="instructionOverlay">
+        Paso 1: Escribe un nombre de usuario para tu cuenta de Gmail
+      </div>
+
+      <!-- Google Interface -->
+      <div class="google-interface">
+        <!-- Browser Bar -->
+        <div class="browser-bar">
+          <span>🔒</span>
+          <div class="url-bar">accounts.google.com/signup</div>
+        </div>
+
+        <!-- Google Header -->
+        <div class="google-header">
+          <div class="google-logo">
+            <span class="g">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+          </div>
+          <div class="account-creation-title">Crear tu cuenta de Google</div>
+          <div class="account-subtitle">Para continuar con Gmail</div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+          <!-- Step 1: Username -->
+          <div class="step active" id="step1">
+            <div class="step-header">
+              <div class="step-title">Elige tu nombre de usuario</div>
+              <div class="step-description">Este será tu nombre de usuario para Gmail. Puedes usar letras, números y puntos.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="username">Nombre de usuario</label>
+              <div class="username-container">
+                <input type="text" class="form-input username-input" id="username" placeholder="nombre.usuario">
+                <span class="username-suffix">@gmail.com</span>
+              </div>
+              <div class="availability-message" id="availabilityMessage"></div>
+            </div>
+          </div>
+
+          <!-- Step 2: Password -->
+          <div class="step" id="step2">
+            <div class="step-header">
+              <div class="step-title">Crea una contraseña segura</div>
+              <div class="step-description">Tu contraseña debe tener al menos 8 caracteres e incluir una combinación de letras, números y símbolos.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Contraseña</label>
+              <div class="password-container">
+                <input type="password" class="form-input" id="password" placeholder="Crear contraseña">
+                <button type="button" class="password-toggle" id="passwordToggle">👁️</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirmar contraseña</label>
+              <div class="password-container">
+                <input type="password" class="form-input" id="confirmPassword" placeholder="Confirmar contraseña">
+              </div>
+            </div>
+
+            <div class="password-strength">
+              <div class="strength-label">Seguridad de la contraseña:</div>
+              <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <div class="strength-requirements">
+                <div class="requirement">
+                  <div class="requirement-icon pending" id="lengthIcon">✓</div>
+                  <span>Al menos 8 caracteres</span>
+                </div>
+                <div class="requirement">
+                  <div class="requirement-icon pending" id="upperIcon">✓</div>
+                  <span>Una letra mayúscula</span>
+                </div>
+                <div class="requirement">
+                  <div class="requirement-icon pending" id="numberIcon">✓</div>
+                  <span>Un número</span>
+                </div>
+                <div class="requirement">
+                  <div class="requirement-icon pending" id="symbolIcon">✓</div>
+                  <span>Un símbolo especial</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Phone -->
+          <div class="step" id="step3">
+            <div class="step-header">
+              <div class="step-title">Verifica tu número de teléfono</div>
+              <div class="step-description">Te enviaremos un código de verificación para confirmar tu identidad.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Número de teléfono</label>
+              <div class="phone-container">
+                <input type="text" class="country-code" value="+52" readonly>
+                <input type="tel" class="form-input phone-input" id="phoneNumber" placeholder="55 1234 5678">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Verification -->
+          <div class="step" id="step4">
+            <div class="step-header">
+              <div class="step-title">Ingresa el código de verificación</div>
+              <div class="step-description">Enviamos un código de 6 dígitos al número <span id="verificationPhone"></span></div>
+            </div>
+
+            <div class="verification-code">
+              <input type="text" class="code-digit" maxlength="1" id="digit1">
+              <input type="text" class="code-digit" maxlength="1" id="digit2">
+              <input type="text" class="code-digit" maxlength="1" id="digit3">
+              <input type="text" class="code-digit" maxlength="1" id="digit4">
+              <input type="text" class="code-digit" maxlength="1" id="digit5">
+              <input type="text" class="code-digit" maxlength="1" id="digit6">
+            </div>
+
+            <div style="text-align: center; margin-top: 16px;">
+              <button type="button" class="btn-secondary" id="resendCode">Reenviar código</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="success-screen" id="successScreen">
+          <div class="success-icon">✅</div>
+          <div class="success-title">¡Cuenta creada exitosamente!</div>
+          <div class="success-message">
+            Tu cuenta de Gmail ha sido creada. Ya puedes empezar a usar todos los servicios de Google.
+          </div>
+          <div class="created-email" id="createdEmail"></div>
+        </div>
+
+        <!-- Button Container -->
+        <div class="button-container" id="buttonContainer">
+          <button type="button" class="btn-secondary" id="backBtn" style="display: none;">Atrás</button>
+          <button type="button" class="btn-primary" id="nextBtn" disabled>Siguiente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+
+  <div class="power-button" id="powerButton" title="Botón de encendido">⏻</div>
+</div>
+
+<script>
+  let currentStep = 1;
+  let formData = {
+    username: '',
+    password: '',
+    phone: ''
+  };
+
+  // Referencias a elementos
+  const instructionOverlay = document.getElementById('instructionOverlay');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+  const phoneInput = document.getElementById('phoneNumber');
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  const availabilityMessage = document.getElementById('availabilityMessage');
+  const strengthFill = document.getElementById('strengthFill');
+  const passwordToggle = document.getElementById('passwordToggle');
+
+  // Función para actualizar instrucciones
+  function updateInstructions(step) {
+    switch (step) {
+      case 1:
+        instructionOverlay.textContent = 'Paso 1: Escribe un nombre de usuario para tu cuenta de Gmail';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 2:
+        instructionOverlay.textContent = 'Paso 2: Crea una contraseña segura con mayúsculas, números y símbolos';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 3:
+        instructionOverlay.textContent = 'Paso 3: Ingresa tu número de teléfono para verificación';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 4:
+        instructionOverlay.textContent = 'Paso 4: Ingresa el código de verificación que se envió a tu teléfono';
+        instructionOverlay.classList.remove('hide');
+        break;
+      case 5:
+        instructionOverlay.textContent = '¡Perfecto! Has creado exitosamente tu cuenta de Gmail';
+        instructionOverlay.classList.remove('hide');
+        setTimeout(() => {
+          instructionOverlay.classList.add('hide');
+        }, 3000);
+        break;
+      default:
+        instructionOverlay.classList.add('hide');
+    }
+  }
+
+  // Función para cambiar de paso
+  function goToStep(step) {
+    // Ocultar paso actual
+    document.querySelector(`.step.active`).classList.remove('active');
+    
+    // Mostrar nuevo paso
+    document.getElementById(`step${step}`).classList.add('active');
+    
+    currentStep = step;
+    updateInstructions(step);
+    
+    // Actualizar botones
+    if (step === 1) {
+      backBtn.style.display = 'none';
+    } else {
+      backBtn.style.display = 'block';
+    }
+    
+    // Validar paso actual
+    validateCurrentStep();
+  }
+
+  // Validación de nombre de usuario
+  function validateUsername() {
+    const username = usernameInput.value.trim();
+    if (username.length === 0) {
+      availabilityMessage.textContent = '';
+      availabilityMessage.className = 'availability-message';
+      return false;
+    }
+    
+    if (username.length < 3) {
+      availabilityMessage.textContent = 'El nombre de usuario debe tener al menos 3 caracteres';
+      availabilityMessage.className = 'availability-message unavailable';
+      return false;
+    }
+    
+    if (!/^[a-zA-Z0-9.]+$/.test(username)) {
+      availabilityMessage.textContent = 'Solo se permiten letras, números y puntos';
+      availabilityMessage.className = 'availability-message unavailable';
+      return false;
+    }
+    
+    // Simular verificación de disponibilidad
+    availabilityMessage.textContent = 'Verificando disponibilidad...';
+    availabilityMessage.className = 'availability-message checking';
+    
+    setTimeout(() => {
+      const isAvailable = !['admin', 'test', 'user', 'google'].includes(username.toLowerCase());
+      if (isAvailable) {
+        availabilityMessage.textContent = `${username}@gmail.com está disponible`;
+        availabilityMessage.className = 'availability-message available';
+        usernameInput.classList.remove('error');
+        usernameInput.classList.add('success');
+        formData.username = username;
+        validateCurrentStep();
+      } else {
+        availabilityMessage.textContent = 'Este nombre de usuario no está disponible';
+        availabilityMessage.className = 'availability-message unavailable';
+        usernameInput.classList.add('error');
+        usernameInput.classList.remove('success');
+      }
+    }, 1000);
+    
+    return false; // Temporalmente false hasta que se complete la validación
+  }
+
+  // Validación de contraseña
+  function validatePassword() {
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    // Verificar requisitos
+    const hasLength = password.length >= 8;
+    const hasUpper = /[A-Z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    // Actualizar iconos de requisitos
+    document.getElementById('lengthIcon').className = `requirement-icon ${hasLength ? 'met' : 'pending'}`;
+    document.getElementById('upperIcon').className = `requirement-icon ${hasUpper ? 'met' : 'pending'}`;
+    document.getElementById('numberIcon').className = `requirement-icon ${hasNumber ? 'met' : 'pending'}`;
+    document.getElementById('symbolIcon').className = `requirement-icon ${hasSymbol ? 'met' : 'pending'}`;
+    
+    // Calcular fuerza de contraseña
+    let strength = 0;
+    if (hasLength) strength++;
+    if (hasUpper) strength++;
+    if (hasNumber) strength++;
+    if (hasSymbol) strength++;
+    
+    // Actualizar barra de fuerza
+    const strengthClasses = ['', 'weak', 'fair', 'good', 'strong'];
+    strengthFill.className = `strength-fill ${strengthClasses[strength]}`;
+    
+    // Validar coincidencia de contraseñas
+    const passwordsMatch = password === confirmPassword && password.length > 0;
+    
+    if (confirmPassword.length > 0) {
+      if (passwordsMatch) {
+        confirmPasswordInput.classList.remove('error');
+        confirmPasswordInput.classList.add('success');
+      } else {
+        confirmPasswordInput.classList.add('error');
+        confirmPasswordInput.classList.remove('success');
+      }
+    }
+    
+    const isValid = strength === 4 && passwordsMatch;
+    if (isValid) {
+      formData.password = password;
+    }
+    
+    return isValid;
+  }
+
+  // Validación de teléfono
+  function validatePhone() {
+    const phone = phoneInput.value.replace(/\s+/g, '');
+    const isValid = /^\d{10}$/.test(phone);
+    
+    if (isValid) {
+      phoneInput.classList.remove('error');
+      phoneInput.classList.add('success');
+      formData.phone = phone;
+    } else if (phone.length > 0) {
+      phoneInput.classList.add('error');
+      phoneInput.classList.remove('success');
+    }
+    
+    return isValid;
+  }
+
+  // Validación del paso actual
+  function validateCurrentStep() {
+    let isValid = false;
+    
+    switch (currentStep) {
+      case 1:
+        isValid = formData.username.length > 0 && availabilityMessage.classList.contains('available');
+        break;
+      case 2:
+        isValid = validatePassword();
+        break;
+      case 3:
+        isValid = validatePhone();
+        break;
+      case 4:
+        // Verificar que todos los dígitos estén llenos
+        const digits = document.querySelectorAll('.code-digit');
+        isValid = Array.from(digits).every(digit => digit.value.length === 1);
+        break;
+    }
+    
+    nextBtn.disabled = !isValid;
+  }
+
+  // Event listeners
+  usernameInput.addEventListener('input', validateUsername);
+  passwordInput.addEventListener('input', () => {
+    validatePassword();
+    validateCurrentStep();
+  });
+  confirmPasswordInput.addEventListener('input', () => {
+    validatePassword();
+    validateCurrentStep();
+  });
+  phoneInput.addEventListener('input', validateCurrentStep);
+
+  // Toggle de contraseña
+  passwordToggle.addEventListener('click', () => {
+    const type = passwordInput.type === 'password' ? 'text' : 'password';
+    passwordInput.type = type;
+    passwordToggle.textContent = type === 'password' ? '👁️' : '🙈';
+  });
+
+  // Navegación entre pasos
+  nextBtn.addEventListener('click', () => {
+    if (currentStep < 4) {
+      if (currentStep === 3) {
+        // Mostrar número de teléfono en el paso de verificación
+        document.getElementById('verificationPhone').textContent = `+52 ${formData.phone}`;
+      }
+      goToStep(currentStep + 1);
+    } else {
+      // Mostrar pantalla de éxito
+      document.querySelector('.form-container').style.display = 'none';
+      document.getElementById('buttonContainer').style.display = 'none';
+      document.getElementById('successScreen').classList.add('active');
+      document.getElementById('createdEmail').textContent = `${formData.username}@gmail.com`;
+      updateInstructions(5);
+      
+      // Mostrar modal de éxito después de un momento
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 3000);
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep > 1) {
+      goToStep(currentStep - 1);
+    }
+  });
+
+  // Código de verificación
+  document.querySelectorAll('.code-digit').forEach((digit, index) => {
+    digit.addEventListener('input', (e) => {
+      if (e.target.value.length === 1 && index < 5) {
+        document.getElementById(`digit${index + 2}`).focus();
+      }
+      validateCurrentStep();
+    });
+    
+    digit.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+        document.getElementById(`digit${index}`).focus();
+      }
+    });
+  });
+
+  // Reenviar código
+  document.getElementById('resendCode').addEventListener('click', () => {
+    alert('Código reenviado a tu teléfono');
+  });
+
+  // Formatear número de teléfono
+  phoneInput.addEventListener('input', (e) => {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 10) {
+      if (value.length >= 6) {
+        value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '$1 $2 $3').trim();
+      } else if (value.length >= 2) {
+        value = value.replace(/(\d{2})(\d{0,4})/, '$1 $2').trim();
+      }
+      e.target.value = value;
+    }
+  });
+
+  // Actualizar hora
+  function updateDateTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    const topBarTime = document.getElementById('topBarTime');
+    if (topBarTime) topBarTime.textContent = timeString;
+  }
+
+  // Inicializar
+  updateInstructions(1);
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+  
+  // ------------------------------------------------------------------
+  //  SISTEMA DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has creado tu cuenta de Gmail correctamente",
+    "¡Perfecto! Ya tienes tu propia cuenta de Gmail", 
+    "¡Muy bien! Sabes cómo crear cuentas de email"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    
+    // Emitir mensaje de finalización al host
+    window.parent.postMessage({ 
+      type: 'simulator_completed', 
+      status: 'success',
+      activityId: 26
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+</script>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <div>
+    <h3 id="successMessage"></h3>
+    <button onclick="cerrarSuccess()">Continuar</button>
+  </div>
+</div>
+
+</body>
+</html>

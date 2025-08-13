@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador WhatsApp - Notificaciones</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 10;
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 18px;
+    }
+
+    .notification-icon {
+      font-size: 8px;
+      animation: notificationBlink 2s ease-in-out infinite;
+    }
+
+    @keyframes notificationBlink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Notification Panel */
+    .notification-panel {
+      position: absolute;
+      top: -300px;
+      left: 0;
+      right: 0;
+      height: 300px;
+      background: rgba(0,0,0,0.95);
+      backdrop-filter: blur(20px);
+      z-index: 1000;
+      transition: top 0.3s ease;
+      padding: 20px;
+      color: white;
+    }
+
+    .notification-panel.visible {
+      top: 24px;
+    }
+
+    .notification-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .notification-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .notification-item:hover {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.02);
+    }
+
+    .notification-app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-app-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .notification-text {
+      font-size: 12px;
+      opacity: 0.8;
+      line-height: 1.3;
+    }
+
+    .notification-time {
+      font-size: 10px;
+      opacity: 0.6;
+    }
+
+    /* Screen Area - matching encender-apagar style */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: black;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Android Wallpaper Time Widget */
+    .wallpaper-time {
+      text-align: center;
+      color: white;
+      margin: 60px 0 40px 0;
+      padding: 0 20px;
+    }
+
+    .time-large {
+      font-size: 64px;
+      font-weight: 100;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      letter-spacing: -2px;
+    }
+
+    .date-small {
+      font-size: 18px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    /* Android Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 0 24px;
+      margin-bottom: 20px;
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon:active {
+      transform: scale(0.95);
+    }
+
+    /* App Icon Styles - Android Material Design */
+    .whatsapp-icon {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    }
+
+    .chrome-icon {
+      background: linear-gradient(135deg, #4285F4 0%, #1565C0 100%);
+    }
+
+    .camera-icon {
+      background: linear-gradient(135deg, #FF5722 0%, #D84315 100%);
+    }
+
+    .settings-icon {
+      background: linear-gradient(135deg, #607D8B 0%, #37474F 100%);
+    }
+
+    .phone-icon {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+
+    .messages-icon {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+    }
+
+    .gallery-icon {
+      background: linear-gradient(135deg, #E91E63 0%, #AD1457 100%);
+    }
+
+    .calculator-icon {
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #FF4444;
+      color: white;
+      border-radius: 10px;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* WhatsApp Chat List */
+    .whatsapp-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .whatsapp-screen.active {
+      transform: translateX(0);
+    }
+
+    .whatsapp-header {
+      background: #075E54;
+      padding: 16px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-button {
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .whatsapp-title {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      font-size: 18px;
+    }
+
+    .header-icons span {
+      cursor: pointer;
+    }
+
+    .chat-list {
+      flex: 1;
+      background: white;
+      overflow-y: auto;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      position: relative;
+    }
+
+    .chat-item:hover {
+      background: #f5f5f5;
+    }
+
+    .chat-item.has-new-messages {
+      background: #f0f8ff;
+    }
+
+    .chat-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+
+    .avatar-maria { background: linear-gradient(135deg, #E91E63, #C2185B); }
+    .avatar-juan { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .avatar-ana { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .avatar-pedro { background: linear-gradient(135deg, #4CAF50, #45a049); }
+
+    .chat-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .chat-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .chat-time {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .chat-time.new-message {
+      color: #25D366;
+      font-weight: bold;
+    }
+
+    .chat-preview {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-last-message {
+      font-size: 14px;
+      color: #666;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .chat-unread-badge {
+      background: #25D366;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      margin-left: 8px;
+      animation: newMessagePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes newMessagePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+    }
+
+    /* Android Dock */
+    .android-dock {
+      height: 80px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .dock-app {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .dock-app:hover {
+      transform: scale(1.1);
+    }
+
+    .dock-app:active {
+      transform: scale(0.95);
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Instructions */
+    .instruction {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      z-index: 1001;
+      max-width: 280px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+
+    .success-message {
+      background: #25D366;
+      animation: successPulse 0.5s ease;
+    }
+
+    @keyframes successPulse {
+      0% { transform: translateX(-50%) scale(0.8); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Swipe indicator */
+    .swipe-indicator {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 12px;
+      opacity: 0.7;
+      animation: swipeHint 2s ease-in-out infinite;
+      z-index: 100;
+    }
+
+    @keyframes swipeHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    /* Highlight effects */
+    .highlight {
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.8) !important;
+      animation: highlightPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+      50% { box-shadow: 0 0 30px rgba(255, 215, 0, 1); }
+    }
+
+    /* Modal de éxito */
+    #successModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #successModal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+    }
+
+    #successModal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar" id="statusBar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <span class="notification-icon">💬</span>
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swipe indicator -->
+    <div class="swipe-indicator" id="swipeIndicator">↓ Desliza hacia abajo</div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+      <div class="notification-header">
+        <span>Notificaciones</span>
+        <span style="font-size: 14px; opacity: 0.7;">Ahora</span>
+      </div>
+      <div class="notification-item" id="whatsappNotification">
+        <div class="notification-app-icon">💬</div>
+        <div class="notification-content">
+          <div class="notification-app-name">WhatsApp</div>
+          <div class="notification-text">María: Hola, ¿cómo estás?<br>+2 mensajes más</div>
+        </div>
+        <div class="notification-time">hace 2 min</div>
+      </div>
+    </div>
+
+    <!-- Screen Area -->
+    <div class="screen-area" id="screenArea">
+      <!-- Android Home Screen -->
+      <div class="android-home" id="androidHome">
+        <div class="wallpaper-time">
+          <div class="time-large">12:34</div>
+          <div class="date-small">Lunes, 28 de Julio</div>
+        </div>
+
+        <div class="apps-grid">
+          <div class="app-icon whatsapp-icon" id="whatsappIcon">
+            💬
+            <div class="notification-badge" id="whatsappBadge">3</div>
+          </div>
+          <div class="app-icon chrome-icon">🌐</div>
+          <div class="app-icon camera-icon">📷</div>
+          <div class="app-icon settings-icon">⚙️</div>
+          <div class="app-icon phone-icon">📞</div>
+          <div class="app-icon messages-icon">💬</div>
+          <div class="app-icon gallery-icon">🖼️</div>
+          <div class="app-icon calculator-icon">🔢</div>
+        </div>
+
+        <!-- Android Dock -->
+        <div class="android-dock">
+          <div class="dock-app whatsapp-icon" id="whatsappIconDock">
+            💬
+            <div class="notification-badge" id="whatsappBadgeDock">3</div>
+          </div>
+          <div class="dock-app phone-icon">📞</div>
+          <div class="dock-app messages-icon">💬</div>
+          <div class="dock-app camera-icon">📷</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Screen -->
+    <div class="whatsapp-screen" id="whatsappScreen">
+      <div class="whatsapp-header">
+        <div class="header-left">
+          <span class="back-button" id="backButton">←</span>
+          <span class="whatsapp-title">WhatsApp</span>
+        </div>
+        <div class="header-icons">
+          <span>🔍</span>
+          <span>⋮</span>
+        </div>
+      </div>
+
+      <div class="chat-list">
+        <div class="chat-item has-new-messages" id="mariaChat">
+          <div class="chat-avatar avatar-maria">M</div>
+          <div class="chat-content">
+            <div class="chat-header">
+              <div class="chat-name">María González</div>
+              <div class="chat-time new-message">12:32</div>
+            </div>
+            <div class="chat-preview">
+              <div class="chat-last-message">Hola, ¿cómo estás? 👋</div>
+              <div class="chat-unread-badge">2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-item" id="juanChat">
+          <div class="chat-avatar avatar-juan">J</div>
+          <div class="chat-content">
+            <div class="chat-header">
+              <div class="chat-name">Juan Pérez</div>
+              <div class="chat-time">11:45</div>
+            </div>
+            <div class="chat-preview">
+              <div class="chat-last-message">Perfecto, nos vemos mañana</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-item has-new-messages" id="anaChat">
+          <div class="chat-avatar avatar-ana">A</div>
+          <div class="chat-content">
+            <div class="chat-header">
+              <div class="chat-name">Ana Rodríguez</div>
+              <div class="chat-time new-message">10:20</div>
+            </div>
+            <div class="chat-preview">
+              <div class="chat-last-message">¿Recibiste el documento?</div>
+              <div class="chat-unread-badge">1</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-item" id="pedroChat">
+          <div class="chat-avatar avatar-pedro">P</div>
+          <div class="chat-content">
+            <div class="chat-header">
+              <div class="chat-name">Pedro López</div>
+              <div class="chat-time">Ayer</div>
+            </div>
+            <div class="chat-preview">
+              <div class="chat-last-message">Gracias por tu ayuda</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Instructions -->
+<div class="instruction" id="instruction">
+  Paso 1: Identifica el ícono de WhatsApp con el número "3" y tócalo
+</div>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <h3 id="successMessage"></h3>
+  <button onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const statusBar = document.getElementById('statusBar');
+  const swipeIndicator = document.getElementById('swipeIndicator');
+  const notificationPanel = document.getElementById('notificationPanel');
+  const whatsappNotification = document.getElementById('whatsappNotification');
+  const screenArea = document.getElementById('screenArea');
+  const androidHome = document.getElementById('androidHome');
+  const whatsappIcon = document.getElementById('whatsappIcon');
+  const whatsappBadge = document.getElementById('whatsappBadge');
+  const whatsappScreen = document.getElementById('whatsappScreen');
+  const backButton = document.getElementById('backButton');
+  const mariaChat = document.getElementById('mariaChat');
+  const anaChat = document.getElementById('anaChat');
+  const instruction = document.getElementById('instruction');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let currentStep = 1;
+  let isNotificationPanelOpen = false;
+  let isWhatsAppOpen = false;
+  let startY = 0;
+  let currentY = 0;
+  let isDragging = false;
+
+  // ------------------------------------------------------------------
+  //  PASO 1: IDENTIFICAR ÍCONO CON NOTIFICACIÓN
+  // ------------------------------------------------------------------
+  function setupIconIdentification() {
+    // Highlight WhatsApp icon
+    setTimeout(() => {
+      whatsappIcon.classList.add('highlight');
+    }, 2000);
+
+    whatsappIcon.addEventListener('click', function() {
+      if (currentStep === 1) {
+        // Success - identified WhatsApp icon
+        whatsappIcon.classList.remove('highlight');
+        whatsappBadge.style.display = 'none';
+        
+        updateInstruction('¡Correcto! Ahora desliza la barra superior hacia abajo para ver las notificaciones', true);
+        
+        currentStep = 2;
+        setTimeout(setupNotificationSwipe, 1000);
+        
+        logEvent('whatsapp_icon_identified');
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 2: DESLIZAR BARRA DE NOTIFICACIONES
+  // ------------------------------------------------------------------
+  function setupNotificationSwipe() {
+    swipeIndicator.style.display = 'block';
+    
+    // Add swipe area that covers more of the top part
+    const swipeArea = document.querySelector('.phone');
+    
+    // Touch events with better handling
+    swipeArea.addEventListener('touchstart', handleTouchStart, { passive: false });
+    swipeArea.addEventListener('touchmove', handleTouchMove, { passive: false });
+    swipeArea.addEventListener('touchend', handleTouchEnd, { passive: false });
+    
+    // Mouse events for desktop testing - on entire phone area
+    swipeArea.addEventListener('mousedown', handleMouseStart);
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseEnd);
+
+    // Setup WhatsApp notification click handler
+    setupWhatsAppOpen();
+  }
+
+  function handleTouchStart(e) {
+    // Only start drag if touch is in top 100px of screen
+    const phoneRect = document.querySelector('.phone').getBoundingClientRect();
+    const relativeY = e.touches[0].clientY - phoneRect.top;
+    if (relativeY > 100) return;
+    
+    startY = e.touches[0].clientY;
+    isDragging = true;
+    e.preventDefault();
+  }
+
+  function handleTouchMove(e) {
+    if (!isDragging) return;
+    
+    currentY = e.touches[0].clientY;
+    const deltaY = currentY - startY;
+    
+    if (deltaY > 0 && deltaY < 300) {
+      notificationPanel.style.top = (24 - 300 + deltaY) + 'px';
+    }
+    
+    e.preventDefault();
+  }
+
+  function handleTouchEnd(e) {
+    if (!isDragging) return;
+    
+    const deltaY = currentY - startY;
+    
+    if (deltaY > 100) {
+      showNotificationPanel();
+    } else {
+      hideNotificationPanel();
+    }
+    
+    isDragging = false;
+  }
+
+  function handleMouseStart(e) {
+    // Only start drag if mouse is in top 100px of phone area
+    const phoneRect = document.querySelector('.phone').getBoundingClientRect();
+    const relativeY = e.clientY - phoneRect.top;
+    if (relativeY > 100) return;
+    
+    startY = e.clientY;
+    isDragging = true;
+    e.preventDefault();
+  }
+
+  function handleMouseMove(e) {
+    if (!isDragging) return;
+    
+    currentY = e.clientY;
+    const deltaY = currentY - startY;
+    
+    if (deltaY > 0 && deltaY < 300) {
+      notificationPanel.style.top = (24 - 300 + deltaY) + 'px';
+    }
+  }
+
+  function handleMouseEnd(e) {
+    if (!isDragging) return;
+    
+    const deltaY = currentY - startY;
+    
+    if (deltaY > 100) {
+      showNotificationPanel();
+    } else {
+      hideNotificationPanel();
+    }
+    
+    isDragging = false;
+  }
+
+  function showNotificationPanel() {
+    notificationPanel.classList.add('visible');
+    notificationPanel.style.top = '24px';
+    isNotificationPanelOpen = true;
+    swipeIndicator.style.display = 'none';
+    
+    if (currentStep === 2) {
+      updateInstruction('¡Perfecto! Puedes ver la notificación de WhatsApp. Tócala para continuar', true);
+      
+      // Highlight the WhatsApp notification
+      setTimeout(() => {
+        whatsappNotification.classList.add('highlight');
+      }, 500);
+      
+      currentStep = 3;
+      logEvent('notification_panel_opened');
+    }
+  }
+
+  function hideNotificationPanel() {
+    notificationPanel.style.top = '-300px';
+  }
+
+  function closeNotificationPanel() {
+    notificationPanel.classList.remove('visible');
+    hideNotificationPanel();
+    isNotificationPanelOpen = false;
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 3: TOCAR NOTIFICACIÓN DE WHATSAPP
+  // ------------------------------------------------------------------
+  function setupWhatsAppOpen() {
+    whatsappNotification.addEventListener('click', function() {
+      if (currentStep === 3) {
+        whatsappNotification.classList.remove('highlight');
+        closeNotificationPanel();
+        
+        // Open WhatsApp
+        setTimeout(() => {
+          whatsappScreen.classList.add('active');
+          isWhatsAppOpen = true;
+          
+          updateInstruction('¡Excelente! Ahora toca el chat que tiene mensajes nuevos (con el círculo verde)', true);
+          
+          // Highlight chats with new messages
+          setTimeout(() => {
+            mariaChat.classList.add('highlight');
+            anaChat.classList.add('highlight');
+          }, 500);
+          
+          currentStep = 4;
+          setupChatSelection();
+          
+          logEvent('whatsapp_opened_from_notification');
+        }, 300);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  PASO 4: SELECCIONAR CHAT CON MENSAJES NUEVOS
+  // ------------------------------------------------------------------
+  function setupChatSelection() {
+    const chatsWithMessages = [mariaChat, anaChat];
+    
+    chatsWithMessages.forEach(chat => {
+      chat.addEventListener('click', function() {
+        if (currentStep === 4) {
+          // Success - selected chat with new messages
+          mariaChat.classList.remove('highlight');
+          anaChat.classList.remove('highlight');
+          
+          // Remove unread badges
+          const badges = document.querySelectorAll('.chat-unread-badge');
+          badges.forEach(badge => {
+            badge.style.opacity = '0';
+            setTimeout(() => badge.remove(), 300);
+          });
+          
+          // Remove new message styling
+          document.querySelectorAll('.has-new-messages').forEach(item => {
+            item.classList.remove('has-new-messages');
+          });
+          
+          updateInstruction('¡Perfecto! Has aprendido a identificar y gestionar las notificaciones de WhatsApp 🎉', true);
+          
+          currentStep = 5;
+          logEvent('chat_with_new_messages_selected');
+          mostrarSuccess();
+          
+          // Show completion message
+          setTimeout(() => {
+            updateInstruction('Simulación completada. Has dominado las notificaciones de WhatsApp ✅', true);
+          }, 3000);
+        }
+      });
+    });
+
+    // Handle back button
+    backButton.addEventListener('click', function() {
+      whatsappScreen.classList.remove('active');
+      isWhatsAppOpen = false;
+      
+      if (currentStep === 4) {
+        updateInstruction('Vuelve a abrir WhatsApp y selecciona un chat con mensajes nuevos');
+        currentStep = 1;
+        setupIconIdentification();
+      }
+      
+      logEvent('whatsapp_closed');
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  UTILIDADES
+  // ------------------------------------------------------------------
+  function updateInstruction(text, isSuccess = false) {
+    instruction.textContent = text;
+    
+    if (isSuccess) {
+      instruction.classList.add('success-message');
+      setTimeout(() => {
+        instruction.classList.remove('success-message');
+      }, 1000);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  //  FUNCIÓN DE ÉXITO
+  // ------------------------------------------------------------------
+  const powerOnMessages = [
+    "¡Excelente! Has completado el simulador correctamente",
+    "¡Perfecto! Ya dominas esta función", 
+    "¡Muy bien! Vas progresando genial"
+  ];
+
+  function mostrarSuccess() {
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'activityCompleted',
+      activityId: 14,
+      attempts: 1,
+      timeSpent: 30
+    }, '*');
+  }
+
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Show Android home screen initially
+    androidHome.style.display = 'flex';
+    screenArea.style.backgroundColor = 'transparent';
+    
+    setupIconIdentification();
+    logEvent('whatsapp_notifications_simulator_loaded');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

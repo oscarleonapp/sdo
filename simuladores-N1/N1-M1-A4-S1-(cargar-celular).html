@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Carga de Celular</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .phone-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Puerto USB-C en la parte inferior del teléfono */
+    .usb-port {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 4px;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #333;
+      z-index: 5;
+    }
+
+    .usb-port.highlight {
+      background: #4CAF50;
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.6);
+      animation: pulse-port 0.8s infinite;
+    }
+
+    @keyframes pulse-port {
+      0% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.6); }
+      50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+      100% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.6); }
+    }
+
+    /* Container del cable cargador (basado en conexion-audifonos.html) */
+    .charging-cable-container {
+      position: absolute;
+      bottom: -50px;
+      left: 0;
+      width: 100%;
+      height: 250px;
+      z-index: 10;
+      transition: all 0.8s ease;
+    }
+
+    .charging-cable-container.connected {
+      bottom: -10px;
+      animation: slideIntoView 0.8s ease-out forwards;
+    }
+
+    @keyframes slideIntoView {
+      from {
+        bottom: -150px;
+      }
+      to {
+        bottom: -10px;
+      }
+    }
+
+    /* Cable vertical realista */
+    .charging-cable {
+      position: absolute;
+      width: 6px;
+      height: 140px;
+      background: linear-gradient(to bottom, #333, #555, #333);
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      transform-origin: bottom center;
+      border-radius: 3px;
+      transition: transform 0.1s ease-out;
+      z-index: 1;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.1);
+    }
+
+    .charging-cable::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 1px;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.3), transparent);
+      border-radius: 2px;
+    }
+
+    /* Conector USB-C vertical realista */
+    .usb-connector {
+      position: absolute;
+      width: 20px;
+      height: 40px;
+      left: 50%;
+      top: 80px;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #e0e0e0, #bdbdbd);
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      cursor: grab;
+      z-index: 2;
+      transition: transform 0.1s ease-out;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .usb-connector.dragging {
+      cursor: grabbing;
+    }
+
+    .usb-connector::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      background: #424242;
+      border-radius: 2px;
+    }
+
+    .usb-connector::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 3px;
+      background: #666;
+      border-radius: 1px;
+    }
+
+    /* Adaptador/Enchufe en el extremo inferior */
+    .power-adapter {
+      position: absolute;
+      width: 40px;
+      height: 25px;
+      left: 50%;
+      bottom: -30px;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+      border: 1px solid #bdbdbd;
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 1;
+    }
+
+    .power-adapter::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 12px;
+      background: #333;
+      border-radius: 2px;
+    }
+
+    .power-adapter::after {
+      content: '⚡';
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Instrucciones de conexión - OCULTO */
+    .connection-instruction {
+      display: none;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 18px;
+    }
+
+    /* Icono de batería mejorado */
+    .battery-icon {
+      width: 24px;
+      height: 12px;
+      border: 1.5px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+      background: #000;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 3px;
+      width: 3px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .battery-fill {
+      height: 100%;
+      background: #f44336;
+      border-radius: 1px;
+      transition: all 0.5s ease;
+      position: relative;
+      width: 1%;
+    }
+
+    .battery-fill.charging {
+      background: #4CAF50;
+      animation: charging-pulse 1s infinite;
+    }
+
+    .battery-fill.full {
+      background: #4CAF50;
+      width: 100%;
+    }
+
+    @keyframes charging-pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* Rayo de carga */
+    .charging-bolt {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 8px;
+      color: #ffeb3b;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 2;
+    }
+
+    .charging-bolt.show {
+      opacity: 1;
+      animation: bolt-flash 1.5s infinite;
+    }
+
+    @keyframes bolt-flash {
+      0%, 50% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+
+    .battery-percentage {
+      font-size: 10px;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+    }
+
+    /* Pantalla de carga */
+    .charging-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .charging-screen.show {
+      opacity: 1;
+    }
+
+    .large-battery-icon {
+      width: 80px;
+      height: 140px;
+      border: 4px solid white;
+      border-radius: 8px;
+      position: relative;
+      margin-bottom: 30px;
+      background: #000;
+    }
+
+    .large-battery-icon::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 6px;
+      background: white;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .large-battery-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #f44336;
+      border-radius: 4px;
+      height: 1%;
+      transition: all 0.8s ease;
+    }
+
+    .large-battery-fill.charging {
+      background: #4CAF50;
+      animation: large-charging-pulse 1s infinite;
+    }
+
+    .large-battery-fill.full {
+      background: #4CAF50;
+      height: 100%;
+    }
+
+    @keyframes large-charging-pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+
+    .large-charging-bolt {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 40px;
+      color: #ffeb3b;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .large-charging-bolt.show {
+      opacity: 1;
+      animation: large-bolt-flash 1.5s infinite;
+    }
+
+    @keyframes large-bolt-flash {
+      0%, 50% { opacity: 1; }
+      25%, 75% { opacity: 0.4; }
+    }
+
+    .charging-percentage {
+      font-size: 48px;
+      font-weight: 300;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .charging-status {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+
+    .charging-message {
+      font-size: 14px;
+      opacity: 0.8;
+      max-width: 250px;
+      line-height: 1.4;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    /* Volume Physical Buttons */
+    .volume-physical-btn {
+      position: absolute;
+      right: -8px;
+      width: 10px;
+      height: 35px;
+      background-color: #2C2C2C;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      border: 1px solid #1A1A1A;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.7);
+      font-weight: bold;
+    }
+
+    .volume-physical-btn:active {
+      background-color: #404040;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .vol-up {
+      top: 80px;
+    }
+
+    .vol-down {
+      top: 125px;
+    }
+
+    .power-button {
+      position: absolute;
+      right: -8px;
+      top: 170px;
+      width: 10px;
+      height: 50px;
+      background-color: #2C2C2C;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      border: 1px solid #1A1A1A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .power-button:active {
+      background-color: #404040;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 2;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    #successModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #successModal h3 {
+      color: #28a745;
+      font-size: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #successModal button {
+      padding: 10px 20px;
+      font-weight: bold;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Efecto de conexión exitosa */
+    .connection-success {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #4CAF50;
+      font-size: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 15;
+    }
+
+    .connection-success.show {
+      opacity: 1;
+      animation: success-pop 0.8s ease;
+    }
+
+    @keyframes success-pop {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Puerto USB-C -->
+    <div class="usb-port" id="usbPort"></div>
+    
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span id="topBarTime">12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span class="battery-percentage" id="batteryPercentage">1%</span>
+        <div class="battery-icon">
+          <div class="battery-fill" id="batteryFill"></div>
+          <div class="charging-bolt" id="chargingBolt">⚡</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area">
+      <!-- Pantalla de carga -->
+      <div class="charging-screen" id="chargingScreen">
+        <div class="large-battery-icon">
+          <div class="large-battery-fill" id="largeBatteryFill"></div>
+          <div class="large-charging-bolt" id="largeChargingBolt">⚡</div>
+        </div>
+        <div class="charging-percentage" id="chargingPercentage">1%</div>
+        <div class="charging-status" id="chargingStatus">Batería baja</div>
+        <div class="charging-message" id="chargingMessage">Conecta el cargador para comenzar la carga</div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar">
+      <div class="nav-indicator"></div>
+    </div>
+    
+    <div id="successModal" class="modal">
+      <h3 id="successMessage"></h3>
+      <button onclick="cerrarSuccess()">Continuar</button>
+    </div>
+  </div>
+
+  <!-- Volume Physical Buttons -->
+  <div class="volume-physical-btn vol-up" id="physicalVolUp" title="Volumen +">+</div>
+  <div class="volume-physical-btn vol-down" id="physicalVolDown" title="Volumen -">-</div>
+  
+  <div class="power-button" id="powerButton" title="Botón de encendido">⏻</div>
+</div>
+
+<!-- Instrucciones ocultas -->
+<div class="connection-instruction" id="connectionInstruction" style="display: none;">
+  🔌 Arrastra el conector USB-C hacia el puerto del celular (parte inferior)
+</div>
+
+<!-- Cable cargador realista -->
+<div class="charging-cable-container" id="chargingCableContainer">
+  <div class="charging-cable" id="chargingCable"></div>
+  <div class="usb-connector" id="usbConnector"></div>
+  <div class="power-adapter"></div>
+</div>
+
+<div class="connection-success" id="connectionSuccess">
+  ✅ ¡Cable conectado correctamente!
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {/* Silenciar errores en demo/offline */});
+  }
+
+  // ------------------------------------------------------------------
+  //  VARIABLES GLOBALES
+  // ------------------------------------------------------------------
+  let batteryLevel = 1;
+  let isCharging = false;
+  let isConnected = false;
+  let chargingInterval;
+  let taskCompleted = false;
+  let startTime = Date.now();
+
+  // Elementos del DOM
+  const chargingCableContainer = document.getElementById('chargingCableContainer');
+  const chargingCable = document.getElementById('chargingCable');
+  const usbConnector = document.getElementById('usbConnector');
+  const usbPort = document.getElementById('usbPort');
+  const batteryFill = document.getElementById('batteryFill');
+  const largeBatteryFill = document.getElementById('largeBatteryFill');
+  const batteryPercentage = document.getElementById('batteryPercentage');
+  const chargingPercentage = document.getElementById('chargingPercentage');
+  const chargingBolt = document.getElementById('chargingBolt');
+  const largeChargingBolt = document.getElementById('largeChargingBolt');
+  const chargingStatus = document.getElementById('chargingStatus');
+  const chargingMessage = document.getElementById('chargingMessage');
+  const connectionInstruction = document.getElementById('connectionInstruction');
+  const connectionSuccess = document.getElementById('connectionSuccess');
+  const chargingScreen = document.getElementById('chargingScreen');
+
+  // Frases de éxito
+  const successMessages = [
+    "¡Excelente! Has aprendido a cargar tu celular correctamente",
+    "¡Perfecto! Ahora sabes cómo mantener tu celular con batería",
+    "¡Muy bien! Ya dominas el proceso de carga del celular"
+  ];
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DRAG AND DROP FLEXIBLE (basado en conexion-audifonos.html)
+  // ------------------------------------------------------------------
+  let isDragging = false;
+  let startX, startY;
+  let dragAttempts = 0;
+  let hasMoved = false;
+  let dragStartTime = 0;
+
+  function setupDragFunctionality() {
+    usbConnector.addEventListener('mousedown', startDrag);
+    usbConnector.addEventListener('touchstart', startDrag);
+
+    function startDrag(e) {
+      if (isConnected) return;
+      
+      isDragging = true;
+      hasMoved = false;
+      dragStartTime = Date.now();
+      usbConnector.classList.add('dragging');
+      
+      const touch = e.touches ? e.touches[0] : e;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      
+      document.addEventListener('mousemove', handleDrag);
+      document.addEventListener('touchmove', handleDrag);
+      document.addEventListener('mouseup', endDrag);
+      document.addEventListener('touchend', endDrag);
+      
+      logEvent('cable_drag_started');
+      e.preventDefault();
+    }
+
+    function handleDrag(e) {
+      if (!isDragging) return;
+      
+      const touch = e.touches ? e.touches[0] : e;
+      
+      // Verificar si realmente se movió el cursor/dedo
+      const moveDistance = Math.sqrt(
+        Math.pow(touch.clientX - startX, 2) + 
+        Math.pow(touch.clientY - startY, 2)
+      );
+      
+      // Solo considerar como movimiento si se movió más de 10px
+      if (moveDistance > 10) {
+        hasMoved = true;
+        if (!dragAttempts) dragAttempts = 1; // Contar como intento solo si hubo movimiento
+      }
+      
+      // Solo continuar si hubo movimiento real
+      if (!hasMoved) return;
+      
+      const containerRect = chargingCableContainer.getBoundingClientRect();
+      
+      // Calcular nueva posición X dentro del container
+      let newX = touch.clientX - containerRect.left;
+      newX = Math.max(20, Math.min(containerRect.width - 20, newX));
+      
+      // Calcular nueva posición Y (permitir movimiento vertical)
+      let newY = touch.clientY - containerRect.top;
+      newY = Math.max(50, Math.min(containerRect.height + 150, newY));
+      
+      // Calcular posición del cable para que conecte exactamente con el conector
+      const centerX = containerRect.width / 2;
+      const deltaX = newX - centerX;
+      
+      // Posicionar el conector primero
+      usbConnector.style.left = `${newX}px`;
+      usbConnector.style.top = `${newY}px`;
+      
+      // Calcular la distancia y ángulo desde el centro del container hasta el conector
+      const cableOriginX = containerRect.width / 2; // Centro del container
+      const cableOriginY = containerRect.height; // Parte inferior del container
+      
+      const cableEndX = newX; // Posición X del conector
+      const cableEndY = newY + 20; // Posición Y del conector (centro del conector)
+      
+      const deltaXCable = cableEndX - cableOriginX;
+      const deltaYCable = cableOriginY - cableEndY; // Hacia arriba
+      
+      const cableLength = Math.sqrt(deltaXCable * deltaXCable + deltaYCable * deltaYCable);
+      const minCableLength = 80;
+      const finalCableLength = Math.max(minCableLength, cableLength);
+      
+      // Calcular ángulo del cable
+      const cableAngle = Math.atan2(deltaXCable, deltaYCable) * (180 / Math.PI);
+      
+      // Posicionar el cable para que termine exactamente en el conector
+      chargingCable.style.height = `${finalCableLength}px`;
+      chargingCable.style.left = `${cableOriginX}px`;
+      chargingCable.style.bottom = '0px';
+      chargingCable.style.top = 'auto';
+      chargingCable.style.transform = `translateX(-50%) rotate(${cableAngle}deg)`;
+      chargingCable.style.transformOrigin = 'bottom center';
+      
+      // Rotar el conector para que siga la dirección del cable
+      const plugAngle = Math.max(-30, Math.min(30, cableAngle * 0.7));
+      usbConnector.style.transform = `translateX(-50%) rotate(${plugAngle}deg)`;
+      
+      // Verificar proximidad al puerto
+      const connectorRect = usbConnector.getBoundingClientRect();
+      const portRect = usbPort.getBoundingClientRect();
+      
+      // Calcular distancia desde la punta del conector al puerto
+      const connectorTipY = connectorRect.top;
+      const connectorCenterX = connectorRect.left + connectorRect.width/2;
+      const portCenterX = portRect.left + portRect.width/2;
+      const portCenterY = portRect.top + portRect.height/2;
+      
+      const distance = Math.sqrt(
+        Math.pow(connectorCenterX - portCenterX, 2) +
+        Math.pow(connectorTipY - portCenterY, 2)
+      );
+      
+      if (distance < 80) {
+        usbPort.classList.add('highlight');
+      } else {
+        usbPort.classList.remove('highlight');
+      }
+      
+      e.preventDefault();
+    }
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      
+      isDragging = false;
+      usbConnector.classList.remove('dragging');
+      
+      const dragDuration = Date.now() - dragStartTime;
+      
+      // Solo permitir conexión si:
+      // 1. Hubo movimiento real (más de 10px)
+      // 2. El drag duró más de 200ms (no fue solo un click)
+      if (hasMoved && dragDuration > 200) {
+        // Verificar si se conectó al puerto
+        const connectorRect = usbConnector.getBoundingClientRect();
+        const portRect = usbPort.getBoundingClientRect();
+        
+        // Calcular distancia desde la punta del conector al puerto
+        const connectorTipY = connectorRect.top;
+        const connectorCenterX = connectorRect.left + connectorRect.width/2;
+        const portCenterX = portRect.left + portRect.width/2;
+        const portCenterY = portRect.top + portRect.height/2;
+        
+        const distance = Math.sqrt(
+          Math.pow(connectorCenterX - portCenterX, 2) +
+          Math.pow(connectorTipY - portCenterY, 2)
+        );
+        
+        if (distance < 100) {
+          connectCable();
+        } else {
+          // Volver a la posición original
+          resetCablePosition();
+          
+          // Mostrar hint después de varios intentos fallidos
+          if (dragAttempts >= 3) {
+            // Mostrar mensaje de ayuda si es necesario
+            dragAttempts = 0;
+          }
+        }
+        
+        logEvent('cable_drag_end');
+      } else {
+        // Si fue solo un click sin arrastrar, no hacer nada
+        resetCablePosition();
+        logEvent('cable_clicked_no_drag');
+      }
+      
+      // Reset variables
+      hasMoved = false;
+      dragStartTime = 0;
+      
+      document.removeEventListener('mousemove', handleDrag);
+      document.removeEventListener('touchmove', handleDrag);
+      document.removeEventListener('mouseup', endDrag);
+      document.removeEventListener('touchend', endDrag);
+    }
+  }
+
+
+
+
+  function resetCablePosition() {
+    // Volver a la posición original
+    usbConnector.style.transform = 'translateX(-50%) rotate(0deg)';
+    chargingCable.style.transform = 'translateX(-50%) rotate(0deg)';
+    usbConnector.style.left = '50%';
+    usbConnector.style.top = '-0px';
+    usbConnector.style.height = '10px';
+    chargingCable.style.left = '50%';
+    chargingCable.style.bottom = '-40px';
+    chargingCable.style.top = '100px';
+    chargingCable.style.height = '180px';
+    chargingCable.style.transformOrigin = 'bottom center';
+    usbPort.classList.remove('highlight');
+  }
+
+  function connectCable() {
+    if (isConnected) return;
+    
+    isConnected = true;
+    chargingCableContainer.classList.add('connected');
+    usbPort.classList.remove('highlight');
+    connectionInstruction.classList.add('hidden');
+    
+    // Posicionar el cable conectado - volver a posición inicial
+    usbConnector.style.left = '50%';
+    usbConnector.style.top = '107px';
+    usbConnector.style.transform = 'translateX(-50%) rotate(0deg)';
+    
+    // Cable vuelve a su posición inicial
+    chargingCable.style.left = '50%';
+    chargingCable.style.bottom = '0px';
+    chargingCable.style.top = '110px';
+    chargingCable.style.height = '180px';
+    chargingCable.style.transformOrigin = 'bottom center';
+    chargingCable.style.transform = 'translateX(-50%) rotate(0deg)';
+    
+    // Iniciar carga inmediatamente sin mensaje de conexión
+    startCharging();
+    
+    logEvent('cable_connected_successfully');
+  }
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE CARGA
+  // ------------------------------------------------------------------
+  function startCharging() {
+    if (isCharging) return;
+    
+    isCharging = true;
+    
+    // Activar indicadores de carga
+    batteryFill.classList.add('charging');
+    largeBatteryFill.classList.add('charging');
+    chargingBolt.classList.add('show');
+    largeChargingBolt.classList.add('show');
+    
+    // Actualizar textos
+    chargingStatus.textContent = 'Cargando rápidamente';
+    chargingMessage.textContent = 'Tu celular está recibiendo energía';
+    
+    // Mostrar pantalla de carga
+    chargingScreen.classList.add('show');
+    
+    // Iniciar progreso de carga
+    chargingInterval = setInterval(() => {
+      if (batteryLevel < 100) {
+        batteryLevel += 1;
+        updateBatteryDisplay();
+        logEvent(`battery_charging_${batteryLevel}%`);
+        
+        // Cambios de estado durante la carga
+        if (batteryLevel === 20) {
+          chargingMessage.textContent = 'Carga en progreso - ya no está crítica';
+        } else if (batteryLevel === 50) {
+          chargingMessage.textContent = 'Carga al 50% - ya puedes usar el celular';
+        } else if (batteryLevel === 80) {
+          chargingMessage.textContent = 'Carga casi completa';
+        } else if (batteryLevel === 100) {
+          completeCharging();
+        }
+      }
+    }, 100); // Cargar 1% cada 100ms = completar en ~10 segundos
+    
+    logEvent('charging_started');
+  }
+
+  function updateBatteryDisplay() {
+    const percentage = `${batteryLevel}%`;
+    
+    // Actualizar porcentajes
+    batteryPercentage.textContent = percentage;
+    chargingPercentage.textContent = percentage;
+    
+    // Actualizar barras de batería
+    batteryFill.style.width = `${batteryLevel}%`;
+    largeBatteryFill.style.height = `${batteryLevel}%`;
+    
+    // Cambiar color según nivel
+    if (batteryLevel < 20) {
+      batteryFill.style.background = '#f44336';
+      largeBatteryFill.style.background = '#f44336';
+    } else if (batteryLevel < 50) {
+      batteryFill.style.background = '#ff9800';
+      largeBatteryFill.style.background = '#ff9800';
+    } else {
+      batteryFill.style.background = '#4CAF50';
+      largeBatteryFill.style.background = '#4CAF50';
+    }
+  }
+
+  function completeCharging() {
+    clearInterval(chargingInterval);
+    
+    // Actualizar estado final
+    batteryFill.classList.add('full');
+    largeBatteryFill.classList.add('full');
+    chargingStatus.textContent = 'Batería completamente cargada';
+    chargingMessage.textContent = 'Recomendación: Ahora puedes desconectar el cargador para proteger la batería';
+    
+    // Quitar indicadores de carga
+    setTimeout(() => {
+      chargingBolt.classList.remove('show');
+      largeChargingBolt.classList.remove('show');
+      batteryFill.classList.remove('charging');
+      largeBatteryFill.classList.remove('charging');
+      
+      // Mostrar éxito después de mostrar la recomendación (SIN desconectar automáticamente)
+      setTimeout(() => {
+        showCompletionSuccess();
+      }, 3000);
+    }, 2000);
+    
+    logEvent('charging_completed');
+  }
+
+  function showCompletionSuccess() {
+    // Actualizar mensaje final sin desconectar el cable
+    chargingStatus.textContent = '¡Proceso completado!';
+    chargingMessage.textContent = 'Has aprendido a cargar tu celular correctamente.';
+    
+    // Mostrar éxito después de 1 segundo
+    setTimeout(() => {
+      mostrarSuccess();
+    }, 1000);
+    
+    logEvent('charging_process_completed_successfully');
+  }
+
+  function disconnectCable() {
+    // Esta función ahora solo se usaría si el usuario desconecta manualmente
+    isConnected = false;
+    isCharging = false;
+    
+    // Resetear posición del cable
+    chargingCableContainer.classList.remove('connected');
+    resetCablePosition();
+    
+    logEvent('cable_disconnected_manually');
+  }
+
+  // ------------------------------------------------------------------
+  //  SISTEMA DE ÉXITO
+  // ------------------------------------------------------------------
+  function mostrarSuccess() {
+    const randomMessage = successMessages[Math.floor(Math.random() * successMessages.length)];
+    document.getElementById('successMessage').textContent = randomMessage;
+    document.getElementById('successModal').style.display = 'flex';
+    logEvent('success_feedback_shown');
+
+    window.parent.postMessage({
+      type: 'simulator_completed',
+      status: 'success'
+    }, '*');
+  }
+  
+  function cerrarSuccess() {
+    document.getElementById('successModal').style.display = 'none';
+  }
+
+  // ------------------------------------------------------------------
+  //  ACTUALIZAR HORA
+  // ------------------------------------------------------------------
+  function updateDateTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    const topBarTime = document.getElementById('topBarTime');
+    if (topBarTime) topBarTime.textContent = timeString;
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  // Configurar funcionalidad de arrastre
+  setupDragFunctionality();
+  
+  // Mostrar pantalla de carga inmediatamente
+  chargingScreen.classList.add('show');
+  
+  // Actualizar display inicial
+  updateBatteryDisplay();
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+
+  // Logging inicial
+  logEvent('charging_simulator_started');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Perfil en Redes Sociales</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      position: relative;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #4267B2 0%, #365899 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: white;
+      transition: width 0.3s ease;
+      width: 33%;
+    }
+
+    .step-container {
+      flex: 1;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+    }
+
+    .step-container.active {
+      display: flex;
+    }
+
+    .step-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .step-subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #4267B2;
+    }
+
+    .form-input.filled {
+      border-color: #4CAF50;
+      background: #f8fff8;
+    }
+
+    .date-selectors {
+      display: flex;
+      gap: 8px;
+    }
+
+    .date-selector {
+      flex: 1;
+      padding: 12px 8px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .date-selector:focus {
+      outline: none;
+      border-color: #4267B2;
+    }
+
+    .date-selector.filled {
+      border-color: #4CAF50;
+      background: #f8fff8;
+    }
+
+    .photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .photo-option {
+      aspect-ratio: 1;
+      border: 3px solid #e0e0e0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: #f5f5f5;
+    }
+
+    .photo-option:hover {
+      border-color: #4267B2;
+      transform: scale(1.05);
+    }
+
+    .photo-option.selected {
+      border-color: #4267B2;
+      background: #e3f2fd;
+      transform: scale(1.1);
+    }
+
+    .photo-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid #4CAF50;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      background: #f8fff8;
+    }
+
+    .continue-button {
+      background: #4267B2;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: auto;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .continue-button.enabled {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .continue-button.enabled:hover {
+      background: #365899;
+      transform: translateY(-2px);
+    }
+
+    .continue-button.enabled:active {
+      transform: translateY(0);
+    }
+
+    .profile-summary {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .summary-photo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      background: #f8fff8;
+      border: 3px solid #4CAF50;
+    }
+
+    .summary-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .summary-date {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .success-message {
+      background: #4CAF50;
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+    }
+
+    .instruction {
+      position: absolute;
+      bottom: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: #D8C1A0;
+      opacity: 0.85;
+      transition: color 0.5s ease;
+      white-space: pre-line;
+      min-height: 34px;
+      text-align: center;
+      padding: 0 20px;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    @keyframes vibrar {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 0); }
+      40% { transform: translate(2px, 0); }
+      60% { transform: translate(-2px, 0); }
+      80% { transform: translate(2px, 0); }
+      100% { transform: translate(0); }
+    }
+
+    .vibrar {
+      animation: vibrar 0.1s ease-in-out 0s 6;
+    }
+
+    .keyboard {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #d1d5db;
+      padding: 8px;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+      z-index: 10;
+    }
+
+    .keyboard.active {
+      transform: translateY(0);
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .key {
+      background: white;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+      padding: 8px;
+      min-width: 24px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+
+    .key:active {
+      background: #e5e7eb;
+    }
+
+    .key.space {
+      flex: 3;
+    }
+
+    .key.backspace {
+      background: #f3f4f6;
+    }
+
+    /* Modal de éxito */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .modal h3 {
+      background-color: #D8C1A0;
+      color: #2C2C2C;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 280px;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .modal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #007a33;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal button:hover {
+      background-color: #005c26;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone" id="phone">
+      
+      <!-- Barra superior Android -->
+      <div class="android-top-bar">
+        <div class="status-left">
+          <span>12:34</span>
+        </div>
+        <div class="status-right">
+          <div class="signal-bars">
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+            <div class="signal-bar"></div>
+          </div>
+          <span>📶</span>
+          <span>🔋</span>
+          <div class="battery-icon">
+            <div class="battery-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Área de pantalla -->
+      <div class="screen-area" id="screenArea">
+        
+        <!-- Header de la app -->
+        <div class="app-header">
+          <button class="back-button" id="backButton">←</button>
+          <div class="header-title">Crear Perfil</div>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Paso 1: Nombre y Apellido -->
+        <div class="step-container active" id="step1">
+          <div class="step-title">¡Bienvenido!</div>
+          <div class="step-subtitle">Vamos a crear tu perfil. Primero, dinos cómo te llamas</div>
+          
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" id="firstName" placeholder="Ej: María" readonly>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" id="lastName" placeholder="Ej: García" readonly>
+          </div>
+          
+          <button class="continue-button" id="continueStep1">Continuar</button>
+        </div>
+
+        <!-- Paso 2: Fecha de Nacimiento -->
+        <div class="step-container" id="step2">
+          <div class="step-title">Tu fecha de nacimiento</div>
+          <div class="step-subtitle">Esta información nos ayuda a personalizar tu experiencia</div>
+          
+          <div class="form-group">
+            <label class="form-label">Fecha de nacimiento</label>
+            <div class="date-selectors">
+              <select class="date-selector" id="daySelect">
+                <option value="">Día</option>
+              </select>
+              <select class="date-selector" id="monthSelect">
+                <option value="">Mes</option>
+                <option value="01">Enero</option>
+                <option value="02">Febrero</option>
+                <option value="03">Marzo</option>
+                <option value="04">Abril</option>
+                <option value="05">Mayo</option>
+                <option value="06">Junio</option>
+                <option value="07">Julio</option>
+                <option value="08">Agosto</option>
+                <option value="09">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+              <select class="date-selector" id="yearSelect">
+                <option value="">Año</option>
+              </select>
+            </div>
+          </div>
+          
+          <button class="continue-button" id="continueStep2">Continuar</button>
+        </div>
+
+        <!-- Paso 3: Foto de Perfil -->
+        <div class="step-container" id="step3">
+          <div class="step-title">Elige tu foto de perfil</div>
+          <div class="step-subtitle">Selecciona una imagen que te represente</div>
+          
+          <div class="photo-gallery">
+            <div class="photo-option" data-photo="👤">👤</div>
+            <div class="photo-option" data-photo="👨">👨</div>
+            <div class="photo-option" data-photo="👩">👩</div>
+            <div class="photo-option" data-photo="🧑">🧑</div>
+            <div class="photo-option" data-photo="👴">👴</div>
+            <div class="photo-option" data-photo="👵">👵</div>
+            <div class="photo-option" data-photo="😊">😊</div>
+            <div class="photo-option" data-photo="🙂">🙂</div>
+            <div class="photo-option" data-photo="😄">😄</div>
+          </div>
+          
+          <button class="continue-button" id="continueStep3">Continuar</button>
+        </div>
+
+        <!-- Paso 4: Resumen y Confirmación -->
+        <div class="step-container" id="step4">
+          <div class="step-title">¡Perfil casi listo!</div>
+          <div class="step-subtitle">Revisa tu información antes de crear tu perfil</div>
+          
+          <div class="profile-summary">
+            <div class="summary-photo" id="summaryPhoto">👤</div>
+            <div class="summary-name" id="summaryName">Nombre Apellido</div>
+            <div class="summary-date" id="summaryDate">Fecha de nacimiento</div>
+          </div>
+          
+          <div class="success-message" style="display: none;" id="successMessage">
+            ✅ ¡Perfil creado exitosamente! Bienvenido a la red social
+          </div>
+          
+          <button class="continue-button enabled" id="createProfile">Crear Perfil</button>
+        </div>
+
+        <!-- Teclado virtual -->
+        <div class="keyboard" id="keyboard">
+          <div class="keyboard-row">
+            <div class="key" data-key="Q">Q</div>
+            <div class="key" data-key="W">W</div>
+            <div class="key" data-key="E">E</div>
+            <div class="key" data-key="R">R</div>
+            <div class="key" data-key="T">T</div>
+            <div class="key" data-key="Y">Y</div>
+            <div class="key" data-key="U">U</div>
+            <div class="key" data-key="I">I</div>
+            <div class="key" data-key="O">O</div>
+            <div class="key" data-key="P">P</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="key" data-key="A">A</div>
+            <div class="key" data-key="S">S</div>
+            <div class="key" data-key="D">D</div>
+            <div class="key" data-key="F">F</div>
+            <div class="key" data-key="G">G</div>
+            <div class="key" data-key="H">H</div>
+            <div class="key" data-key="J">J</div>
+            <div class="key" data-key="K">K</div>
+            <div class="key" data-key="L">L</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="key" data-key="Z">Z</div>
+            <div class="key" data-key="X">X</div>
+            <div class="key" data-key="C">C</div>
+            <div class="key" data-key="V">V</div>
+            <div class="key" data-key="B">B</div>
+            <div class="key" data-key="N">N</div>
+            <div class="key" data-key="M">M</div>
+            <div class="key backspace" data-key="backspace">⌫</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="key space" data-key=" ">Espacio</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra inferior Android -->
+      <div class="android-nav-bar">
+        <div class="nav-indicator"></div>
+      </div>
+
+    </div>
+
+    <!-- Instrucciones -->
+    <div class="instruction" id="instruction">
+      Escribe tu nombre tocando en el campo "Nombre"
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api/logEvent';
+    const USER_ID = 'demoUser';
+
+    function logEvent(action) {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: USER_ID,
+          action,
+          timestamp: Date.now()
+        })
+      }).catch(() => {});
+    }
+
+    // Variables del DOM
+    const phone = document.getElementById('phone');
+    const instruction = document.getElementById('instruction');
+    const progressFill = document.getElementById('progressFill');
+    const keyboard = document.getElementById('keyboard');
+    
+    // Inputs y elementos de cada paso
+    const firstName = document.getElementById('firstName');
+    const lastName = document.getElementById('lastName');
+    const daySelect = document.getElementById('daySelect');
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect = document.getElementById('yearSelect');
+    const photoOptions = document.querySelectorAll('.photo-option');
+    
+    // Botones de continuar
+    const continueStep1 = document.getElementById('continueStep1');
+    const continueStep2 = document.getElementById('continueStep2');
+    const continueStep3 = document.getElementById('continueStep3');
+    const createProfile = document.getElementById('createProfile');
+    
+    // Elementos de resumen
+    const summaryPhoto = document.getElementById('summaryPhoto');
+    const summaryName = document.getElementById('summaryName');
+    const summaryDate = document.getElementById('summaryDate');
+    const successMessage = document.getElementById('successMessage');
+
+    let currentStep = 1;
+    let activeInput = null;
+    let selectedPhoto = null;
+    let userData = {
+      firstName: '',
+      lastName: '',
+      day: '',
+      month: '',
+      year: '',
+      photo: '👤'
+    };
+
+    // Inicializar selectores de fecha
+    function initializeDateSelectors() {
+      // Días
+      for (let i = 1; i <= 31; i++) {
+        const option = document.createElement('option');
+        option.value = i.toString().padStart(2, '0');
+        option.textContent = i;
+        daySelect.appendChild(option);
+      }
+      
+      // Años (desde 1930 hasta 2010)
+      for (let i = 2010; i >= 1930; i--) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    // Mostrar/ocultar teclado
+    function showKeyboard() {
+      keyboard.classList.add('active');
+    }
+
+    function hideKeyboard() {
+      keyboard.classList.remove('active');
+      activeInput = null;
+    }
+
+    // Manejo del teclado virtual
+    document.querySelectorAll('.key').forEach(key => {
+      key.addEventListener('click', function() {
+        if (!activeInput) return;
+        
+        const keyValue = this.dataset.key;
+        
+        if (keyValue === 'backspace') {
+          activeInput.value = activeInput.value.slice(0, -1);
+        } else {
+          activeInput.value += keyValue;
+        }
+        
+        // Actualizar datos del usuario
+        if (activeInput === firstName) {
+          userData.firstName = activeInput.value;
+        } else if (activeInput === lastName) {
+          userData.lastName = activeInput.value;
+        }
+        
+        // Marcar campo como lleno
+        if (activeInput.value.length > 0) {
+          activeInput.classList.add('filled');
+        } else {
+          activeInput.classList.remove('filled');
+        }
+        
+        validateStep1();
+      });
+    });
+
+    // Event listeners para inputs
+    firstName.addEventListener('click', function() {
+      activeInput = firstName;
+      showKeyboard();
+      instruction.textContent = 'Usa el teclado para escribir tu nombre';
+    });
+
+    lastName.addEventListener('click', function() {
+      activeInput = lastName;
+      showKeyboard();
+      instruction.textContent = 'Usa el teclado para escribir tu apellido';
+    });
+
+    // Validar paso 1
+    function validateStep1() {
+      if (userData.firstName.length > 0 && userData.lastName.length > 0) {
+        continueStep1.classList.add('enabled');
+        if (activeInput) {
+          instruction.textContent = '¡Perfecto! Toca "Continuar" para avanzar';
+        }
+      } else {
+        continueStep1.classList.remove('enabled');
+      }
+    }
+
+    // Validar paso 2
+    function validateStep2() {
+      if (userData.day && userData.month && userData.year) {
+        continueStep2.classList.add('enabled');
+        instruction.textContent = '¡Fecha completa! Toca "Continuar" para avanzar';
+      } else {
+        continueStep2.classList.remove('enabled');
+      }
+    }
+
+    // Validar paso 3
+    function validateStep3() {
+      if (selectedPhoto) {
+        continueStep3.classList.add('enabled');
+        instruction.textContent = '¡Foto seleccionada! Toca "Continuar" para ver el resumen';
+      } else {
+        continueStep3.classList.remove('enabled');
+      }
+    }
+
+    // Event listeners para selectores de fecha
+    [daySelect, monthSelect, yearSelect].forEach(select => {
+      select.addEventListener('change', function() {
+        if (this.value) {
+          this.classList.add('filled');
+        } else {
+          this.classList.remove('filled');
+        }
+        
+        userData[this.id.replace('Select', '')] = this.value;
+        validateStep2();
+      });
+    });
+
+    // Event listeners para fotos de perfil
+    photoOptions.forEach(option => {
+      option.addEventListener('click', function() {
+        // Remover selección anterior
+        photoOptions.forEach(opt => opt.classList.remove('selected'));
+        
+        // Seleccionar nueva foto
+        this.classList.add('selected');
+        selectedPhoto = this.dataset.photo;
+        userData.photo = selectedPhoto;
+        
+        phone.classList.add('vibrar');
+        setTimeout(() => phone.classList.remove('vibrar'), 600);
+        
+        validateStep3();
+        logEvent('profile_photo_selected');
+      });
+    });
+
+    // Navegación entre pasos
+    function goToStep(step) {
+      // Ocultar paso actual
+      document.querySelector('.step-container.active').classList.remove('active');
+      
+      // Mostrar nuevo paso
+      document.getElementById(`step${step}`).classList.add('active');
+      
+      // Actualizar barra de progreso
+      progressFill.style.width = `${(step / 4) * 100}%`;
+      
+      currentStep = step;
+      hideKeyboard();
+      
+      // Actualizar instrucciones según el paso
+      updateInstructions(step);
+    }
+
+    function updateInstructions(step) {
+      switch(step) {
+        case 1:
+          instruction.textContent = 'Escribe tu nombre tocando en el campo "Nombre"';
+          break;
+        case 2:
+          instruction.textContent = 'Selecciona tu día, mes y año de nacimiento';
+          break;
+        case 3:
+          instruction.textContent = 'Toca una de las fotos para seleccionarla como perfil';
+          break;
+        case 4:
+          instruction.textContent = 'Revisa tu información y toca "Crear Perfil"';
+          updateSummary();
+          break;
+      }
+    }
+
+    function updateSummary() {
+      summaryPhoto.textContent = userData.photo;
+      summaryName.textContent = `${userData.firstName} ${userData.lastName}`;
+      
+      const monthNames = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                         'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      summaryDate.textContent = `${userData.day} de ${monthNames[parseInt(userData.month)]} de ${userData.year}`;
+    }
+
+    // Event listeners para botones de continuar
+    continueStep1.addEventListener('click', function() {
+      if (this.classList.contains('enabled')) {
+        phone.classList.add('vibrar');
+        setTimeout(() => phone.classList.remove('vibrar'), 600);
+        
+        goToStep(2);
+        logEvent('step1_completed');
+      }
+    });
+
+    continueStep2.addEventListener('click', function() {
+      if (this.classList.contains('enabled')) {
+        phone.classList.add('vibrar');
+        setTimeout(() => phone.classList.remove('vibrar'), 600);
+        
+        goToStep(3);
+        logEvent('step2_completed');
+      }
+    });
+
+    continueStep3.addEventListener('click', function() {
+      if (this.classList.contains('enabled')) {
+        phone.classList.add('vibrar');
+        setTimeout(() => phone.classList.remove('vibrar'), 600);
+        
+        goToStep(4);
+        logEvent('step3_completed');
+      }
+    });
+
+    createProfile.addEventListener('click', function() {
+      phone.classList.add('vibrar');
+      setTimeout(() => phone.classList.remove('vibrar'), 600);
+      
+      successMessage.style.display = 'block';
+      instruction.textContent = '¡Perfecto! Tu perfil ha sido creado exitosamente';
+      
+      logEvent('profile_created');
+      
+      // Mostrar modal de éxito después de un momento
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 2000);
+    });
+
+    // Función para reiniciar el simulador
+    function resetSimulator() {
+      currentStep = 1;
+      userData = {
+        firstName: '',
+        lastName: '',
+        day: '',
+        month: '',
+        year: '',
+        photo: '👤'
+      };
+      
+      // Limpiar formularios
+      firstName.value = '';
+      lastName.value = '';
+      firstName.classList.remove('filled');
+      lastName.classList.remove('filled');
+      
+      daySelect.value = '';
+      monthSelect.value = '';
+      yearSelect.value = '';
+      daySelect.classList.remove('filled');
+      monthSelect.classList.remove('filled');
+      yearSelect.classList.remove('filled');
+      
+      photoOptions.forEach(opt => opt.classList.remove('selected'));
+      selectedPhoto = null;
+      
+      // Deshabilitar botones
+      continueStep1.classList.remove('enabled');
+      continueStep2.classList.remove('enabled');
+      continueStep3.classList.remove('enabled');
+      
+      // Ocultar mensaje de éxito
+      successMessage.style.display = 'none';
+      
+      // Volver al paso 1
+      goToStep(1);
+      
+      logEvent('simulator_reset');
+    }
+
+    // Cerrar teclado al tocar fuera
+    document.addEventListener('click', function(e) {
+      if (!keyboard.contains(e.target) && !firstName.contains(e.target) && !lastName.contains(e.target)) {
+        hideKeyboard();
+      }
+    });
+
+    // Inicialización
+    initializeDateSelectors();
+    logEvent('simulator_loaded');
+    
+    // ------------------------------------------------------------------
+    //  SISTEMA DE ÉXITO
+    // ------------------------------------------------------------------
+    const powerOnMessages = [
+      "¡Excelente! Has creado tu perfil de red social correctamente",
+      "¡Perfecto! Ya tienes tu perfil listo para socializar", 
+      "¡Muy bien! Sabes cómo crear perfiles en redes sociales"
+    ];
+
+    function mostrarSuccess() {
+      const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+      document.getElementById('successMessage').textContent = randomMessage;
+      document.getElementById('successModal').style.display = 'flex';
+      
+      // Emitir mensaje de finalización al host
+      window.parent.postMessage({ 
+        type: 'simulator_completed', 
+        status: 'success',
+        activityId: 27
+      }, '*');
+    }
+
+    function cerrarSuccess() {
+      document.getElementById('successModal').style.display = 'none';
+      resetSimulator();
+    }
+  </script>
+
+<!-- Modal de éxito -->
+<div id="successModal" class="modal">
+  <div>
+    <h3 id="successMessage"></h3>
+    <button onclick="cerrarSuccess()">Continuar</button>
+  </div>
+</div>
+
+</body>
+</html>

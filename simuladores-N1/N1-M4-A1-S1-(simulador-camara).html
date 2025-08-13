@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador de Cámara Android</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+    body {
+      background-color: #9DD0FF;
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background-color 0.8s ease;
+    }
+
+    .phone-wrapper {
+      position: relative;
+    }
+
+    .phone {
+      width: 320px;
+      height: 640px;
+      border: 2px solid #2C2C2C;
+      border-radius: 15px;
+      background-color: #1A1A1A;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    /* Barra superior estilo Android */
+    .android-top-bar {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #2C2C2C 0%, #1A1A1A 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 100;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-icon {
+      width: 20px;
+      height: 10px;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 70%;
+      height: 100%;
+      background: #4CAF50;
+      border-radius: 1px;
+    }
+
+    .signal-bars {
+      display: flex;
+      gap: 1px;
+      align-items: flex-end;
+    }
+
+    .signal-bar {
+      width: 2px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 5px; }
+    .signal-bar:nth-child(3) { height: 7px; }
+    .signal-bar:nth-child(4) { height: 9px; }
+
+    /* Área de pantalla principal */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      transition: all 0.8s ease;
+      overflow: hidden;
+    }
+
+    /* Android Home Screen */
+    .android-home {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px;
+      box-sizing: border-box;
+      color: white;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .android-home.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* App Icons Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-content: start;
+      padding-top: 60px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .app-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .app-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .app-name {
+      font-size: 10px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      font-weight: 500;
+    }
+
+    /* App Icons Colors */
+    .app-phone { background: linear-gradient(135deg, #4CAF50, #45a049); }
+    .app-messages { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .app-camera { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .app-gallery { background: linear-gradient(135deg, #E91E63, #C2185B); }
+    .app-settings { background: linear-gradient(135deg, #607D8B, #455A64); }
+    .app-chrome { background: linear-gradient(135deg, #FFC107, #FF8F00); }
+    .app-play { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+    .app-maps { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+
+    /* Dock inferior Android */
+    .android-dock {
+      height: 70px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      backdrop-filter: blur(10px);
+      margin-top: auto;
+      transition: all 0.3s ease;
+    }
+
+    .dock-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dock-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .dock-icon.pulse {
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Camera App Interface */
+    .camera-app {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+    }
+
+    .camera-app.active {
+      display: flex;
+    }
+
+    /* Camera Header */
+    .camera-header {
+      height: 60px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      z-index: 60;
+    }
+
+    .camera-back-btn {
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s ease;
+    }
+
+    .camera-back-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .camera-title {
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .camera-settings {
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background-color 0.2s ease;
+    }
+
+    .camera-settings:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* Camera Viewfinder */
+    .camera-viewfinder {
+      flex: 1;
+      background: linear-gradient(45deg, #2C3E50, #34495E, #5D6D7E);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .viewfinder-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .viewfinder-overlay {
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(90deg, transparent 32%, rgba(255,255,255,0.1) 33%, rgba(255,255,255,0.1) 66%, transparent 67%),
+        linear-gradient(0deg, transparent 32%, rgba(255,255,255,0.1) 33%, rgba(255,255,255,0.1) 66%, transparent 67%);
+      pointer-events: none;
+    }
+
+    .camera-preview-text {
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .focus-indicator {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border: 2px solid #FFD700;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      animation: focusAnimation 1s ease-out;
+    }
+
+    @keyframes focusAnimation {
+      0% {
+        opacity: 1;
+        transform: scale(1.5);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1);
+      }
+    }
+
+    /* Camera Controls */
+    .camera-controls {
+      height: 120px;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 0 20px;
+      position: relative;
+    }
+
+    .camera-mode-selector {
+      position: absolute;
+      left: 20px;
+      color: white;
+      font-size: 12px;
+    }
+
+    .mode-option {
+      padding: 5px 0;
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .mode-option.active {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .camera-gallery-btn {
+      width: 40px;
+      height: 40px;
+      border: 2px solid white;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .camera-gallery-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .camera-shutter-btn {
+      width: 70px;
+      height: 70px;
+      border: 4px solid white;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-shutter-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .camera-shutter-btn:active {
+      transform: scale(0.95);
+    }
+
+    .shutter-inner {
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      transition: all 0.1s ease;
+    }
+
+    .camera-shutter-btn:active .shutter-inner {
+      transform: scale(0.8);
+      background: #f0f0f0;
+    }
+
+    .camera-switch-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .camera-switch-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.1);
+    }
+
+    /* Flash Effect */
+    .flash-effect {
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .flash-effect.active {
+      animation: flashAnimation 0.3s ease-out;
+    }
+
+    @keyframes flashAnimation {
+      0% { opacity: 0; }
+      20% { opacity: 0.8; }
+      100% { opacity: 0; }
+    }
+
+    /* Photo Taken Notification */
+    .photo-notification {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(76, 175, 80, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.5s ease;
+      z-index: 1001;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateX(-50%) translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .photo-notification.show {
+      display: flex;
+    }
+
+    /* Barra de navegación inferior Android */
+    .android-nav-bar {
+      width: 100%;
+      height: 40px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 100;
+    }
+
+    .nav-indicator {
+      width: 120px;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    /* Instructions Panel */
+    .instructions-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 300px;
+      font-size: 12px;
+      line-height: 1.6;
+      z-index: 2000;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .instructions-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #FFD700;
+    }
+
+    .instruction-step {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .step-number {
+      background: #4CAF50;
+      color: white;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-completed {
+      background: #FF9800;
+    }
+
+    /* Modal de éxito */
+    .success-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    .success-modal.show {
+      display: flex;
+    }
+
+    .success-modal-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      max-width: 280px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.4s ease-out;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-icon-large {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounceIn 0.6s ease-out;
+    }
+
+    .success-title {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-message {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .success-button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .success-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .modal-shimmer {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      border-radius: 22px;
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @media (max-width: 768px) {
+      .instructions-panel {
+        position: fixed;
+        bottom: 20px;
+        top: auto;
+        right: 20px;
+        left: 20px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone" id="phone">
+    <!-- Barra superior Android -->
+    <div class="android-top-bar">
+      <div class="status-left">
+        <span>12:34</span>
+      </div>
+      <div class="status-right">
+        <div class="signal-bars">
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+          <div class="signal-bar"></div>
+        </div>
+        <span>85%</span>
+        <div class="battery-icon">
+          <div class="battery-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área principal de pantalla -->
+    <div class="screen-area" id="screenArea">
+      
+      <!-- Android Home Screen -->
+      <div class="android-home" id="androidHome">
+        <div class="apps-grid">
+          <!-- Fila 1 -->
+          <div class="app-icon" data-app="phone">
+            <div class="app-icon-circle app-phone">📞</div>
+            <span class="app-name">Teléfono</span>
+          </div>
+          <div class="app-icon" data-app="messages">
+            <div class="app-icon-circle app-messages">💬</div>
+            <span class="app-name">Mensajes</span>
+          </div>
+          <div class="app-icon" data-app="camera" id="cameraAppIcon">
+            <div class="app-icon-circle app-camera">📷</div>
+            <span class="app-name">Cámara</span>
+          </div>
+          <div class="app-icon" data-app="gallery">
+            <div class="app-icon-circle app-gallery">🖼️</div>
+            <span class="app-name">Galería</span>
+          </div>
+
+          <!-- Fila 2 -->
+          <div class="app-icon" data-app="settings">
+            <div class="app-icon-circle app-settings">⚙️</div>
+            <span class="app-name">Ajustes</span>
+          </div>
+          <div class="app-icon" data-app="chrome">
+            <div class="app-icon-circle app-chrome">🌐</div>
+            <span class="app-name">Chrome</span>
+          </div>
+          <div class="app-icon" data-app="play">
+            <div class="app-icon-circle app-play">▶️</div>
+            <span class="app-name">Play Store</span>
+          </div>
+          <div class="app-icon" data-app="maps">
+            <div class="app-icon-circle app-maps">🗺️</div>
+            <span class="app-name">Maps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera App Interface -->
+      <div class="camera-app" id="cameraApp">
+        <!-- Camera Header -->
+        <div class="camera-header">
+          <div class="camera-back-btn" id="cameraBackBtn">←</div>
+          <div class="camera-title">Cámara</div>
+          <div class="camera-settings">⚙️</div>
+        </div>
+
+        <!-- Camera Viewfinder -->
+        <div class="camera-viewfinder" id="cameraViewfinder">
+          <div class="viewfinder-content">
+            <div class="viewfinder-overlay"></div>
+            <div class="camera-preview-text">Toca el botón circular para tomar una foto</div>
+          </div>
+        </div>
+
+        <!-- Camera Controls -->
+        <div class="camera-controls">
+          <div class="camera-mode-selector">
+            <div class="mode-option">RETRATO</div>
+            <div class="mode-option active">FOTO</div>
+            <div class="mode-option">VIDEO</div>
+          </div>
+
+          <div class="camera-gallery-btn" id="cameraGalleryBtn">🖼️</div>
+          
+          <div class="camera-shutter-btn" id="cameraShutterBtn">
+            <div class="shutter-inner"></div>
+          </div>
+          
+          <div class="camera-switch-btn" id="cameraSwitchBtn">🔄</div>
+        </div>
+      </div>
+
+      <!-- Dock inferior -->
+      <div class="android-dock" id="androidDock">
+        <div class="dock-icon app-phone" data-app="phone">📞</div>
+        <div class="dock-icon app-messages" data-app="messages">💬</div>
+        <div class="dock-icon app-camera" data-app="camera" id="cameraIconDock">📷</div>
+        <div class="dock-icon app-settings" data-app="settings">⚙️</div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Android -->
+    <div class="android-nav-bar" id="androidNavBar">
+      <div class="nav-indicator" id="navIndicator"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Flash Effect -->
+<div class="flash-effect" id="flashEffect"></div>
+
+<!-- Photo Taken Notification -->
+<div class="photo-notification" id="photoNotification">
+  <span>📷</span>
+  <span id="notificationText">¡Foto tomada con éxito!</span>
+</div>
+
+<!-- Instructions Panel -->
+<div class="instructions-panel">
+  <div class="instructions-title">📱 Instrucciones del Simulador</div>
+  
+  <div class="instruction-step">
+    <div class="step-number" id="step1">1</div>
+    <div>Toca el ícono de la cámara (📷) para abrir la aplicación</div>
+  </div>
+  
+  <div class="instruction-step">
+    <div class="step-number" id="step2">2</div>
+    <div>Toca el botón circular grande para tomar una foto simulada</div>
+  </div>
+  
+  <div class="instruction-step">
+    <div class="step-number" id="step3">3</div>
+    <div>Usa el botón ← para regresar al inicio</div>
+  </div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  CONFIGURACIÓN DE REGISTRO
+  // ------------------------------------------------------------------
+  const API_URL = '/api/logEvent';
+  const USER_ID = 'demoUser';
+
+  // Mensajes de éxito para cámara
+  const powerOnMessages = [
+    "¡Perfecto! Has dominado el uso de la cámara Android",
+    "¡Excelente! Ahora puedes tomar fotos como un experto",
+    "¡Muy bien! Ya sabes cómo capturar momentos especiales",
+    "¡Increíble! Tu nivel de fotografía móvil ha mejorado mucho",
+    "¡Fantástico! Ahora puedes documentar tus recuerdos fácilmente"
+  ];
+
+  function logEvent(action) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: USER_ID,
+        action,
+        timestamp: Date.now()
+      })
+    }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------
+  //  REFERENCIAS DOM
+  // ------------------------------------------------------------------
+  const androidHome = document.getElementById('androidHome');
+  const cameraApp = document.getElementById('cameraApp');
+  const cameraAppIcon = document.getElementById('cameraAppIcon');
+  const cameraIconDock = document.getElementById('cameraIconDock');
+  const cameraBackBtn = document.getElementById('cameraBackBtn');
+  const cameraShutterBtn = document.getElementById('cameraShutterBtn');
+  const cameraViewfinder = document.getElementById('cameraViewfinder');
+  const flashEffect = document.getElementById('flashEffect');
+  const photoNotification = document.getElementById('photoNotification');
+  const notificationText = document.getElementById('notificationText');
+  
+  // Steps
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const step3 = document.getElementById('step3');
+
+  // ------------------------------------------------------------------
+  //  VARIABLES DE ESTADO
+  // ------------------------------------------------------------------
+  let isCameraOpen = false;
+  let photosCount = 0;
+
+  // ------------------------------------------------------------------
+  //  FUNCIONALIDAD PRINCIPAL DE CÁMARA
+  // ------------------------------------------------------------------
+  function openCamera() {
+    isCameraOpen = true;
+    androidHome.classList.add('hidden');
+    cameraApp.classList.add('active');
+    
+    // Update step indicator
+    step1.classList.add('step-completed');
+    
+    // Add pulse effect to shutter button
+    setTimeout(() => {
+      cameraShutterBtn.classList.add('pulse');
+    }, 500);
+    
+    logEvent('camera_app_opened');
+  }
+
+  function closeCamera() {
+    isCameraOpen = false;
+    cameraApp.classList.remove('active');
+    androidHome.classList.remove('hidden');
+    
+    // Remove pulse effect
+    cameraShutterBtn.classList.remove('pulse');
+    
+    logEvent('camera_app_closed');
+  }
+
+  function takePhoto() {
+    if (!isCameraOpen) return;
+    
+    photosCount++;
+    
+    // Update step indicator
+    step2.classList.add('step-completed');
+    step3.classList.add('step-completed');
+    
+    // Flash effect
+    flashEffect.classList.add('active');
+    setTimeout(() => {
+      flashEffect.classList.remove('active');
+    }, 300);
+    
+    // Show focus indicator
+    showFocusIndicator();
+    
+    // Show notification
+    notificationText.textContent = `¡Foto ${photosCount} tomada con éxito!`;
+    showNotification();
+    
+    // Camera shutter sound simulation (visual feedback)
+    cameraShutterBtn.style.transform = 'scale(0.9)';
+    setTimeout(() => {
+      cameraShutterBtn.style.transform = 'scale(1)';
+    }, 100);
+    
+    logEvent(`photo_taken_${photosCount}`);
+    
+    // Mostrar modal de éxito después de tomar varias fotos
+    if (photosCount >= 3) {
+      setTimeout(() => {
+        mostrarSuccess();
+      }, 2000);
+    }
+  }
+
+  function showFocusIndicator() {
+    const focusIndicator = document.createElement('div');
+    focusIndicator.className = 'focus-indicator';
+    
+    // Random position within viewfinder
+    const viewfinderRect = cameraViewfinder.getBoundingClientRect();
+    const x = Math.random() * (viewfinderRect.width - 80) + 40;
+    const y = Math.random() * (viewfinderRect.height - 80) + 40;
+    
+    focusIndicator.style.left = x + 'px';
+    focusIndicator.style.top = y + 'px';
+    
+    cameraViewfinder.appendChild(focusIndicator);
+    
+    setTimeout(() => {
+      if (focusIndicator.parentNode) {
+        focusIndicator.parentNode.removeChild(focusIndicator);
+      }
+    }, 1000);
+  }
+
+  function showNotification() {
+    photoNotification.classList.add('show');
+    
+    setTimeout(() => {
+      photoNotification.classList.remove('show');
+    }, 3000);
+  }
+
+  // ------------------------------------------------------------------
+  //  INTERACCIONES CON APPS
+  // ------------------------------------------------------------------
+  function setupAppIcons() {
+    const allAppIcons = document.querySelectorAll('.dock-icon, .app-icon');
+    
+    allAppIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const appName = icon.dataset.app || 'unknown';
+        
+        // Visual feedback
+        icon.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          icon.style.transform = 'scale(1)';
+        }, 150);
+        
+        // Handle camera app specifically
+        if (appName === 'camera') {
+          openCamera();
+        } else {
+          // Log other app clicks
+          logEvent(`app_clicked_${appName}`);
+          console.log(`Usuario tocó la app: ${appName}`);
+        }
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  EVENT LISTENERS
+  // ------------------------------------------------------------------
+  function setupEventListeners() {
+    // Camera back button
+    cameraBackBtn.addEventListener('click', () => {
+      closeCamera();
+    });
+    
+    // Camera shutter button
+    cameraShutterBtn.addEventListener('click', () => {
+      takePhoto();
+    });
+    
+    // Viewfinder tap to focus
+    cameraViewfinder.addEventListener('click', (e) => {
+      if (e.target === cameraViewfinder || e.target.className === 'viewfinder-content' || e.target.className === 'camera-preview-text') {
+        const rect = cameraViewfinder.getBoundingClientRect();
+        const x = e.clientX - rect.left - 40;
+        const y = e.clientY - rect.top - 40;
+        
+        const focusIndicator = document.createElement('div');
+        focusIndicator.className = 'focus-indicator';
+        focusIndicator.style.left = x + 'px';
+        focusIndicator.style.top = y + 'px';
+        
+        cameraViewfinder.appendChild(focusIndicator);
+        
+        setTimeout(() => {
+          if (focusIndicator.parentNode) {
+            focusIndicator.parentNode.removeChild(focusIndicator);
+          }
+        }, 1000);
+        
+        logEvent('camera_focus_tap');
+      }
+    });
+    
+    // Other camera controls (for visual feedback)
+    document.getElementById('cameraGalleryBtn').addEventListener('click', () => {
+      logEvent('camera_gallery_clicked');
+    });
+    
+    document.getElementById('cameraSwitchBtn').addEventListener('click', () => {
+      logEvent('camera_switch_clicked');
+    });
+    
+    // Mode selector options
+    document.querySelectorAll('.mode-option').forEach(option => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.mode-option').forEach(opt => opt.classList.remove('active'));
+        option.classList.add('active');
+        logEvent(`camera_mode_${option.textContent.toLowerCase()}`);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  INICIALIZACIÓN
+  // ------------------------------------------------------------------
+  function init() {
+    // Setup app icons
+    setupAppIcons();
+    
+    // Setup event listeners
+    setupEventListeners();
+    
+    // Log initial load
+    logEvent('camera_simulator_loaded');
+  }
+
+  function mostrarSuccess() {
+    const modal = document.getElementById('successModal');
+    const message = document.getElementById('successMessage');
+    const randomMessage = powerOnMessages[Math.floor(Math.random() * powerOnMessages.length)];
+    
+    message.textContent = randomMessage;
+    modal.classList.add('show');
+    
+    logEvent('success_feedback_shown');
+    
+    // Comunicación con el host/LMS
+    window.parent.postMessage({ type: 'simulator_completed', status: 'success' }, '*');
+  }
+
+  function cerrarSuccess() {
+    const modal = document.getElementById('successModal');
+    modal.classList.remove('show');
+    
+    logEvent('success_modal_closed');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+  <!-- Modal de éxito -->
+  <div class="success-modal" id="successModal">
+    <div class="success-modal-content">
+      <div class="modal-shimmer"></div>
+      <div class="success-icon-large">📷</div>
+      <h2 class="success-title">¡Excelente!</h2>
+      <p class="success-message" id="successMessage">¡Has aprendido a usar la cámara perfectamente!</p>
+      <button class="success-button" onclick="cerrarSuccess()">Continuar</button>
+    </div>
+  </div>
+
+</body>
+</html>
